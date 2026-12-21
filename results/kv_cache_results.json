@@ -1,0 +1,55 @@
+{
+  "models": {
+    "mha_7b_fp16": {
+      "bytes_per_token": 524288,
+      "mib_per_8192_tokens": 4096.0,
+      "block_bytes_16_tokens": 8388608
+    },
+    "gqa_7b_fp16": {
+      "bytes_per_token": 131072,
+      "mib_per_8192_tokens": 1024.0,
+      "block_bytes_16_tokens": 2097152
+    },
+    "gqa_7b_fp8": {
+      "bytes_per_token": 65536,
+      "mib_per_8192_tokens": 512.0,
+      "block_bytes_16_tokens": 1048576
+    }
+  },
+  "paging": {
+    "token_lengths": [
+      1,
+      15,
+      16,
+      17,
+      100,
+      4097
+    ],
+    "physical_blocks": [
+      1,
+      1,
+      1,
+      2,
+      7,
+      257
+    ],
+    "unused_tokens": [
+      15,
+      1,
+      0,
+      15,
+      12,
+      15
+    ],
+    "total_blocks": 269,
+    "total_unused_tokens": 58,
+    "unused_fraction": 0.013475836431226766
+  },
+  "hierarchy_example": {
+    "transfer_ms": 67.10886400000001,
+    "total_cost_ms": 69.10886400000001,
+    "saved_prefill_ms": 120,
+    "net_saving_ms": 50.89113599999999,
+    "worth_using": true
+  }
+}

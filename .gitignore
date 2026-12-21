@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+venv/
+
+# 构建与本地环境
+build/
+build-*/
+repos/
+models/
+*.gguf
+*.safetensors
+
+# 实验日志、临时文件和本地配置
+*.log
+!results/*.log
+*.tmp
+.env
+.env.*
+*.key
+*.pem
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

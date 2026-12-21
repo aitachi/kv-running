@@ -1,0 +1,50 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "vram_gib": 8,
+    "platform": "Windows + WSL Ubuntu 22.04"
+  },
+  "source_commits": {
+    "vllm": "628f5ce85be7dcb296b5d41c1b665ebff0ddea93",
+    "sglang": "416abe201569d72047414ce0c4ebb4cb064198c5",
+    "llama_cpp": "5e6424ef90123734b8e31f952c86c5ff0b709900"
+  },
+  "runtime_versions": {
+    "vllm": "0.35.0",
+    "sglang": "1.0.1",
+    "sglang_python": "3.11.18",
+    "torch_for_custom_ops": "2.11.0+cu130",
+    "triton_for_custom_ops": "3.6.0"
+  },
+  "custom_ops": {
+    "vector_add": {"triton_ms": 0.2836480012961796, "torch_ms": 0.28440032960200795},
+    "rmsnorm": {"triton_ms": 0.6282101644052042, "torch_ms": 1.6744106809298198},
+    "attention": {"naive_ms": 2.0800960659980774, "sdpa_ms": 0.281937169592555}
+  },
+  "vllm_prefix_cache": {
+    "prompt_tokens_per_request": 343,
+    "completion_tokens_per_request": 16,
+    "cached_tokens_on_second_request": 320,
+    "run1_elapsed_ms": [1740.7838649996847, 1493.5575549998248],
+    "run2_elapsed_ms": [889.9330390004252, 706.7666740003915],
+    "run2_prometheus_queries": 686,
+    "run2_prometheus_hits": 320,
+    "kv_blocks": 5760,
+    "kv_tokens": 368640,
+    "kv_gib": 4.22
+  },
+  "sglang": {
+    "demo_match_lengths": [4, 4],
+    "demo_tree_tokens": 6,
+    "official_tests": "48 passed, 63 subtests passed",
+    "official_test_seconds": 147.49
+  },
+  "llama_cpp": {
+    "model": "Qwen3.5-0.8B-Q4_0",
+    "backend": "CPU",
+    "threads": 4,
+    "pp128_tokens_per_second": 222.76,
+    "tg32_tokens_per_second": 18.84,
+    "official_quantize_test": "1/1 passed"
+  }
+}

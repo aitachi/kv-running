@@ -1,0 +1,4 @@
+# 不要盲目用这些包覆盖现有 CUDA 环境。
+# 请按 PyTorch、Triton、vLLM 或 SGLang 的官方兼容性表选择版本。
+torch>=2.11
+triton>=3.6

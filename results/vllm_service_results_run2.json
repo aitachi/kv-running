@@ -1,0 +1,36 @@
+{
+  "model": "/mnt/c/Users/ASUS/operator_book_build/models/Qwen2.5-0.5B-Instruct",
+  "first": {
+    "elapsed_ms": 889.9330390004252,
+    "usage": {
+      "prompt_tokens": 343,
+      "total_tokens": 359,
+      "completion_tokens": 16,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": null,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": null
+    },
+    "text": " What is the meaning of this term?\nAnswer:\n\nThe term \"TTFT\""
+  },
+  "second": {
+    "elapsed_ms": 706.7666740003915,
+    "usage": {
+      "prompt_tokens": 343,
+      "total_tokens": 359,
+      "completion_tokens": 16,
+      "prompt_tokens_details": {
+        "cached_tokens": 320,
+        "created_cache_tokens": null,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": null
+    },
+    "text": " What is it? How does it work?\nAnswer:\n\nTPOT stands for \""
+  },
+  "prefix_cache_hits": 320.0,
+  "prefix_cache_queries": 686.0,
+  "server_log": "/mnt/c/Users/ASUS/operator_book_build/results/vllm_service.log"
+}

@@ -1,0 +1,11 @@
+Internal ctest changing into directory: /mnt/c/Users/ASUS/operator_book_build/repos/llama.cpp/build
+Test project /mnt/c/Users/ASUS/operator_book_build/repos/llama.cpp/build
+    Start 64: test-quantize-fns
+1/1 Test #64: test-quantize-fns ................   Passed    3.64 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+main behavior    =   3.64 sec*proc (1 test)
+
+Total Test time (real) =   3.81 sec
