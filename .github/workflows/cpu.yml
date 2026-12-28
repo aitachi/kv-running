@@ -1,0 +1,21 @@
+name: CPU labs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m compileall -q examples tests
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/embodied_router.py
+      - run: python examples/kv_cache_lab.py
+      - run: python examples/prefix_policy_lab.py
+      - run: git diff --exit-code -- results/kv_cache_results.json results/prefix_policy.json
