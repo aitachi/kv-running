@@ -1,0 +1,35 @@
+{
+  "baseline": "44fb51f",
+  "platform": "Windows / WSL Ubuntu 22.04",
+  "sglang": {
+    "version": "1.0.1",
+    "demo": {
+      "first_match_tokens": 4,
+      "second_match_tokens": 4,
+      "tree_total_tokens": 6,
+      "assertions": "passed"
+    },
+    "upstream_suite_rerun": false
+  },
+  "llama_cpp": {
+    "build": "5e6424e",
+    "ctest": "test-quantize-fns 1/1",
+    "model": "Qwen3.5-0.8B-Q4_0.gguf",
+    "backend": "CPU",
+    "threads": 4,
+    "repeats": 3,
+    "pp128_tps": 157.79,
+    "pp128_sd": 41.89,
+    "tg32_tps": 9.13,
+    "tg32_sd": 5.96,
+    "concurrent_other_work": true
+  },
+  "vllm": {
+    "version": "0.30.0",
+    "failed_pool_blocks": 32,
+    "estimated_limit": 1984,
+    "requested": 2048,
+    "retry_blocks": 36,
+    "shutdown_warnings": true
+  }
+}

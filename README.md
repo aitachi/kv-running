@@ -4,6 +4,77 @@
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
 
+## 2026-12-28 核验与新实验
+
+[中文核验报告](docs/kv_audit_20261228.pdf) · [回归测试](tests/test_labs.py) · [GPU 原始测量](results/kv_int8.json) · [缓存回放](results/prefix_policy.json)
+
+基线为 `44fb51f`。保留原教材、日志和历史数值。本轮修正了分页迭代器被耗尽、大整数向上取整、非法容量与带宽、异常观测被放行、Triton 错误布局和 vLLM 缺少命中断言等问题。教材共 42 页，本轮仅核查文件可读性和对应实验，未逐页审校。
+
+### 先跑标准库测试
+
+```bash
+python -m unittest discover -s tests -v
+python examples/prefix_policy_lab.py
+```
+
+Python 3.10+。CI 在 3.10 和 3.13 上检查 CPU 脚本及结果漂移。GPU、服务和源码实验需各自的兼容环境。每次复跑会更新相应的结果文件，请先保留需要对比的记录。
+
+### KV 压缩与单步注意力
+
+```bash
+python examples/kv_int8_lab.py
+```
+
+WSL Ubuntu 22.04，RTX 3070 Laptop 8 GB，PyTorch 2.13.0+cu129，Triton 3.7.1。单请求、8 头、头维 64、一个查询，完整页长 64。对称 INT8 码加 FP32 缩放因子，V 逐 token，K 在逐 token 和页内逐通道间选择。第一阶段融合读取、反量化与页内注意力，第二阶段通过最大值和分母合并各页。用解码后的 FP32 SDPA 做独立校验，再对原始 FP16 SDPA 计算相对 L2。24 组结果均通过校验。
+
+| 长度与输入 | K 缩放 | FP16 SDPA | 还原再 SDPA | 两阶段直读 | 直读相对 L2 |
+|---|---|---:|---:|---:|---:|
+| 1024 普通 | 逐通道 | 23.55 µs | 64.51 µs | 16.38 µs | 0.80% |
+| 8192 普通 | 逐通道 | 89.09 µs | 414.72 µs | 46.08 µs | 0.81% |
+| 8192 首通道放大 16 倍 | 逐 token | 89.09 µs | 410.62 µs | 46.08 µs | 9.00% |
+| 8192 首通道放大 16 倍 | 逐通道 | 90.11 µs | 416.77 µs | 46.08 µs | 0.83% |
+
+每个输入用 Triton do_bench 取中位数，再对种子 42、43、44 取中位数。8192 普通输入逐通道路径约为 FP16 的 **1.93 倍速度**。单层 KV 载荷从 16 降至 8.5 MiB（含缩放，减少 46.875%），另需 264 KiB 合并工作区。未计入编码和追加写入，测试同时保留参考张量，不能推算峰值显存、真实模型精度或服务吞吐。当前内核只覆盖表中形状和合成张量，尚未接入 vLLM。
+
+### 前缀替换策略的适用边界
+
+`PrefixCache` 以命名空间和完整祖先路径区分块，每次仅淘汰未锁定叶子。只计算连续整块命中，保留最后一个 token 求 logits；超出容量的尾部不驻留。保护策略把复用过的块放入最多占 75% 容量的保护队列，老化版在连续 8 个其他请求未命中后撤销保护。模拟器遍历叶子，适合教学与小规模回放。
+
+| 40 块容量，按输入 token 计 | LRU | 保护 | 保护加老化 |
+|---|---:|---:|---:|
+| 4 个热点混入 25% 一次性文档 | 65.93% | 76.58% | 68.09% |
+| 每 60 次切换一组热点 | 85.54% | 72.76% | 83.74% |
+| 8 文档轮转 | 12.38% | 12.38% | 12.38% |
+| 成对重复 | 55.79% | 55.79% | 55.79% |
+
+每次回放 480 请求，每条 129 token，块长 16。4 种轨迹 × 3 个容量 × 3 种策略 × 5 个种子共 180 组，表中取均值。轮转与成对轨迹固定，种子不会产生额外样本。扫描场景可试保护，变化频繁时优先 LRU。结果中的 p95_uncached 单位为 token，不代表时间。
+
+### 本轮真实服务与工具复核
+
+使用 WSL 原生 vLLM 0.30.0，与历史 0.35.0 环境分开记录。Qwen2.5-0.5B-Instruct、FP16、eager、36 块 × 64 token。32 块配置启动时服务仅估计支持 1984 token，低于要求的 2048。独占实例的两次请求分别命中 0 和 320，累计命中 320、查询 686。按文档三问构造离线工作集，先交错、再分组两轮、最后交错。每轮先发送三条长输入，校验所有文档首次访问均冷。下表排除冲刷请求。
+
+| 规模 | 交错命中 / 输入 | 分组命中 / 输入 | 文本校验 |
+|---|---:|---:|---|
+| [8 份文档](results/ordering_8.json) | 4096 / 7344 | 4096 / 7344 | 24 条一致 |
+| [12 份文档](results/ordering_12.json) | 0 / 11022 | 6144 / 11022 | 两轮分组均有同一条差异，校验失败 |
+
+**不建议默认重排。** 12 份文档下分组命中率达 55.74%，但两轮请求耗时合计的均值为 3.714 秒，交错为 3.483 秒。每轮 36 条，每条生成 4 token。两轮分组中请求 `[6,2]` 的文本都从 “What is the purpose” 变为 “Define TTFT.”。尚未区分数值差异、执行路径或缓存实现的影响。下一步应固定 token ID、比较无缓存与有缓存的逐步 logits，先定位首个分歧，再评估可接受性。8 份文档的耗时波动较大，未据此计算速度比。
+
+通过 `KV_DOCUMENTS=8` 或 `12` 选择规模。脚本按请求标识比对贪心文本，差异保存在 `ordering.json` 并触发非零退出。仓库记录另附服务版本和脱敏后的冷热校验。关停时观察到引擎退出与信号量清理告警，未验证长期反复启停的资源回收。此实验不衡量在线排队公平性。
+
+| 复核项 | 本轮证据 |
+|---|---|
+| Windows Python 3.13.5 / WSL Python 3.10.12 | 标准库回归 16 项，另有 6 条路由示例。两平台回放 JSON 一致 |
+| CUDA 算子 | [复测数据](results/operator_audit.json)。向量加法 1.252 / 1.055 ms，RMSNorm 1.085 / 4.322 ms，分步注意力与 SDPA 3.392 / 0.253 ms。与初版环境及负载不同 |
+| SGLang 1.0.1 | 真实 RadixCache 示例复跑得到 4、4、6，未重跑官方完整测试 |
+| llama.cpp 5e6424e | 量化函数 CTest 1/1，Qwen3.5-0.8B Q4_0、CPU 4 线程、3 轮，pp128 为 157.79 ± 41.89，tg32 为 9.13 ± 5.96 token/s。同期有其他测试运行 |
+
+### 研究依据与差距
+
+- [KIVI](https://arxiv.org/abs/2402.02750) 提出 K、V 不同量化轴。[InnerQ](https://arxiv.org/abs/2602.23200) 关注硬件友好的反量化与异常值。这里使用独立实现的 INT8 两阶段内核，没有复刻论文的 2-bit 或混合精度方案。
+- [PrefixShield](https://arxiv.org/abs/2608.01657) 和 [Harvard Systems 2026-12 实验](https://systems.seas.harvard.edu/blog/prefix-cache-eviction/) 提示需检查一次性流量和 LRU 基线。模拟器没有实现多租户计费或债务机制。
+- [Feather](https://arxiv.org/abs/2605.06046) 研究批内前缀同质性。下方只测离线串行重排，未实现强化学习调度。[RR-Evict](https://arxiv.org/abs/2609.32278) 和 [Penelope](https://arxiv.org/abs/2611.00391) 提示进一步验证多轮尾延迟和非连续重算成本，当前不复用缺失祖先的后缀。
+
 ## 内容范围
 
 - **GPU 算子**：CUDA 并行映射、合并访存、Roofline、Triton 向量加法、RMSNorm、融合 SDPA。
@@ -18,6 +89,8 @@
 kv-running/
 ├── examples/                 # 带详细注释的可运行示例
 │   ├── kv_cache_lab.py       # KV 容量、分页与多级缓存收益
+│   ├── prefix_policy_lab.py  # 有界前缀回放与淘汰对照
+│   ├── kv_int8_lab.py        # INT8 压缩页与 Triton 注意力
 │   ├── cuda_operator_lab.py  # Triton/CUDA 算子正确性与性能
 │   ├── vllm_service_lab.py   # vLLM 服务与前缀缓存验证
 │   ├── sglang_prefix_demo.py # 真实 RadixCache 前缀树示例
@@ -80,6 +153,12 @@ cd ../..
 python examples/vllm_service_lab.py
 ```
 
+可通过 `VLLM_BIN`、`VLLM_MODEL`、`VLLM_PORT`、`KV_RESULTS` 指定程序、模型、端口与输出目录。请使用独占服务，新脚本要求首条冷、第二条命中，且最多等待 30 秒核对累计查询与命中计数。失败会返回非零状态。可选的离线顺序实验使用小 KV 池，需支持块数覆盖参数。
+
+```bash
+KV_ORDERING=1 KV_RESULTS=build/order python examples/vllm_service_lab.py
+```
+
 服务脚本会启动本地小模型、轮询 `/health`、发送具有公共前缀的请求、读取 `cached_tokens` 与 Prometheus 指标，并在结束后关闭服务。模型路径、端口和资源参数在脚本顶部集中配置。
 
 本机旧 CUDA 12.4 与 FlashInfer 0.7.6.post1 的采样 JIT 存在编译选项不兼容，因此示例通过官方开关 `VLLM_USE_FLASHINFER_SAMPLER=0` 使用原生采样器。该设置只改变采样路径；FlashAttention、前缀缓存和 KV 管理仍由 vLLM 执行。其他环境应先按官方兼容性配置，不需要机械复制这一开关。
@@ -111,7 +190,7 @@ cmake --build build -j 8
 
 `n_gpu_layers`、`split_mode`、`tensor_split` 和 KV dtype 应按当前官方接口与构建后端核对。仅写入 offload 参数并不能证明实际使用了 GPU，必须读取后端日志。
 
-## 本机实验摘要
+## 初版历史实验摘要
 
 ### 算子与 KV 容量
 
@@ -147,7 +226,7 @@ llama.cpp 的本机证据是 CPU 构建和真实推理，不冒充 CUDA 构建�
 | 第一次，TTFT 问题 | 343 / 16 | 0 | 1740.78 ms |
 | 第二次，TPOT 问题 | 343 / 16 | 320 | 1493.56 ms |
 
-320 个命中 token 是前缀复用的直接证据。第二轮复测也得到 320 个命中 token，Prometheus 汇总为查询 686、命中 320；该轮两次请求为 889.93/706.77 ms。两轮时间差不同，因此不作为固定加速比。完整结果见 `results/vllm_service_results.json` 和 `results/vllm_service_results_run1.json`，服务日志与原始 Prometheus 指标一并保存。
+320 个命中 token 是前缀复用的直接证据。第二轮复测也得到 320 个命中 token，Prometheus 汇总为查询 686、命中 320；该轮两次请求为 889.93/706.77 ms。两轮时间差不同，因此不作为固定加速比。首轮指标为空，默认 JSON 与首轮相同。两轮分别见 `results/vllm_service_results_run1.json` 和 `results/vllm_service_results_run2.json`，服务日志与原始 Prometheus 指标一并保存。
 
 ## 统一的实验评价口径
 

@@ -124,8 +124,9 @@ class ServiceTests(unittest.TestCase):
         def send(prompt, max_tokens):
             return dict(text=str(next(counter)), elapsed_ms=1, usage=dict(prompt_tokens=50,
                         completion_tokens=max_tokens, prompt_tokens_details=dict(cached_tokens=0)))
-        with self.assertRaisesRegex(ValueError, "output mismatch"):
-            ordering_trial(send)
+        trial = ordering_trial(send)
+        self.assertFalse(trial["equal_text"])
+        self.assertEqual(len(trial["mismatches"]), 108)
 
 
 class ArtifactTests(unittest.TestCase):
@@ -139,3 +140,20 @@ class ArtifactTests(unittest.TestCase):
             for k in ("fp16_ms", "restore_sdpa_ms", "fused_ms"):
                 self.assertGreater(row[k], 0)
         self.assertEqual(len(cases), 24)
+
+    def test_ordering_evidence(self):
+        for docs in (8, 12):
+            data = json.loads((RESULTS / f"ordering_{docs}.json").read_text())
+            sample = data["smoke"]
+            verify(sample["first"], sample["second"], sample["prefix_cache_hits"],
+                   sample["prefix_cache_queries"])
+            self.assertEqual(data["equal_text"], not data.get("mismatches"))
+            self.assertEqual([t["policy"] for t in data["trials"]],
+                             ["interleaved", "grouped", "grouped", "interleaved"])
+            for trial in data["trials"]:
+                rows = trial["rows"]
+                self.assertEqual(len(set(tuple(r["job"]) for r in rows)), docs * 3)
+                self.assertEqual(trial["cached"], sum(r["cached"] for r in rows))
+                self.assertEqual(trial["tokens"], sum(r["tokens"] for r in rows))
+                self.assertAlmostEqual(trial["elapsed_ms"], sum(r["elapsed_ms"] for r in rows))
+                self.assertTrue(all(r["cached"] == 0 for r in rows if r["job"][1] == 0))

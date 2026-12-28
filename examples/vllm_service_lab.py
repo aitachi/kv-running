@@ -79,6 +79,7 @@ def ordering_trial(send=completion, documents=12):
     # 每轮先用不同首块的长输入覆盖小池，且验证各文档的首次访问确实为冷。
     trials = []
     reference = {}
+    mismatches = []
     for policy in ("interleaved", "grouped", "grouped", "interleaved"):
         for i in range(3):
             send(f"Flush {len(trials)}-{i}. " + "test " * 1200, max_tokens=1)
@@ -90,14 +91,15 @@ def ordering_trial(send=completion, documents=12):
             if not 0 <= cached < usage["prompt_tokens"] or (job[1] == 0 and cached):
                 raise ValueError("invalid counts or warm start")
             if reference.setdefault(job, response["text"]) != response["text"]:
-                raise ValueError(f"output mismatch: {job}")
+                mismatches.append(dict(trial=len(trials), job=job, expected=reference[job],
+                                       actual=response["text"]))
             rows.append(dict(job=job, cached=cached, tokens=usage["prompt_tokens"],
                              output=usage["completion_tokens"], elapsed_ms=response["elapsed_ms"]))
         trials.append(dict(policy=policy, rows=rows,
                            cached=sum(r["cached"] for r in rows),
                            tokens=sum(r["tokens"] for r in rows),
                            elapsed_ms=sum(r["elapsed_ms"] for r in rows)))
-    return dict(trials=trials, equal_text=True, blocks=36, block_tokens=64)
+    return dict(trials=trials, equal_text=not mismatches, mismatches=mismatches, blocks=36, block_tokens=64)
 
 
 def main():
@@ -184,6 +186,8 @@ def main():
                 trial = ordering_trial(documents=int(os.environ.get('KV_DOCUMENTS', '12')))
                 trial["model"] = Path(MODEL).name
                 (RESULTS / "ordering.json").write_text(json.dumps(trial, indent=2), encoding="utf-8")
+                if not trial["equal_text"]:
+                    raise ValueError(f"output mismatch: see {RESULTS / 'ordering.json'}")
         finally:
             # 无论断言或请求是否失败，都关闭本次启动的本地服务。
             process.send_signal(signal.SIGINT)
