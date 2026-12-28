@@ -6,7 +6,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-RESULTS.mkdir(exist_ok=True)
+
+
+def check_int(value, minimum=1):
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"expected integer >= {minimum}, got {value!r}")
+
 
 
 @dataclass(frozen=True)
@@ -18,6 +23,10 @@ class ModelSpec:
     bytes_per_element: int = 2  # FP16/BF16；FP8/INT8 通常为 1。
     block_tokens: int = 16      # 每个物理页容纳的 token 数。
 
+    def __post_init__(self):
+        for value in vars(self).values():
+            check_int(value)
+
     @property
     def bytes_per_token(self):
         # 因子 2 分别对应 K 和 V；每层、每 KV 头、每维都需存储。
@@ -28,18 +37,29 @@ class ModelSpec:
         return self.bytes_per_token * self.block_tokens
 
     def total_mib(self, tokens):
+        check_int(tokens, 0)
         return tokens * self.bytes_per_token / 2**20
 
 
 def paged_blocks(token_lengths, block_tokens):
     """逐请求向上取整；返回物理页数与最后一个未满页的空 token 数。"""
-    blocks = [math.ceil(n / block_tokens) for n in token_lengths]
+    check_int(block_tokens)
+    token_lengths = list(token_lengths)
+    for n in token_lengths:
+        check_int(n, 0)
+    blocks = [(n + block_tokens - 1) // block_tokens for n in token_lengths]
     unused = [b * block_tokens - n for n, b in zip(token_lengths, blocks)]
     return blocks, unused
 
 
 def hierarchy_decision(saved_prefill_ms, transfer_bytes, bandwidth_gb_s, fixed_latency_ms):
     """命中下级缓存是否有收益：节省的 prefill 必须覆盖传输和固定延迟。"""
+    check_int(transfer_bytes, 0)
+    for value in (saved_prefill_ms, bandwidth_gb_s, fixed_latency_ms):
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError("expected finite nonnegative cost or bandwidth")
+    if not bandwidth_gb_s:
+        raise ValueError("bandwidth must be positive")
     transfer_ms = transfer_bytes / (bandwidth_gb_s * 1e9) * 1e3
     total_ms = transfer_ms + fixed_latency_ms
     return {
@@ -52,6 +72,7 @@ def hierarchy_decision(saved_prefill_ms, transfer_bytes, bandwidth_gb_s, fixed_l
 
 
 def main():
+    RESULTS.mkdir(exist_ok=True)
     models = {
         "mha_7b_fp16": ModelSpec(layers=32, kv_heads=32, head_dim=128),
         "gqa_7b_fp16": ModelSpec(layers=32, kv_heads=8, head_dim=128),

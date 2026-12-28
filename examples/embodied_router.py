@@ -1,4 +1,5 @@
 """具身多模型路由的确定性教学示例；不连接真实机器人或设备。"""
+import math
 from dataclasses import dataclass
 
 
@@ -13,8 +14,18 @@ class Observation:
 
 def route(obs, confidence_floor=0.75, max_age_ms=100):
     """先执行硬安全校验，再选择最小充分模型，并返回原因。"""
-    if not 0.0 <= obs.confidence <= 1.0:
+    def valid(x):
+        return type(x) is int or (type(x) is float and math.isfinite(x))
+
+    if not (valid(confidence_floor) and 0 <= confidence_floor <= 1
+            and valid(max_age_ms) and max_age_ms >= 0):
+        return "safe_fallback", "invalid_threshold"
+    if not valid(obs.confidence) or not 0 <= obs.confidence <= 1:
         return "safe_fallback", "invalid_confidence"
+    if not valid(obs.age_ms) or obs.age_ms < 0:
+        return "safe_fallback", "invalid_age"
+    if type(obs.is_anomaly) is not bool or type(obs.needs_long_tail) is not bool:
+        return "safe_fallback", "invalid_flags"
     if obs.age_ms > max_age_ms:
         return "safe_fallback", "stale_observation"
     if obs.confidence < confidence_floor:

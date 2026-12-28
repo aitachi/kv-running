@@ -42,6 +42,7 @@ def main():
         "assertions": "passed",
     }
     output = ROOT / "results" / "sglang_demo.json"
+    output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results, indent=2))
 

@@ -1,0 +1,1036 @@
+{
+  "trials": [
+    {
+      "policy": "interleaved",
+      "rows": [
+        {
+          "job": [
+            0,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 300.0621209999963
+        },
+        {
+          "job": [
+            1,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 302.4936350000189
+        },
+        {
+          "job": [
+            2,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 281.50830000004134
+        },
+        {
+          "job": [
+            3,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 259.5266199999742
+        },
+        {
+          "job": [
+            4,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 343.20013599995036
+        },
+        {
+          "job": [
+            5,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 323.76623400000426
+        },
+        {
+          "job": [
+            6,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 310.03999800009296
+        },
+        {
+          "job": [
+            7,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 318.83080900001914
+        },
+        {
+          "job": [
+            0,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 320.03527300003043
+        },
+        {
+          "job": [
+            1,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 534.8958220000668
+        },
+        {
+          "job": [
+            2,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 302.1794480000608
+        },
+        {
+          "job": [
+            3,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 348.480615000085
+        },
+        {
+          "job": [
+            4,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 504.0107730000045
+        },
+        {
+          "job": [
+            5,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 524.2103780000207
+        },
+        {
+          "job": [
+            6,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 654.718191000029
+        },
+        {
+          "job": [
+            7,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 509.58885199997894
+        },
+        {
+          "job": [
+            0,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 573.150213999952
+        },
+        {
+          "job": [
+            1,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 407.1709860000965
+        },
+        {
+          "job": [
+            2,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 618.278274999966
+        },
+        {
+          "job": [
+            3,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 610.0728599999456
+        },
+        {
+          "job": [
+            4,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 643.2835660000364
+        },
+        {
+          "job": [
+            5,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 542.4597730000187
+        },
+        {
+          "job": [
+            6,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 393.0779030000622
+        },
+        {
+          "job": [
+            7,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 424.4560700000193
+        }
+      ],
+      "cached": 4096,
+      "tokens": 7344,
+      "elapsed_ms": 10349.49685200047
+    },
+    {
+      "policy": "grouped",
+      "rows": [
+        {
+          "job": [
+            0,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 308.03114599996206
+        },
+        {
+          "job": [
+            0,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 330.53157299991653
+        },
+        {
+          "job": [
+            0,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 392.68178100007844
+        },
+        {
+          "job": [
+            1,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 334.7693050000089
+        },
+        {
+          "job": [
+            1,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 376.1241559999462
+        },
+        {
+          "job": [
+            1,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 281.9412650000004
+        },
+        {
+          "job": [
+            2,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 278.2522429999972
+        },
+        {
+          "job": [
+            2,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 337.08958199997596
+        },
+        {
+          "job": [
+            2,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 293.7858589999678
+        },
+        {
+          "job": [
+            3,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 343.06530699996074
+        },
+        {
+          "job": [
+            3,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 423.2484789999944
+        },
+        {
+          "job": [
+            3,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 428.0398380000179
+        },
+        {
+          "job": [
+            4,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 399.9155309999196
+        },
+        {
+          "job": [
+            4,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 519.462216000079
+        },
+        {
+          "job": [
+            4,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 570.467166999947
+        },
+        {
+          "job": [
+            5,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 478.03259300007994
+        },
+        {
+          "job": [
+            5,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 441.8857299999672
+        },
+        {
+          "job": [
+            5,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 503.6607230000527
+        },
+        {
+          "job": [
+            6,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 538.2337870000811
+        },
+        {
+          "job": [
+            6,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 538.6678149999398
+        },
+        {
+          "job": [
+            6,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 466.4913350000006
+        },
+        {
+          "job": [
+            7,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 397.98486300003333
+        },
+        {
+          "job": [
+            7,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 377.3690410000654
+        },
+        {
+          "job": [
+            7,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 433.2071190000306
+        }
+      ],
+      "cached": 4096,
+      "tokens": 7344,
+      "elapsed_ms": 9792.938454000021
+    },
+    {
+      "policy": "grouped",
+      "rows": [
+        {
+          "job": [
+            0,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 452.24367500009066
+        },
+        {
+          "job": [
+            0,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 348.96892199992635
+        },
+        {
+          "job": [
+            0,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 384.37573500004873
+        },
+        {
+          "job": [
+            1,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 372.0249650000369
+        },
+        {
+          "job": [
+            1,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 414.4872210000585
+        },
+        {
+          "job": [
+            1,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 550.333486999989
+        },
+        {
+          "job": [
+            2,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 542.2547670000313
+        },
+        {
+          "job": [
+            2,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 680.5050860000392
+        },
+        {
+          "job": [
+            2,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 483.6152430000311
+        },
+        {
+          "job": [
+            3,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 398.99482600003466
+        },
+        {
+          "job": [
+            3,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 343.7131709999903
+        },
+        {
+          "job": [
+            3,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 380.8630569999423
+        },
+        {
+          "job": [
+            4,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 380.78500599999643
+        },
+        {
+          "job": [
+            4,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 370.5726929999855
+        },
+        {
+          "job": [
+            4,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 416.75930799999605
+        },
+        {
+          "job": [
+            5,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 358.59117600000445
+        },
+        {
+          "job": [
+            5,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 216.4324120000174
+        },
+        {
+          "job": [
+            5,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 203.40650000002825
+        },
+        {
+          "job": [
+            6,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 211.74668499998006
+        },
+        {
+          "job": [
+            6,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 193.32288800001152
+        },
+        {
+          "job": [
+            6,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 277.72115199991276
+        },
+        {
+          "job": [
+            7,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 261.39765599998555
+        },
+        {
+          "job": [
+            7,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 172.70802200005164
+        },
+        {
+          "job": [
+            7,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 269.5762900000318
+        }
+      ],
+      "cached": 4096,
+      "tokens": 7344,
+      "elapsed_ms": 8685.39994300022
+    },
+    {
+      "policy": "interleaved",
+      "rows": [
+        {
+          "job": [
+            0,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 298.4066750000238
+        },
+        {
+          "job": [
+            1,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 186.55357799991634
+        },
+        {
+          "job": [
+            2,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 164.60504099995887
+        },
+        {
+          "job": [
+            3,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 142.01170899991666
+        },
+        {
+          "job": [
+            4,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 147.4138870000843
+        },
+        {
+          "job": [
+            5,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 142.3528970000234
+        },
+        {
+          "job": [
+            6,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 107.86066000002847
+        },
+        {
+          "job": [
+            7,
+            0
+          ],
+          "cached": 0,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 125.62971500005915
+        },
+        {
+          "job": [
+            0,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 108.97177799995461
+        },
+        {
+          "job": [
+            1,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 117.89520600007108
+        },
+        {
+          "job": [
+            2,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 126.01024800005689
+        },
+        {
+          "job": [
+            3,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 106.2299149999717
+        },
+        {
+          "job": [
+            4,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 129.5471590000261
+        },
+        {
+          "job": [
+            5,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 120.52288600000338
+        },
+        {
+          "job": [
+            6,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 108.92545100000461
+        },
+        {
+          "job": [
+            7,
+            1
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 99.61048100001335
+        },
+        {
+          "job": [
+            0,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 111.23231900000974
+        },
+        {
+          "job": [
+            1,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 145.66609500002414
+        },
+        {
+          "job": [
+            2,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 165.31642899997223
+        },
+        {
+          "job": [
+            3,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 128.1025780000391
+        },
+        {
+          "job": [
+            4,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 119.62044500000957
+        },
+        {
+          "job": [
+            5,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 100.0562210000453
+        },
+        {
+          "job": [
+            6,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 112.1836440000834
+        },
+        {
+          "job": [
+            7,
+            2
+          ],
+          "cached": 256,
+          "tokens": 306,
+          "output": 4,
+          "elapsed_ms": 99.57257499991101
+        }
+      ],
+      "cached": 4096,
+      "tokens": 7344,
+      "elapsed_ms": 3214.2975920002073
+    }
+  ],
+  "equal_text": true,
+  "blocks": 36,
+  "block_tokens": 64,
+  "model": "Qwen2.5-0.5B-Instruct",
+  "vllm": "0.30.0",
+  "smoke": {
+    "first": {
+      "elapsed_ms": 1100.4817150000008,
+      "usage": {
+        "prompt_tokens": 343,
+        "total_tokens": 359,
+        "completion_tokens": 16,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": null,
+          "multimodal_tokens": null
+        },
+        "completion_tokens_details": null
+      },
+      "text": " What is the meaning of this term?\nAnswer:\n\nThe term \"TTFT\""
+    },
+    "second": {
+      "elapsed_ms": 780.6768990000137,
+      "usage": {
+        "prompt_tokens": 343,
+        "total_tokens": 359,
+        "completion_tokens": 16,
+        "prompt_tokens_details": {
+          "cached_tokens": 320,
+          "created_cache_tokens": null,
+          "multimodal_tokens": null
+        },
+        "completion_tokens_details": null
+      },
+      "text": " What is it? How does it work?\nAnswer:\n\nTPOT stands for \""
+    },
+    "prefix_cache_hits": 320.0,
+    "validation_error": null,
+    "prefix_cache_queries": 686.0
+  }
+}

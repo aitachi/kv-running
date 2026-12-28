@@ -43,6 +43,12 @@ def rmsnorm_kernel(x_ptr, w_ptr, out_ptr, n_elements, eps, BLOCK: tl.constexpr):
 
 def cuda_add(x, y, block=1024):
     """自定义 kernel 的启动封装：grid 向上取整覆盖所有元素。"""
+    if (not x.is_cuda or x.device != y.device or x.dtype != y.dtype
+            or x.shape != y.shape or not x.is_contiguous() or not y.is_contiguous()
+            or type(block) is not int or block <= 0 or block & (block - 1)):
+        raise ValueError("expected matching contiguous CUDA tensors and power-of-two block")
+    if not x.numel():
+        return torch.empty_like(x)
     out = torch.empty_like(x)  # 输出与输入共享 dtype 和设备。
     grid = (triton.cdiv(x.numel(), block),)
     vector_add_kernel[grid](x, y, out, x.numel(), BLOCK=block)
@@ -51,6 +57,10 @@ def cuda_add(x, y, block=1024):
 
 def cuda_rmsnorm(x, w, eps=1e-6):
     """输入 x=[rows,width]；返回同形状 RMSNorm 结果。"""
+    if (x.ndim != 2 or w.shape != (x.shape[-1],) or not x.numel()
+            or not x.is_cuda or x.device != w.device or x.dtype != w.dtype
+            or not x.is_contiguous() or not w.is_contiguous()):
+        raise ValueError("expected contiguous CUDA matrix and matching weight vector")
     out = torch.empty_like(x)
     width = x.shape[-1]
     block = triton.next_power_of_2(width)
@@ -129,7 +139,20 @@ def run_attention():
 def main():
     if not torch.cuda.is_available():
         raise RuntimeError("本实验需要可用的 CUDA GPU，不能用 CPU 时间冒充 GPU 时间。")
+    torch.manual_seed(42)
+    # 非整块尾部、非二次幂行宽及错误形状。
+    x = torch.randn(3, 127, device="cuda")
+    w = torch.randn(127, device="cuda")
+    torch.testing.assert_close(cuda_add(x, x), x + x)
+    torch.testing.assert_close(cuda_rmsnorm(x, w), reference_rmsnorm(x, w))
+    for fn, args in [(cuda_add, (x, w)), (cuda_add, (x.T, x.T)), (cuda_rmsnorm, (x, w[:-1]))]:
+        try:
+            fn(*args)
+        except ValueError:
+            continue
+        raise AssertionError("invalid kernel arguments accepted")
     results = {
+        "seed": 42,
         "device": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,

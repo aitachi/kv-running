@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "torch": "2.13.0+cu129",
+  "cuda": "12.9",
+  "triton": "3.7.1",
+  "vector_add": {
+    "elements": 16777216,
+    "triton_ms": 1.2520727135918357,
+    "torch_ms": 1.0548428916931152,
+    "triton_gib_s": 74.87584305791496,
+    "torch_gib_s": 88.87579443183529
+  },
+  "rmsnorm": {
+    "shape": [
+      4096,
+      4096
+    ],
+    "triton_ms": 1.0846315763498608,
+    "torch_ms": 4.321792006492615
+  },
+  "attention": {
+    "shape": [
+      2,
+      8,
+      1024,
+      64
+    ],
+    "naive_ms": 3.392188649428518,
+    "sdpa_ms": 0.2529848888516426
+  }
+}
