@@ -2,6 +2,7 @@
 
 import sys
 
+import risk_report
 from shape_common import chapter, effect, finish, p, prepare, table
 
 sys.path.insert(0, str(p.BASE))
@@ -215,4 +216,5 @@ for t, z in data:
         )
     for a, label in arms[1:]:
         lines += ["", f"**{label}**  `{z[a]['bad_cases']}`"]
+risk_report.evidence()
 finish("evidence_zh.pdf", "研究一 · KV 重算批次实证", lines)

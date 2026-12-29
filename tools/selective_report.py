@@ -1,5 +1,6 @@
 """Build the scheduling paper's figures and tables from measured ID traces."""
 
+import risk_report
 from shape_common import chapter, effect, finish, p, prepare, table
 
 prepare("02_selective")
@@ -482,4 +483,5 @@ for point in d["gate_curve"]:
         "—" if point[k] is None else f"{point[k]:.1%}" for k in ("recall", "precision")
     )
     lines.append("|" + "|".join(vals) + "|")
+risk_report.selective()
 finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)
