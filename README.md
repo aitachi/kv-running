@@ -4,6 +4,194 @@
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
 
+<!-- BEGIN KV RESEARCH -->
+
+[**下载 14 页中文汇总报告**](docs/kv_research_report_zh.pdf) · [全部矢量图和高清图](docs/figures/) · [受控实验设计](docs/cache_ablation.md) · [原始数据](results/ablation/)
+
+![KV 缓存与推理优化实验报告](docs/figures/overview.png)
+
+## 图解 KV 缓存的收益与风险
+
+**保留默认请求顺序。** 在 36 块实验中，分组把命中率从 0 提高到 55.74%，平均每轮却慢了 5.32%。同一请求还在第一个输出 token 上发生分歧。应先比输出，再分别测预填充、解码和整轮等待时间。
+
+![缓存命中率只能解释一部分结果](docs/figures/knowledge.svg)
+
+设第 i 个请求有 n 个输入 token，其中 h 个可复用。下式分别定义按 token 加权的命中率与尚需预填充的 token 数。
+
+```math
+H=\frac{\sum_i h_i}{\sum_i n_i},\qquad U=\sum_i(n_i-h_i),\qquad 0\leq h_i<n_i
+```
+
+<details>
+<summary>展开结构图、分页容量、碎片率与下级缓存收益</summary>
+
+![先把容量、碎片和传输分开计算](docs/figures/capacity.svg)
+
+L 为层数，H 的 KV 下标表示 KV 头数，d 为头维，s 为单元素字节，P 为页长。假设请求间不共享。示例 269 页、每页 16 个槽位，空置 58 个，碎片率为 1.35%。
+
+```math
+b=2LH_{\mathrm{KV}}d\,s,\quad C_{\mathrm{pages}}=bP\sum_i\left\lceil n_i/P\right\rceil
+```
+
+```math
+\rho=1-\frac{b\sum_i n_i}{C_{\mathrm{pages}}},\qquad \Delta T=T_{\mathrm{saved}}-\left(\frac{D}{B}+\tau\right)
+```
+
+传输量 D 除以有效带宽 B，再加固定延迟 τ。传输 1 GiB、带宽 16 GB/s、固定开销 2 ms，合计 69.11 ms。若可省 120 ms，理论净省 50.89 ms。
+
+</details>
+
+### 对照实验如何排除混淆因素
+
+![把缓存开关、容量和分段逐项拆开](docs/figures/workflow.svg)
+
+将同一个请求的输出与关闭复用的基线逐位比较。D 为请求是否出现任一 ID 分歧，R 为出现分歧的请求比例。重复同一条请求不能增加独立问题的数量。
+
+```math
+D_i=\mathbf{1}\!\left[\exists\,t:\ y_{i,t}\ne y^{(0)}_{i,t}\right],\qquad R=\frac{1}{N}\sum_{i=1}^{N} D_i
+```
+
+![分组提高命中率，却延长了整轮时间](docs/figures/service.svg)
+
+```math
+\Delta_{\mathrm{mean}}=\frac{\overline{T}_B}{\overline{T}_A}-1,\qquad \frac{3571.915}{3391.335}-1\approx 5.32\%
+```
+
+<details>
+<summary>展开六对 AB / BA 观测与服务端计时公式</summary>
+
+![配对结果显示延迟波动不可忽略](docs/figures/pairs.svg)
+
+```math
+\delta_j=100\left(\frac{T_{B,j}}{T_{A,j}}-1\right),\quad \widetilde{\delta}=\mathrm{median}_{j=1}^{6}\,\delta_j
+```
+
+```math
+\overline{t}_{k}=\frac{S_{k,\mathrm{end}}-S_{k,\mathrm{start}}}{N_{k,\mathrm{end}}-N_{k,\mathrm{start}}}
+```
+
+36 块时六对中有五对变慢，配对变化中位数为 +6.55%。上页的 +5.32% 是轮均耗时之比。样本仅六对，未作总体显著性或独立同分布假设。
+
+每轮直方图计数差须为 36。分组每条预填充多 1.99 ms，解码多 2.80 ms，TTFT 多 2.09 ms。TTFT 已含预填充，不可重复相加。尚无内核级时间线。
+
+</details>
+
+### 什么时候值得复用已驻留的前缀？
+
+![长前缀已驻留时，复用更有价值](docs/figures/lengths.svg)
+
+```math
+\delta^{\mathrm{warm}}_j=100\left(\frac{T_{\mathrm{warm},j}}{T_{\mathrm{cold},j}}-1\right)
+```
+
+1920-token 组冷、热中位数为 141.00 和 90.82 ms，六对均加速且输出一致。256-token 组中位变化为 −9.50%，但六对都改变输出。不能只按速度选策略。 前缀由固定输入片段重复构成，每行内仅改变是否可读到预热的页。跨行内容也随长度改变。未计入构建缓存、空闲占用和多用户竞争的机会成本。 [高清 PNG](docs/figures/lengths.png)
+
+### 为什么同一个问题会生成不同的首词？
+
+![分歧出现在第一个生成 token](docs/figures/margin.svg)
+
+首个生成位置上，两个候选的对数概率差等于它们的 logit 差。下标分别为 Define 与 What 的 token ID。
+
+```math
+p_j=\frac{\exp(z_j)}{\sum_k\exp(z_k)},\qquad \Delta=\log p_{18614}-\log p_{3555}=z_{18614}-z_{3555}
+```
+
+强制每步最多 256 token，关闭跨请求复用后仍生成 Define，差值为 0.0078125。四个生成 ID 与 256 命中组相同，但完整前五概率不完全相同。
+
+<details>
+<summary>展开独立精度对照与首选 token 稳定的充分条件</summary>
+
+![近似并列时，小误差足以改变排序](docs/figures/precision.svg)
+
+```math
+\gamma=z_{(1)}-z_{(2)},\quad \|\widehat{z}-z\|_\infty\leq\varepsilon,\quad \gamma>2\varepsilon\ \Longrightarrow\ \mathrm{argmax}\,\widehat{z}=\mathrm{argmax}\,z
+```
+
+若每个分数偏移至多 ε，原第一名最坏下降 ε，竞争者最多上升 ε。原间隔大于 2ε 才能用此界保证首选不变。条件不满足时也可能保持原排序。
+
+相对整段，切分后最大绝对 logit 差在 FP32 下约为 0.00002623，在 FP16 下为 0.046875。FP16 偏移方向与 vLLM 不完全相同，仍不能指认某个算子出错。
+
+</details>
+
+### 工程优化分别解决什么问题？
+
+![压缩页直接参与注意力计算](docs/figures/kernel.svg)
+
+把每页的最大值、指数和、加权向量归约到共同尺度。下式中 P 为页内位置集合，o 为单次注意力输出。
+
+```math
+s_i=q^\top k_i/\sqrt{d},\quad m_j=\max_{i\in P_j}s_i,\quad m=\max_j m_j
+```
+
+```math
+\ell_j=\sum_{i\in P_j}e^{s_i-m_j},\quad u_j=\sum_{i\in P_j}e^{s_i-m_j}v_i,\quad o=\frac{\sum_j e^{m_j-m}u_j}{\sum_j e^{m_j-m}\ell_j}
+```
+
+FP16 SDPA 为 89.09 微秒，压缩页直读为 46.08 微秒，速度比约 1.93。合成张量取三个种子的中位数。没有把该内核接入 vLLM，本页不能解释服务分歧。 [高清 PNG](docs/figures/kernel.png)
+
+<details>
+<summary>展开 INT8 量化公式、误差与显存口径</summary>
+
+![量化轴决定异常值影响哪些元素](docs/figures/quant.svg)
+
+```math
+s_g=\frac{\max(\max_{i\in g}|x_i|,10^{-8})}{127},\quad \hat{x}_i=s_g\,\mathrm{clip}\!\left(\mathrm{round}(x_i/s_g),-127,127\right)
+```
+
+```math
+E=\frac{\|\hat{o}-o_{\mathrm{FP16}}\|_2}{\|o_{\mathrm{FP16}}\|_2},\quad 1-\frac{1+4/64}{2}=46.875\%
+```
+
+单层 8192 token 的 K 和 V 载荷从 16 降为 8.5 MiB，计入缩放因子，另有 264 KiB 合并工作区。参考张量同时驻留，未证明进程峰值显存下降同样比例。
+
+对量化后独立还原的 FP32 SDPA 校验计算，再对原始 FP16 输出计算相对 L2。24 组覆盖两种长度、两种缩放、两种压力和三枚种子，未测真实语料困惑度。
+
+</details>
+
+<details>
+<summary>展开 LRU、保护与老化策略的命中率热图</summary>
+
+![保护旧热点也可能拖慢新热点进入](docs/figures/policy.svg)
+
+```math
+K_{\mathrm{protected}}\leq\left\lfloor0.75K\right\rfloor,\qquad \Delta_{\mathrm{pp}}=100(H_{\mathrm{policy}}-H_{\mathrm{LRU}})
+```
+
+仅复用连续完整页，至少留一枚 token 计算 logits。只淘汰当前请求没有锁定的叶子。保护版提升重复命中的块，老化版在连续八次其他访问未复用后撤销保护。
+
+40 块切换热点时，从保护版 72.76% 回升至老化版 83.74%，仍低于 LRU 的 85.54%。扫描型流量可先做离线试验，未知流量优先保留 LRU 作为基线。
+
+</details>
+
+### 研究价值与期刊投稿判断
+
+**现有成果适合继续发展为系统实证研究，尚不足以主张原创算法或普适性能优势。** SCI / SCIE 收录的是期刊。稿件需要按目标刊物单独审查研究问题、原创性、技术严谨性与外部有效性。
+
+![研究贡献与期刊投稿边界](docs/figures/methods.svg)
+
+- **已有方法**　[KIVI](https://arxiv.org/abs/2402.02750) 已研究 K/V 分轴量化，[Flash-Decoding](https://crfm.stanford.edu/2023/10/12/flashdecoding.html) 已采用分块与跨块归约。仓库独立实现了 INT8 两阶段内核，没有复现整篇论文或证明优于先进部署方案。
+- **相近实证**　[Same Request, Different Answer](https://arxiv.org/abs/2609.04748) 已研究缓存诱发的分歧。这里值得跟进的是零命中强制分段、同模式开关复用和独立精度对照的组合。尚无证据证明该设计首创。
+- **待验证假设**　以冷路径前两名的 logit 间隔分层，在独立文档上测首词翻转率。下式只在分母非零时计算，尚未验证阈值可用于预测。
+
+```math
+R_{\mathrm{flip}}(\gamma\leq t)=\frac{\sum_i\mathbf{1}[\gamma_i\leq t]\,\mathbf{1}[y_{i,1}\ne y^{(0)}_{i,1}]}{\sum_i\mathbf{1}[\gamma_i\leq t]}
+```
+
+用独立语料、多个模型家族、硬件和引擎复测；加入真实任务得分与并发延迟。按文档或会话聚类估计置信区间，保留未见测试集。用算子追踪隔离分段、精度和后端。
+
+<details>
+<summary>展开算子复核、来源与图表构建说明</summary>
+
+![复现入口与参考文献](docs/figures/audit.svg)
+
+[KIVI · K 与 V 的量化轴](https://arxiv.org/abs/2402.02750) · [Flash-Decoding · 拆分与归约](https://crfm.stanford.edu/2023/10/12/flashdecoding.html) · [Same Request, Different Answer · 缓存分歧](https://arxiv.org/abs/2609.04748) · [vLLM · Batch Invariance](https://docs.vllm.ai/en/stable/features/batch_invariance/) · [PrefixShield · 一次性流量与租户](https://arxiv.org/abs/2608.01657) · [Feather · 批量与前缀同质性](https://arxiv.org/abs/2605.06046) · [Clarivate · 期刊遴选与索引](https://clarivate.com/academia-government/scientific-and-academic-research/research-discovery-and-referencing/web-of-science/web-of-science-core-collection/editorial-selection-process/journal-evaluation-process-selection-criteria/) · [IEEE Computer Society · 评审指南](https://www.computer.org/publications/reviewer-resources)
+
+详见 [图表构建与版本说明](docs/figures/README.md)。
+
+</details>
+
+<!-- END KV RESEARCH -->
+
 ## 2026-12-29 · 为什么缓存命中后，回答变了、耗时也变长了？
 
 [完整实验与逐组对比](docs/cache_ablation.md) · [原始请求记录](results/ablation/) · [统计结果](results/ablation/summary.json) · [复现脚本](examples/cache_server.py)
