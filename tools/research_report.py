@@ -347,7 +347,7 @@ chapter("overview",cover,"KV 缓存与推理优化实验报告",
 
 chapter("knowledge",graph,"缓存命中率只能解释一部分结果",
         "知识图谱以容量、工作量与生成序列为三条线索。不同颜色区分影响路径。",
-        [r"H=\frac{\sum_i h_i}{\sum_i n_i},\qquad U=\sum_i(n_i-h_i),\qquad 0\leq h_i<n_i"],
+        [r"H=\frac{\sum_i h_i}{\sum_i n_i},\qquad U=\sum_i(n_i-h_i),\qquad 0\leq h_i\leq n_i-1"],
         [("从 token 到时间","第 i 条请求的输入长度记为 n，复用量记为 h。H 是按输入量加权的命中率，U 是未复用的输入总数。不同位置的计算、访存、调度和排队成本并不相同。"),
          ("12 份文档的例子","每轮 11022 个输入 token。36 块分组时有 6144 个可复用，未命中 4878 个。客户端仍需等待预填充和四个生成 token，不能按命中比例直接折算加速。")],
         "数据  /  results/ablation/summary.json","results/ablation/summary.json")

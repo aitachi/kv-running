@@ -19,7 +19,7 @@
 设第 i 个请求有 n 个输入 token，其中 h 个可复用。下式分别定义按 token 加权的命中率与尚需预填充的 token 数。
 
 ```math
-H=\frac{\sum_i h_i}{\sum_i n_i},\qquad U=\sum_i(n_i-h_i),\qquad 0\leq h_i<n_i
+H=\frac{\sum_i h_i}{\sum_i n_i},\qquad U=\sum_i(n_i-h_i),\qquad 0\leq h_i\leq n_i-1
 ```
 
 <details>

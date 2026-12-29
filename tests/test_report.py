@@ -12,6 +12,8 @@ class ReportTests(unittest.TestCase):
         text = (ROOT / "README.md").read_text(encoding="utf8")
         body = text.split("<!-- BEGIN KV RESEARCH -->")[1].split("<!-- END KV RESEARCH -->")[0]
         self.assertEqual(body.count("```math"), 16)
+        for formula in re.findall(r"`{3}math\n(.*?)\n`{3}", body, re.S):
+            self.assertNotIn("<", formula)
         self.assertEqual(body.count("<details>"), body.count("</details>"))
         images = re.findall(r"!\[.*?\]\((docs/figures/[^)]+)\)", body)
         self.assertEqual(len(set(images)), 14)
