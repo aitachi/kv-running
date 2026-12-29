@@ -18,4 +18,5 @@ jobs:
       - run: python examples/embodied_router.py
       - run: python examples/kv_cache_lab.py
       - run: python examples/prefix_policy_lab.py
-      - run: git diff --exit-code -- results/kv_cache_results.json results/prefix_policy.json
+      - run: python examples/cache_analysis.py
+      - run: git diff --exit-code -- results/kv_cache_results.json results/prefix_policy.json results/ablation/summary.json

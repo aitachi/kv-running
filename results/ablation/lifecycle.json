@@ -1,0 +1,38 @@
+{
+  "chunked": {
+    "completions_ok": 460,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  },
+  "invariant": {
+    "completions_ok": 460,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  },
+  "invariant_off": {
+    "completions_ok": 460,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  },
+  "large": {
+    "completions_ok": 604,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  },
+  "off": {
+    "completions_ok": 460,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  },
+  "small": {
+    "completions_ok": 460,
+    "errors_before_shutdown": 0,
+    "shutdown_complete": true,
+    "shutdown_engine_dead": true
+  }
+}
