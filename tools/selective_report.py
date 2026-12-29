@@ -1,0 +1,485 @@
+"""Build the scheduling paper's figures and tables from measured ID traces."""
+
+from shape_common import chapter, effect, finish, p, prepare, table
+
+prepare("02_selective")
+d = p.read("shape/summary")
+models = list(zip(("Qwen", "Smol"), d["local"].values()))
+g = d["large"]
+overall = g["all"]
+natural = d["natural"]
+nat = natural["all"]
+names = {
+    "full": "原批",
+    "subset": "缩批",
+    "tight": "尾批不补齐",
+    "half": "半宽",
+    "pack": "满宽合并",
+    "lane": "保留原列",
+    "slot": "单 token 替身",
+    "reverse": "反转原列",
+    "slim": "强制限容",
+    "fit": "按需定容",
+    "warm": "普通热请求",
+    "draft": "带检测草稿",
+    "cold": "零命中",
+}
+source = "02_selective/measurements.md"
+
+
+def packing():
+    p.header(
+        "把不同原批次中的目标请求放进同一次重算",
+        "示例取 B = 4，每批只有一行需要恢复。绿色表示目标，浅色为未选输入。目标行保留来源与列号。",
+    )
+    for i, j in enumerate([3, 1, 0, 2]):
+        y = 160 + i * 79
+        p.txt(34, y, "来源 " + str(i + 1), 18, p.M)
+        for k in range(4):
+            x = 135 + k * 83
+            p.box(x, y - 23, 72, 46, p.T if k == j else p.L, 4)
+            p.txt(
+                x + 36,
+                y,
+                str(i + 1) if k == j else "·",
+                20,
+                p.W if k == j else p.M,
+                "center",
+                True,
+            )
+    p.arrow(490, 273, 598, 273, p.B)
+    p.txt(774, 192, "按列号装入同一批次", 20, p.N, "center", True)
+    for j, i in enumerate([3, 2, 4, 1]):
+        x = 614 + j * 85
+        p.box(x, 247, 74, 52, p.B, 4)
+        p.txt(x + 37, 273, str(i), 22, p.W, "center", True)
+    p.txt(774, 359, "执行 4 行，返回 4 行", 19, p.T, "center", True)
+    p.txt(
+        36,
+        492,
+        "原批恢复需要执行 16 行。这里只计算重算负载，不包括首次草稿、等待或显存预留。",
+        17,
+        p.M,
+    )
+
+
+def retries():
+    p.header(
+        "固定窗口  /  每八个来源批次汇集一次",
+        "时间为三轮的平均重算总秒数，差异相对初始独立冷输出。每轮使用同一批请求。",
+    )
+    for j, (t, v) in enumerate(models):
+        x = 31 + 484 * j
+        p.txt(
+            x,
+            145,
+            t + "   /   " + ("29" if not j else "48") + " 个目标",
+            20,
+            p.N,
+            bold=True,
+        )
+        p.txt(x + 371, 145, "分歧数", 16, p.M)
+        for i, a in enumerate(("full", "subset", "tight", "half", "pack", "lane")):
+            cur = v["queue"][a]
+            y = 205 + 53 * i
+            c = p.O if cur["diff"] else p.T if a == "pack" else p.B
+            p.txt(x, y, names[a], 17, p.N)
+            w = cur["ms"] / 15000 * 173
+            p.box(x + 113, y - 10, w, 20, c)
+            p.txt(x + 125 + w, y, f"{cur['ms'] / 1000:.2f} s", 16, c)
+            p.txt(x + 390, y, cur["diff"], 18, c, "center", True)
+    p.txt(
+        31,
+        505,
+        "橙色表示至少发生一次序列偏离。窗口大小为 8，不代表每个批次恰有 8 个触发行。",
+        17,
+        p.M,
+    )
+
+
+def waiting():
+    p.header(
+        "窗口增大减少计算，也可能推高等待",
+        "横轴为窗口中的来源批次数，纵轴为每个触发行平均完成时长（秒）。服务时长实测，来源间隔模拟。",
+    )
+    for j, (t, v) in enumerate(models):
+        x = 86 + 475 * j
+        p.txt(x, 148, t, 19, p.N, bold=True)
+        for n in (0, 3, 6, 9, 12):
+            y = 431 - n * 21
+            p.line(x, y, x + 357, y, p.G)
+            p.txt(x - 16, y, n, 15, p.M, "right")
+        for i, w in enumerate(v["sweep"]):
+            p.txt(x + i * 71, 455, w["window"], 15, p.M, "center")
+        for idx, c in enumerate((p.B, p.T, p.O)):
+            prev = None
+            for i, w in enumerate(v["sweep"]):
+                point = (x + i * 71, 431 - w["mean_completion_ms"][idx] / 1000 * 21)
+                if prev:
+                    p.line(*prev, *point, c, 2)
+                p.dot(*point, 4, c)
+                prev = point
+    for i, (c, t) in enumerate(
+        zip((p.B, p.T, p.O), ("全部就绪", "间隔 50 ms", "间隔 250 ms"))
+    ):
+        p.dot(218 + i * 205, 505, 6, c)
+        p.txt(234 + i * 205, 505, t, 17, c)
+
+
+def online():
+    p.header(
+        "只合并已到达的请求  /  不额外等待",
+        "间隔单位 ms，时间均为每个目标从到达到收到输出的平均毫秒数。虚拟单工作进程，每格一条轨迹。",
+    )
+    rows = []
+    for t, v in models:
+        for gap, z in v["ready"].items():
+            rows.append(
+                [t if gap == "0" else "", gap]
+                + [f"{z[a]['mean_ms']:.1f}" for a in ("full", "subset", "ready")]
+                + [z["ready"]["calls"], z["ready"]["diff"]]
+            )
+    table(
+        ["模型", "间隔", "原批", "缩批", "就绪合并", "调用", "合并分歧"],
+        rows,
+        [40, 168, 292, 430, 568, 736, 860],
+        134,
+        46,
+    )
+    p.txt(
+        32,
+        496,
+        "没有积压时，满宽策略可能退回原批重算。单次时序比较不用于宣称在线系统的吞吐提升。",
+        17,
+        p.M,
+    )
+
+
+def scaling():
+    p.header(
+        "7B  /  同宽、等长的受控目标重算",
+        "每个窗口有 B 个原始批次，每批各选择一行，各列恰好一次。加速比以同组完整原批重算为基准。",
+    )
+    rows = []
+    for k, z in g.items():
+        if k == "all":
+            continue
+        rows.append(
+            [
+                k.replace("x", " × "),
+                z["targets"],
+                f"{z['pack']['speed']:.2f}×",
+                z["subset"]["diff"],
+                z["slot"]["diff"],
+                z["reverse"]["diff"],
+                z["pack"]["diff"],
+            ]
+        )
+    table(
+        [
+            "宽 × 输入 × 输出",
+            "目标",
+            "合并加速",
+            "缩批偏离",
+            "替身偏离",
+            "换列偏离",
+            "合并偏离",
+        ],
+        rows,
+        [37, 292, 402, 540, 652, 770, 884],
+        120,
+        42,
+    )
+
+
+def capacity():
+    p.header(
+        "内存预算  /  304、273 与 144 页",
+        "每页可容纳 64 token。左侧是预留 KV 池，右侧为 PyTorch 跨窗口最大已分配显存。单位均为 MiB。",
+    )
+    for j, (a, tag, mem, c) in enumerate(
+        [
+            ("full", "原批", 1064, p.B),
+            ("pack", "满宽合并", 1064, p.T),
+            ("fit", "按需定容", 955.5, p.T),
+            ("slim", "强制限容", 504, p.O),
+        ]
+    ):
+        y = 158 + j * 85
+        p.txt(28, y, tag, 19, p.N, bold=True)
+        p.box(160, y - 18, mem * 0.36, 36, c)
+        p.txt(172 + mem * 0.36, y, mem, 18, c, bold=True)
+        p.txt(810, y, f"{overall[a]['peak']:.1f}", 20, p.N, "right", True)
+        p.txt(970, y, f"{overall[a]['diff']} 条偏离", 17, p.M, "right")
+    p.txt(
+        32,
+        498,
+        "减小 KV 池与合并调度分别施加。拆成半宽作业会丢失原始批宽这一条件。",
+        17,
+        p.M,
+    )
+
+
+def end_to_end():
+    p.header(
+        "带草稿的 7B 测试  /  对总时间负责",
+        "四组输入在各自窗口起点就绪。总时间包含生成草稿和重算，不含独立前缀预热。",
+    )
+    lines = []
+    for a in ("cold", "warm", "draft", "subset", "full", "pack", "lane"):
+        x = nat[a]
+        lines.append(
+            [
+                names[a],
+                f"{x['ms'] / 1000:.2f}",
+                f"{x['retry_ms'] / 1000:.2f}",
+                f"{100 * (x['ms'] / nat['warm']['ms'] - 1):+.1f}%",
+                x["diff"],
+                x["retry_diff"],
+            ]
+        )
+    table(
+        ["路径", "总秒数", "重算秒数", "对普通热", "分歧", "触发行偏离"],
+        lines,
+        [39, 244, 391, 556, 729, 834],
+        127,
+        46,
+    )
+
+
+chapter(
+    "packing",
+    packing,
+    "跨批合并能否降低选择性重算成本？",
+    "研究二   /   三个模型配置，两个执行环境。小模型回放真实触发清单，7B 另测长序列与动态触发。",
+    [
+        r"N_{\mathrm{pack}}=\lceil K/B\rceil,\quad N_{\mathrm{lane}}=\max_j n_j,\quad P=B N-K"
+    ],
+    [
+        (
+            "何时能减少调用",
+            "窗口中有 K 个真实重算请求，宽度 B，原列 j 有 n 个请求。允许换列时顺序填充达到容量下界。必须保留列号时，每列向下排，调用次数取决于最拥挤的列。",
+        ),
+        (
+            "与固定形状方法的关系",
+            "参考 CoRun、LLM-42 和近期利用空位做推测验证的研究。这里用其他来源的真实恢复任务填充空位。未复现论文的完整系统，不能据此宣称超越 SOTA。",
+        ),
+    ],
+    "02_selective/README.md",
+)
+chapter(
+    "retries",
+    retries,
+    "把 63 次完整重算压缩为 19 次调用",
+    "Qwen2.5-0.5B 与 SmolLM2-135M   /   RTX 3070 Laptop · vLLM 0.30.0   /   每个目标至多 8 步",
+    [r"S_{\mathrm{retry}}=\frac{\sum T_{\mathrm{full}}}{\sum T_{\mathrm{pack}}}"],
+    [
+        (
+            "比较同轮基准",
+            "满宽合并将两模型的原批重算分别加速 2.79 和 3.72 倍。若以廉价缩批为基准，时间分别为 1.52 和 0.84 倍。不能把重算节省率解释成端到端加速。",
+        ),
+        (
+            "风险仍然存在",
+            "合并的 77 个触发行三轮均与冷序列一致。将结果回填历史清单，Qwen 仍有 5/600 偏离，全部未触发；Smol 为 0/600。重复测量不增加独立样本数。",
+        ),
+    ],
+    "examples/shape_packed.py",
+)
+chapter(
+    "waiting",
+    waiting,
+    "窗口过大会增加请求等待",
+    "每个窗口配置执行两轮，间隔固定为 0、50、250 ms 三种情景。窗口按来源批次划分。",
+    [r"C_k=\max(C_{k-1},r_k)+s_k,\quad L_i=C_{k(i)}-a_i"],
+    [
+        (
+            "读数",
+            "所有请求同时就绪时，扩大窗口有利于减少无效计算。若每隔 250 ms 才到达一批，等待全部 75 批会使两模型的平均完成时间达到约 11 秒与 9.8 秒。",
+        ),
+        (
+            "使用限制",
+            "每次服务时长取自真实 GPU，来源到达时刻由假设设定。时钟只计重算进程和排队，未加入首次生成、网络传输及多租户干扰。",
+        ),
+    ],
+    "examples/shape_sweep.py",
+)
+chapter(
+    "online",
+    online,
+    "不主动凑批能否缓解等待？",
+    "空闲时立即开始一个作业，繁忙时按先来先服务取就绪行。只有一个来源时恢复原始列号。",
+    [r"K(t)=\min\left(B,\sum_{i\in Q(t)}\mathbf{1}[a_i\leq t]\right)"],
+    [
+        (
+            "策略边界",
+            "触发在历史清单中已确定。该队列只依赖当前已经到达的重算项，重新执行每个作业并回填输出。记录实际服务时长，空闲时将模拟时钟推进到下一次到达。",
+        ),
+        (
+            "如何比较",
+            "原批策略也只在有触发时运行。缩批可更快，但可能再次偏离。完整附表同时列出工作总时长、平均响应、P95、调用数与不一致数。",
+        ),
+    ],
+    "examples/shape_ready.py",
+)
+chapter(
+    "scaling",
+    scaling,
+    "扩大到 7B、8192 输入与 256 步输出",
+    "Qwen2.5-7B-Instruct   /   RTX 3090 · FP16 · vLLM 0.28.0   /   25 个计时窗口，题号有复用。",
+    [
+        r"y_{t+1}=F_{s_t,j}(h_t,x_t),\qquad s_t=(B,L,T,\mathrm{layout},\mathrm{kernel},\ldots)"
+    ],
+    [
+        (
+            "高填充率的受控结果",
+            f"共 {overall['targets']} 个目标。满宽合并整体重算加速 {overall['pack']['speed']:.2f} 倍，观察到 {overall['pack']['diff']} 个偏离。该实验预设每个原批恰有一个需要重算的目标，不能推断实际触发率。",
+        ),
+        (
+            "等价条件",
+            "若每步状态、形状、位置、计算实现相同且目标行不依赖伴随行内容，按步归纳可得相同输出。换列还需位置不变性。真实系统并未验证所有前提。",
+        ),
+    ],
+    "examples/shape_large.py",
+)
+chapter(
+    "capacity",
+    capacity,
+    "显存受限时显式检查形状代价",
+    "标准为 304 页。按整组需求上界加一页，得到 273 页。强制限制为 144 页时，超预算作业拆半。",
+    [r"B\left\lceil\frac{\ell+n-1}{64}\right\rceil\leq N_{\mathrm{blocks}}-1"],
+    [
+        (
+            "物理分配",
+            f"标准池按配置计算。独立进程实测 273 页和 144 页的去重存储。两者相对标准原批分别加速 {overall['fit']['speed']:.2f} 和 {overall['slim']['speed']:.2f} 倍。缩池前后可能存在运行时段差异。",
+        ),
+        (
+            "不能混用指标",
+            "累计预填充量减少不一定释放设备内存。预留容量缩小也不保证框架峰值同比下降。整卡驱动与非框架工作区不包含在 PyTorch 指标中。",
+        ),
+    ],
+    "examples/shape_slim.py",
+)
+chapter(
+    "natural",
+    end_to_end,
+    "实际风险触发后，还能加速吗？",
+    f"7B 完整草稿   /   {nat['n']} 个请求位置，触发 {nat['triggers']} 条。按最小间隔不高于 1/64 选择。",
+    [
+        r"T_{\rm total}=T_{\rm draft}+T_{\rm retry},\qquad D=D_{\rm missed}+D_{\rm retry}"
+    ],
+    [
+        (
+            "按实际触发位置计费",
+            f"满宽合并相对原批恢复的总时间变化 {100 * (nat['pack']['ms'] / nat['full']['ms'] - 1):+.2f}%，相对普通热请求变化 {100 * (nat['pack']['ms'] / nat['warm']['ms'] - 1):+.2f}%。未触发但仍不同的请求有 {nat['pack']['missed']} 条。",
+        ),
+        (
+            "研究判断",
+            "30 条触发中 28 条原本与冷参考相同。计入各批预热后，合并为 124.13 秒，独立冷请求为 90.26 秒。自然触发未联测缩池。当前证据不足以保证三项目标同时达成。",
+        ),
+    ],
+    "examples/shape_natural.py",
+)
+
+lines = [
+    "# 研究二 · 各路径配对测量",
+    "",
+    "[方法与结论](README.md) · [机器可读汇总](../results/shape/summary.json)",
+    "",
+    "除另有说明，基准为同组完整原批重算。变化为均时或相同工作清单总时长的百分比变化，负值更快。95% 区间按来源窗口配对重采样 4000 次，固定种子 721。每模型每窗口的重复测量始终同抽。峰值单位 MiB，时长单位 ms。",
+]
+for t, v in models:
+    lines += [
+        "",
+        "## " + t + " · 八批窗口",
+        "",
+        "|路径|每轮调用|每轮总时长|加速|变化与 95% 区间|三轮偏离|预填充 token|峰值|",
+        "|---|---:|---:|---:|---|---|---:|---:|",
+    ]
+    for a, x in v["queue"].items():
+        lines.append(
+            f"|{names[a]}|{x['calls']}|{x['ms']:.2f}|{x['speed']:.2f}×|{effect(x)}|{x['diffs']}|{x['prefill']}|{x['peak']:.2f}|"
+        )
+    lines += [
+        "",
+        "### 窗口扫描",
+        "",
+        "到达间隔的三列对应模拟得到的平均完成时长，工作时间来自实测。",
+        "",
+        "|来源批次窗口|调用|偏离|工作时间|同时就绪|间隔 50 ms|间隔 250 ms|",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for w in v["sweep"]:
+        lines.append(
+            f"|{w['window']}|{w['calls']}|{w['diff']}|{w['work_ms']:.2f}|"
+            + "|".join(f"{x:.2f}" for x in w["mean_completion_ms"])
+            + "|"
+        )
+    lines += [
+        "",
+        "### 就绪队列 · 每格一条轨迹",
+        "",
+        "|间隔|策略|调用|工作时间|平均完成时间|P95|偏离|",
+        "|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for gap, z in v["ready"].items():
+        for a, x in z.items():
+            lines.append(
+                f"|{gap}|{a}|{x['calls']}|{x['work_ms']:.2f}|{x['mean_ms']:.2f}|{x['p95']:.2f}|{x['diff']}|"
+            )
+lines += [
+    "",
+    "## 7B · 受控重算",
+    "",
+    "每组标题为宽度 × 输入 × 输出。预填充量为该组累计处理的 token。活动页为单次最大估算值。容量约束在单独进程执行，其区间没有纳入跨进程漂移。",
+]
+for k, z in g.items():
+    lines += [
+        "",
+        f"### {k} · {z['count']} 窗口 · {z['targets']} 目标 · {z['unique']} 个不同题号",
+        "",
+        "|路径|总时长|加速|变化与 95% 区间|偏离|预填充 token|最大活动页|分配峰值|",
+        "|---|---:|---:|---|---:|---:|---:|---:|",
+    ]
+    for a in ("full", "subset", "slot", "half", "reverse", "pack", "fit", "slim"):
+        x = z[a]
+        lines.append(
+            f"|{names[a]}|{x['ms']:.1f}|{x['speed']:.2f}×|{effect(x)}|{x['diff']}|{x['prefill']}|{x['blocks']}|{x['peak']:.2f}|"
+        )
+lines += [
+    "",
+    "## 7B · 风险检测后实际执行重算",
+    "",
+    "总计时使用实测草稿与对应重算之和。分歧的两列分别列出在统一触发清单外、内的偏离数。普通热请求不执行重算；其两列按相同位置分组。各窗口只跑一次。",
+]
+for k, z in natural.items():
+    lines += [
+        "",
+        f"### {k} · {z['n']} 个请求位置 · {z['triggers']} 个触发",
+        "",
+        "|路径|总时长|其中重算|含一次建前缀|分歧|未触发行偏离|触发行偏离|",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for a in ("cold", "warm", "draft", "subset", "full", "tight", "lane", "pack"):
+        x = z[a]
+        prime = (
+            0 if a == "cold" else z["warm_prime_ms"] if a == "warm" else z["prime_ms"]
+        )
+        lines.append(
+            f"|{names[a]}|{x['ms']:.2f}|{x['retry_ms']:.2f}|{x['ms'] + prime:.2f}|{x['diff']}|{x['missed']}|{x['retry_diff']}|"
+        )
+lines += [
+    "",
+    "## 7B · 分差阈值的离线敏感性",
+    "",
+    "正例表示整段热草稿与冷参考存在 ID 分歧。TP 是触发且不同，FP 是触发但相同，FN 是未触发却不同。无分母记为 —。仅 1/64 实际调度重算，其他行只评估同一组草稿的检测覆盖，不能推断改变阈值后的延迟或恢复效果。",
+    "",
+    "|阈值|触发数|TP|FP|FN|召回率|精确率|",
+    "|---:|---:|---:|---:|---:|---:|---:|",
+]
+for point in d["gate_curve"]:
+    vals = [str(point[k]) for k in ("tau", "selected", "tp", "fp", "fn")]
+    vals.extend(
+        "—" if point[k] is None else f"{point[k]:.1%}" for k in ("recall", "precision")
+    )
+    lines.append("|" + "|".join(vals) + "|")
+finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)

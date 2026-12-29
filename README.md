@@ -4,6 +4,57 @@
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
 
+## 两项研究｜缩批为何失效，如何降低恢复成本
+
+| 研究 | 问题 | 论文与数据 |
+|---|---|---|
+| 01　[批次变化与数值稳定性](01_evidence/README.md) | 为什么触发了重算，仍无法恢复冷路径输出？ | [PDF](01_evidence/evidence_zh.pdf) · [消融表](01_evidence/measurements.md) |
+| 02　[批次形状感知的选择性重算](02_selective/README.md) | 在相同宽度下，能否让不同来源的待重算行共用一次执行？ | [PDF](02_selective/selective_zh.pdf) · [配对结果与区间](02_selective/measurements.md) |
+
+**结论**　跨批合并能显著降低保留原批的重算成本。7B 满宽受控实验的重算加速为 **3.88×**，104 个目标均与原批参考一致。实际按分差触发时，合并比原批恢复省时 33.93%，仍比普通热复用慢 78.22%。现有数据支持有条件地降低恢复成本，尚未证明在真实服务中同时加速、降低峰值并保证输出一致。
+
+历史的 **2.93～4.10 倍** 比较的是原批重算与每次只跑触发行的成本。直接缩批在两个小模型的 77 个指定请求中有 8 条与冷参考不同。新实验将不同来源的触发行装入同一个原宽批次，再按来源回填答案。设一组有 K 个待重算行，批宽为 B，第 j 列的需求为 nⱼ。若组内完全兼容，允许自由换列和必须保留原列时的最少调用次数分别是
+
+```math
+N_{\mathrm{pack}}=\left\lceil K/B\right\rceil,\qquad N_{\mathrm{lane}}=\max_j n_j
+```
+
+![从不同原批收集真实重算行的流程](02_selective/figures/packing.svg)
+
+| 同一清单的重算时间 | 保留原批 | 直接缩批 | 跨批合并 | 合并相对原批 | 合并偏离 |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-0.5B | 14.33 s | 3.39 s | 5.14 s | 2.79× | 三轮均 0/29 |
+| SmolLM2-135M | 12.24 s | 3.91 s | 3.29 s | 3.72× | 三轮均 0/48 |
+| Qwen2.5-7B | 336.43 s | 214.76 s | 86.68 s | 3.88× | 0/104 |
+
+小模型取八批窗口、三次重复的均值。7B 使用 25 个受控窗口，预选每个原批一行，批宽 2/4/8，输入 512～8192，输出 32～256。小模型与 7B 的硬件和触发清单不同。表中耗时不含草稿和排队。Qwen 0.5B 合并仍花费缩批的 1.52 倍时间，低流量下等待也可能抵消收益。
+
+![7B 序列长度与批次对比](02_selective/figures/scaling.svg)
+
+**显存**　7B 已知负载按需定容为 273 页，KV 池从配置值 1064 MiB 降至实测 955.5 MiB，PyTorch 分配峰值从 18054.18 降至 17946.02 MiB（约 0.60%）。合并重算 85.90 秒，相对标准原批加速 3.92×，0/104 偏离。强制限制为 144 页后，峰值降至 16382.18 MiB，重算 112.49 秒，4/104 偏离。各页池在独立进程运行，不能把 273 页与标准合并间的微小时差归因于定容。
+
+**实际触发**　7B 共 120 条，普通热复用 41.63 秒、2 条偏离。检测触发 30 条，其中 28 条草稿原本就与冷参考一致。计入草稿后，原批恢复 112.30 秒、单行或小批重算 83.15 秒、满宽合并 74.20 秒，分别有 0、3、0 条偏离。以上假定前缀已驻留。若计入各来源的建前缀开销，合并共 124.13 秒，高于独立冷请求的 90.26 秒。
+
+![7B 计入检测和草稿后的结果](02_selective/figures/natural.svg)
+
+<details>
+<summary>展开查看失效分析、位置消融、排队和容量对照图</summary>
+
+![研究一实验设计](01_evidence/figures/design.svg)
+![冷参考与偏离](01_evidence/figures/flips.svg)
+![重算对照](01_evidence/figures/controls.svg)
+![恢复耗时](01_evidence/figures/costs.svg)
+![同轮重算对照](02_selective/figures/retries.svg)
+![窗口与等待](02_selective/figures/waiting.svg)
+![就绪队列](02_selective/figures/online.svg)
+![显存与容量](02_selective/figures/capacity.svg)
+
+</details>
+
+[复现与核验](REPRODUCE_SHAPE.md) · [原始 token ID 与计时](results/shape/) · [统计汇总](results/shape/summary.json) · [算法和单测](tests/test_shape.py)
+
+两项研究共享部分请求，分别讨论失效机制和调度干预。仅用于实验，未改动默认服务路径。近期相关方法和对照边界见[研究二第六节](02_selective/README.md)。下文保留历次实验以便追溯。
+
 <!-- BEGIN ENGINE STUDY -->
 ## 引擎内风险检测、提前停止与动态 KV 驻留
 

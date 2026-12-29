@@ -1,0 +1,82 @@
+# 研究一　缩小重算批次为何会改变输出
+
+**When a Cold Retry Changes the Answer: Batch Composition and Token Divergence in KV Cache Recovery**
+
+[实证报告 PDF](evidence_zh.pdf) · [单批对照记录](../results/shape/) · [前期 1,200 题输出](../results/engine/) · [独立方法研究](../02_selective/README.md)
+
+> 研究定位为系统测量与失效诊断。目标是解释可复现的故障，结论不依赖新算法获得加速。
+
+## 摘要
+
+在开启自动前缀缓存的推理系统中，重新发送零命中请求不一定恢复原冷输出。我们重新使用两个模型各 600 个数学问题的风险触发记录。77 个被拒绝请求来自 63 个原批次。按原始八路重算，观察到 0 个偏离。只提交拒绝行，8 个请求偏离。两轮独立调用复现相同的失败位置。固定八个位置、替换未选行、恢复打包偏移余数和增加预填充工作量均未可靠消除分歧。输出 ID 与任务代理得分也可能给出不同结论。本文给出负结果、原始 ID 和可重复运行的诊断脚本。未将关联推断为特定 GPU 内核导致的因果关系。
+
+**Abstract.** We replayed 77 risk-triggered rows from 63 eight-request batches across two small instruction models. A cold retry of only the flagged rows disagreed with the initial cold reference on eight rows. Replaying all original rows reproduced the reference on this sample. Restoring batch width with disposable inputs or matching packed offsets modulo 128 did not suffice. The result concerns selected retries, not the unconditional failure rate of prefix caching. We release paired traces and tests for cache exposure, row identity and divergence position.
+
+## 1　研究问题与前期证据
+
+在 [上一轮审计](../docs/engine_study.md) 中，Qwen2.5-0.5B-Instruct 与 SmolLM2-135M-Instruct 各有 108 条校准、324 条串行留出和 600 道额外 GSM8K 数学题。八路阶段每模型 75 批。前两名分差不高于冻结阈值时停止热草稿。Qwen 的阈值为 0，Smol 为 0.0234375。新实验使用冻结的触发清单，不重新筛选失败样本。
+
+|模型|八路普通热路径分歧 / 600|重算后分歧 / 600|修复|新增|触发行|触发批次|
+|---|---:|---:|---:|---:|---:|---:|
+|Qwen2.5-0.5B|10|10|3|3|29|25|
+|SmolLM2-135M|0|3|0|3|48|38|
+
+前期的 2.93～4.10 倍指**完整原批相对于缩批的重算耗时比**，不包括已完成的草稿。历史 Qwen 共 14.39 对 3.51 秒，Smol 共 10.19 对 3.47 秒。本轮重新计时，分别按本轮配对基线报告。直接拿跨轮绝对时间相减会混入时段与系统负载差异。
+
+![三种重算输入](figures/design.svg)
+
+## 2　配对实验
+
+固定 RTX 3070 Laptop 8 GB、vLLM 0.30.0 V1、FP16、64 token 页、256 页、最大上下文 2048、CUDA Graph 解码、贪心生成至多 8 token。每次使用独立缓存盐，逐行确认返回的缓存命中数为 0。保持目标行完整输入，计时从准备重算输入到返回目标 ID。每个模型在同一进程内进行两轮，随机打乱来源及路径，种子 8103。前期原八路冷输出是不可变参照，绝不传入在线决策。
+
+|路径|非目标行如何处理|检验的问题|
+|---|---|---|
+|full|保留全部原始输入|能否在重启后恢复原参照|
+|subset|删除全部非目标行|缩批是否改变输出|
+|slot|每行改为 1 个 token|只恢复批宽和位置是否足够|
+|aligned|替换为 1 到 128 个 token|保留原始打包起点模 128 的余数|
+|bucket|在 aligned 上以 128 为单位增加长度，达到至少 4096 或原总长|增加打包长度是否消除剩余差异|
+
+这里的 128 和 4096 是机制探针，未声称驱动按这些值选择算法。替身行由重复的 token ID 17 构成，可能改变预填充的矩阵形状、内核选择以及提前停止后的活跃行数。恢复初始宽度不等于恢复每一步执行轨迹。
+
+对请求 i，参考序列为 C，策略输出为 Y。将长度差异视作公共前缀后第一个偏离。一次请求重复执行多轮仍只计作一个案例。
+
+```math
+D_i(a)=\mathbf 1\{Y_i^{(a)}\ne C_i\},\qquad
+R_{\mathrm{retry}}(a)=\frac{\sum_{i\in F} D_i(a)}{|F|}
+```
+
+F 为已触发重算的行。8/77 不能解释成所有冷请求的失败概率。延迟变化为总耗时之比减一。先把相同来源在各轮的时间配对，再按来源批次有放回抽样 4000 次，种子 721。区间未覆盖机器间差异与筛选不确定性。
+
+## 3　观察结果
+
+![重复请求对照表](figures/controls.svg)
+
+|模型|完整原批|缩批|一词替身|偏移对齐|长度分桶|
+|---|---:|---:|---:|---:|---:|
+|Qwen，29 条|0|5|5|6|5|
+|Smol，48 条|0|3|1|1|3|
+
+表中为各轮分别观察到的偏离行数，两轮计数相同。以 Qwen 为例，缩批和一词替身各有 5 个偏离，但仅 2 个位置重合。只比较总体比例会漏掉新引入的错误。对照表和时延区间见[自动生成的测量附表](measurements.md)。
+
+![分歧首次出现的位置](figures/flips.svg)
+
+|模型|原批次 / 原行，均从零开始|首次分歧，生成位置从 1 开始|
+|---|---|---|
+|Qwen|6/3、17/5|第 8 步|
+|Qwen|22/6、40/7、50/4|第 3 步|
+|Smol|35/5、59/5、70/0|第 3 步|
+
+全部 8 个偏离均发生在生成开始之后。只检查首词会漏掉它们。上轮八路实验中，首个数字与标准答案相同的数量在所有路径上分别为 Qwen 47/600 和 Smol 18/600。不能据此推断完整数学推理能力或语义等价。分歧也不表示原冷答案正确。
+
+## 4　从关联走向机制
+
+本轮能反驳“只要 KV 未命中就能恢复冷输出”和“恢复初始批宽即可恢复原输出”这两个普遍命题。无法将根因唯一归到 FlashAttention、GEMM、规约顺序或某个分块边界。不同的调度、伴随行内容和打包长度共同变化。下一步应固定输入和位置，单独改变预填充或解码形状，并在首次分歧前比对逐层激活、logits 和算子选择。
+
+[CoRun](https://arxiv.org/abs/2608.14376) 区分预填充隔离与定形解码，提示仅恢复请求数是不完整的对照。[Vosti](https://arxiv.org/abs/2609.38981) 讨论跨执行方式逐位置 logits 的规范，比本文要求的 token 相同更强。[LLM-42](https://arxiv.org/abs/2601.17768) 以受控形状验证候选，本文没有复现其验证器。[vLLM 批次不变模式](https://docs.vllm.ai/en/stable/features/batch_invariance/) 是另一条路线，早期 108 条串行模式对照不能替代八路实测。更广的研究矩阵见[相关工作](../docs/stability_literature.md)。
+
+## 5　复现与独立贡献
+
+在仓库根目录执行 [复现实验说明](../REPRODUCE_SHAPE.md)。本研究以 [shape_replay.py](../examples/shape_replay.py) 为主，输入规划见 [shape_plan.py](../examples/shape_plan.py)。[原批次记录](../results/engine/) 与 [本轮对照](../results/shape/) 仅发布问题索引、输出 ID、命中、计时和显存统计。数据依照原始数据集许可单独获取。
+
+**研究边界**　本研究的贡献是失效条件、样本级复验和负对照。[研究二](../02_selective/README.md) 使用这些触发清单作为已知压力案例，另行评估重算调度和 7B 工作负载。两稿需互引并披露数据复用。不能将同一 77 个案例作为两份独立验证，也不能将实验记录直接当成已录用论文。
