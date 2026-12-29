@@ -4,6 +4,63 @@
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
 
+<!-- BEGIN ENGINE STUDY -->
+## 引擎内风险检测、提前停止与动态 KV 驻留
+
+[双模型研究报告 PDF](docs/engine_study_zh.pdf) · [算法与证明](docs/engine_study.md) · [逐组消融及失败案例](docs/engine_results.md) · [原始记录](results/engine) · [Triton 内核](examples/engine_margin.py)
+
+**历史开销 8.35% 是否解决？** 在 40 块池的匹配短回答中，Qwen2.5 和 SmolLM2 的联合开销点估计分别为 **6.32% 和 2.71%**。两个区间仍覆盖 8.35%。八路缩批重算代价更高，还会引入新分歧。现有结果不足以支持默认启用，也没有证明同一负载下延迟、显存、输出分歧同时下降。
+
+每个模型使用 108 条校准、324 条串行留出和 600 条额外批处理题。共 2,064 个模型与输入组合，另有匹配子集和压力测试。vLLM 0.30.0、FP16、RTX 3070 Laptop。以下为相对**同配置普通复用**的均时变化，负值更快。分歧按完整生成 ID 与独立零命中路径比较。不同实验的时间不能直接相减。
+
+|模型|实测路径|样本|均时变化及配对 95% 区间|分歧数，普通 → 策略|
+|---|---|---:|---:|---:|
+|Qwen2.5-0.5B|完整复查|324|+1.18% [−3.36%, +6.16%]|4 → 2|
+|Qwen2.5-0.5B|提前停止|324|+2.23% [−3.47%, +8.11%]|4 → 2|
+|Qwen2.5-0.5B|Triton 联合|108|+6.32% [−2.99%, +16.41%]|2 → 0|
+|Qwen2.5-0.5B|八路缩批重算|600|+29.15% [+17.68%, +41.61%]|10 → 10|
+|SmolLM2-135M|完整复查|324|+13.94% [+6.81%, +21.11%]|7 → 2|
+|SmolLM2-135M|提前停止|324|+8.52% [+2.73%, +14.36%]|7 → 2|
+|SmolLM2-135M|Triton 联合|108|+2.71% [−4.69%, +10.79%]|2 → 1|
+|SmolLM2-135M|八路缩批重算|600|+54.14% [+38.56%, +70.79%]|0 → 3|
+
+![双模型均时变化和置信区间](docs/engine/comparison.svg)
+
+### 哪些开销可以消除
+
+[串行采样器](examples/engine_live.py)在首次低间隔时终止尚未提交的草稿。Qwen 和 Smol 分别净少算 28、141 个草稿 token。[快速路径](examples/engine_residency.py)直接在 GPU 归约前两名，只对命中请求启动检查。按步阈值取校准分歧的最大最小间隔与数值尺度下限中的较大者。
+
+```math
+\gamma_t=z_{t,(1)}-z_{t,(2)},\qquad
+T_t=\max\left(\tau_n,\frac{|z_{t,(1)}|+|z_{t,(2)}|}{2046}+2^{-24}\right)
+```
+
+当间隔不高于阈值时重算。理论结论分别依赖校准分数可交换、逐项扰动有界等条件。批形状改变和多层误差可能违反条件，不能据此承诺无损。
+
+![采样器和调度流程](docs/engine/mechanism.svg)
+
+### 为什么保留失败记录
+
+[八路实验](examples/engine_batch.py)中，Qwen 修复 3 条输出又新增 3 条分歧。Smol 新增 3 条。[重新提交相同请求](examples/engine_retry.py)时，Qwen 与 Smol 的 77 个触发行中，缩批重算有 8 条偏离原冷答案，保留原八路为 0 条。两模型重算总耗时分别从 3.51 秒升至 14.39 秒、从 3.47 秒升至 10.19 秒。 这说明冷重算也要控制批次内容与形状。两模型八路首个数字匹配均未改善。
+
+**实际显存**　从 64 块切换到 40 块，去重 KV 张量存储分别从 48 降至 30 MiB、90 降至 56.25 MiB。PyTorch 分配峰值分别从 1078.49 降至 1060.49 MiB、391.27 降至 357.52 MiB。池大小按进程设置，运行时动态保护近期命中的空闲页。单 token 压力测试的分歧保持为零，不能解释为分歧率下降。
+
+<details>
+<summary>展开查看阈值、批次、缓存竞争和显存对照</summary>
+
+![逐条审计](docs/engine/audit_rows.svg)
+![阈值回放](docs/engine/risk.svg)
+![八路批处理](docs/engine/batch.svg)
+![重算形状复验](docs/engine/retry_shape.svg)
+![快速归约](docs/engine/quick.svg)
+![驻留实验](docs/engine/residency.svg)
+![存储与峰值](docs/engine/memory.svg)
+![联合判据](docs/engine/decision.svg)
+
+</details>
+
+<!-- END ENGINE STUDY -->
+
 ## 面向大模型推理的数值稳定性感知 KV Cache 自适应复用机制
 
 *Numerical Stability-Aware Adaptive KV Cache Reuse for Large Language Model Inference*

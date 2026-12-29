@@ -1,0 +1,76 @@
+{
+  "Qwen2.5-0.5B-Instruct": {
+    "serial": {
+      "gsm": {
+        "late": 6,
+        "early": 6,
+        "cold": 6,
+        "warm": 6
+      },
+      "squad": {
+        "early": 40,
+        "cold": 40,
+        "warm": 40,
+        "late": 40
+      }
+    },
+    "fast": {
+      "gsm": {
+        "joint": 3,
+        "fixed": 3,
+        "cold": 3,
+        "lru": 3,
+        "calibrated": 3
+      },
+      "squad": {
+        "fixed": 10,
+        "cold": 10,
+        "calibrated": 10,
+        "lru": 10,
+        "joint": 10
+      }
+    },
+    "batch": {
+      "cold": 47,
+      "warm": 47,
+      "early": 47
+    }
+  },
+  "SmolLM2-135M-Instruct": {
+    "serial": {
+      "gsm": {
+        "late": 3,
+        "early": 3,
+        "cold": 3,
+        "warm": 3
+      },
+      "squad": {
+        "early": 3,
+        "cold": 3,
+        "warm": 3,
+        "late": 3
+      }
+    },
+    "fast": {
+      "gsm": {
+        "joint": 2,
+        "fixed": 2,
+        "cold": 2,
+        "lru": 2,
+        "calibrated": 2
+      },
+      "squad": {
+        "fixed": 0,
+        "cold": 0,
+        "calibrated": 0,
+        "lru": 0,
+        "joint": 0
+      }
+    },
+    "batch": {
+      "cold": 18,
+      "warm": 18,
+      "early": 18
+    }
+  }
+}
