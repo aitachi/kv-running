@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def launch(mode, port):
     model = os.environ["VLLM_MODEL"]
-    blocks = 64 if mode == "large" else 36
+    blocks = 64 if mode in ("large", "adaptive", "adaptive_inv") else 36
     cmd = [os.environ.get("VLLM_BIN", "vllm"), "serve", model, "--served-model-name", "kv-probe",
            "--host", "127.0.0.1", "--port", str(port), "--enforce-eager",
            "--dtype", "float16",
@@ -25,7 +25,7 @@ def launch(mode, port):
     if mode == "chunked":
         cmd.extend(["--enable-chunked-prefill", "--max-num-batched-tokens", "256"])
     env = dict(os.environ, VLLM_USE_FLASHINFER_SAMPLER="0",
-               VLLM_BATCH_INVARIANT=str(int(mode in ("invariant", "invariant_off"))))
+               VLLM_BATCH_INVARIANT=str(int(mode in ("invariant", "invariant_off", "adaptive_inv"))))
     env.pop("VLLM_MODEL")
     env.pop("VLLM_BIN", None)
     with socket.socket() as sock:
@@ -47,7 +47,8 @@ def launch(mode, port):
                     time.sleep(1)
             else:
                 raise TimeoutError("health check")
-            subprocess.run([sys.executable, str(ROOT / "examples/cache_probe.py"), base,
+            script = "stability_live.py" if mode.startswith("adaptive") else "cache_probe.py"
+            subprocess.run([sys.executable, str(ROOT / "examples" / script), base,
                             mode, Path(model).name], check=True)
         finally:
             server.send_signal(signal.SIGINT)
@@ -60,7 +61,7 @@ def launch(mode, port):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("modes", nargs="+", choices=["small", "large", "off", "invariant", "invariant_off", "chunked"])
+    parser.add_argument("modes", nargs="+", choices=["small", "large", "off", "invariant", "invariant_off", "chunked", "adaptive", "adaptive_inv"])
     parser.add_argument("--port", type=int, default=18142)
     args = parser.parse_args()
     for i, mode in enumerate(args.modes):

@@ -505,9 +505,9 @@ def compact_svg(svg):
     svg.write_text("\n".join(line.rstrip() for line in data.splitlines())+"\n", encoding="utf8")
 
 
-def make_report():
+def make_report(filename="kv_research_report_zh.pdf", title_meta="KV 缓存与推理优化实验报告"):
     global fig
-    with PdfPages(TMP/"full.pdf",metadata={"Title":"KV 缓存与推理优化实验报告","Author":"kv-running",
+    with PdfPages(TMP/"full.pdf",metadata={"Title":title_meta,"Author":"kv-running",
                                           "CreationDate":None}) as pdf:
         for no,(slug,draw,title,deck,eqs,notes,source,link) in enumerate(pages,1):
             print(no,slug,flush=True)
@@ -564,8 +564,8 @@ def make_report():
             plt.close(fig)
     with pymupdf.open(TMP/"full.pdf") as doc:
         doc.set_toc([[1,p[2],i+1] for i,p in enumerate(pages)])
-        doc.save(DOC/"kv_research_report_zh.pdf",garbage=4,deflate=True)
-    with pymupdf.open(DOC/"kv_research_report_zh.pdf") as doc:
+        doc.save(DOC/filename,garbage=4,deflate=True)
+    with pymupdf.open(DOC/filename) as doc:
         for i,page in enumerate(doc):
             assert pages[i][2] in page.get_text()
             page.get_pixmap(matrix=pymupdf.Matrix(.85,.85)).save(TMP/f"p{i+1}.png")

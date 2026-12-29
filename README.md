@@ -4,6 +4,41 @@
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
 
+## 面向大模型推理的数值稳定性感知 KV Cache 自适应复用机制
+
+*Numerical Stability-Aware Adaptive KV Cache Reuse for Large Language Model Inference*
+
+[五页研究增补 PDF](docs/stability_study_zh.pdf) · [证明、消融与复现](docs/stability_study.md) · [23 篇研究与 SOTA 对照范围](docs/stability_literature.md) · [原始记录与汇总](results/stability) · [策略代码](examples/stability_policy.py)
+
+**直接复用最快，联合策略在本次留出集上保留了冷路径输出。** vLLM 0.30.0、Qwen2.5-0.5B-Instruct、FP16、RTX 3070 Laptop，108 条校准，324 条留出，另对其中 108 条做批次不变对照。最多输出 8 个 token，串行测完整响应，前缀已建好。重算计时包含在联合路径内。
+
+|路径|均值 ms|P95 ms|相对零命中的均时变化与 95% 区间|序列分歧|
+|---|---:|---:|---:|---:|
+|零命中|252.51|444.02|基准|参照|
+|直接复用|226.91|379.39|−10.14% [−13.46%, −6.49%]|2/324|
+|复用并返回候选分数|251.41|503.89|−0.44% [−4.27%, +3.81%]|2/324|
+|成本准入与间隔复查|245.86|480.33|−2.64% [−6.64%, +1.69%]|0/324|
+
+**适用范围**　长前缀 GSM8K 子集的联合路径比零命中快 8.46%，全组比直接复用慢 8.35%。联合路径平均拟复用载荷从 7.60 降为 6.00 MiB，物理 KV 池固定。总体加速、显存节省和普遍一致性均未得到证明。实验入口独立，默认行为保持不变。
+
+```math
+\gamma_t=z_{t,(1)}-z_{t,(2)},\qquad g=\min_{1\leq t\leq m}\gamma_t,\qquad \mathrm{retry}\iff g\leq 1/64
+```
+
+先按类别净收益和单前缀字节预算决定是否复用。对准入请求缓冲草稿，检查每一步分差。校准中零分歧，沿用经验阈值。留出集的两例差异发生在第 3 和第 6 步，只看首步会全部漏掉。实际策略分别通过重算与绕过恢复冷答案，任务得分没有提高。
+
+![按请求准入、检查间隔与重算](docs/stability/flow.svg)
+![三类负载与合并结果的配对延迟区间](docs/stability/latency.svg)
+
+<details>
+<summary>查看分歧案例、独立实例对照与相关工作</summary>
+
+![分歧位置与误报](docs/stability/events.svg)
+![批次不变模式对照](docs/stability/controls.svg)
+![论文对照与证据边界](docs/stability/related.svg)
+
+</details>
+
 <!-- BEGIN KV RESEARCH -->
 
 [**下载 14 页中文汇总报告**](docs/kv_research_report_zh.pdf) · [全部矢量图和高清图](docs/figures/) · [受控实验设计](docs/cache_ablation.md) · [原始数据](results/ablation/)
