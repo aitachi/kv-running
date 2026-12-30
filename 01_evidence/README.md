@@ -1,5 +1,22 @@
 # 研究一　缩小重算批次为何会改变输出
 
+## 研究一更新 · 从首层输出投影到生成翻转
+
+两例 7B 历史故障最早在首层注意力输出投影出现差异。只把这一次投影补至冷计算行数，两例都恢复了 32 步生成。扩展到三模型 384 个模型与题号组合，自适应方案将偏离从 6 次降至 4 次，修复 4 次并新增 2 次。未证明同时加速、降低显存和保证一致性。
+
+[英文论文](operator/article.pdf) · [中文报告](operator/operator_zh.pdf) · [实验设计与证明](operator/README.md) · [数据明细](operator/measurements.md) · [离线汇报生成与复现](operator/reproduce.md)
+
+![同一冷参考上的三模型对照](operator/figures/overview_ops.svg)
+
+|模型|普通热偏离|自适应偏离|恢复 / 新增|耗时变化对普通热|峰值差 MiB|不变模式内部 / 相对默认冷|
+|---|---|---|---|---|---|---|
+|q05|3|1|2 / 0|+2.57%|+15.54|0 / 5|
+|smol|1|1|0 / 0|-0.01%|+0.00|0 / 9|
+|7b|2|2|2 / 2|+2.58%|+69.50|0 / 2|
+
+每模型 128 个题号，按批配对，题库与历史实验重叠。共享 GPU 上的同步请求时间不含建表及预热。7B 两个原偏离均恢复，同时新增两个偏离。保留普通热路径默认配置。
+
+
 **When a Cold Retry Changes the Answer: Batch Composition and Token Divergence in KV Cache Recovery**
 
 [实证报告 PDF](evidence_zh.pdf) · [单批对照记录](../results/shape/) · [前期 1,200 题输出](../results/engine/) · [独立方法研究](../02_selective/README.md)

@@ -1,5 +1,22 @@
 # kv-running
 
+## 研究一更新 · 从首层输出投影到生成翻转
+
+两例 7B 历史故障最早在首层注意力输出投影出现差异。只把这一次投影补至冷计算行数，两例都恢复了 32 步生成。扩展到三模型 384 个模型与题号组合，自适应方案将偏离从 6 次降至 4 次，修复 4 次并新增 2 次。未证明同时加速、降低显存和保证一致性。
+
+[英文论文](01_evidence/operator/article.pdf) · [中文报告](01_evidence/operator/operator_zh.pdf) · [实验设计与证明](01_evidence/operator/README.md) · [数据明细](01_evidence/operator/measurements.md) · [离线汇报生成与复现](01_evidence/operator/reproduce.md)
+
+![同一冷参考上的三模型对照](01_evidence/operator/figures/overview_ops.svg)
+
+|模型|普通热偏离|自适应偏离|恢复 / 新增|耗时变化对普通热|峰值差 MiB|不变模式内部 / 相对默认冷|
+|---|---|---|---|---|---|---|
+|q05|3|1|2 / 0|+2.57%|+15.54|0 / 5|
+|smol|1|1|0 / 0|-0.01%|+0.00|0 / 9|
+|7b|2|2|2 / 2|+2.58%|+69.50|0 / 2|
+
+每模型 128 个题号，按批配对，题库与历史实验重叠。共享 GPU 上的同步请求时间不含建表及预热。7B 两个原偏离均恢复，同时新增两个偏离。保留普通热路径默认配置。
+
+
 面向大模型推理的算子、KV Cache 与端云系统优化学习项目。项目把数学公式、带注释的代码、真实开源项目源码和可复现实验放在同一套流程中，重点关注 **正确性、TTFT、TPOT、有效吞吐、显存容量、缓存命中率、尾延迟与单位 Token 成本**。
 
 配套教材：[《大模型算子与 KV Cache 推理优化实战教材》](docs/operator_kv_cache_textbook.pdf)。实验环境以 Windows + WSL Ubuntu、NVIDIA RTX 3070 Laptop 8GB 为主要示例；CPU-only 的容量与路由示例不要求 GPU。
