@@ -408,6 +408,130 @@ page(
     ),
 )
 
+src = "results/placement/summary.json"
+placement = p.read("placement/summary")
+m = placement["all"]
+arms = ["hot", "lanes", "pack"]
+arm_names = ["普通热", "完整行恢复", "压缩排布"]
+page(
+    "placement",
+    "能否用更少的行恢复冷路径输出？",
+    "另一张 RTX 3090，14B AWQ 同批三种复用方式。生成时间与缓存写入时间单列。",
+    ["策略", "偏离", "隐藏相等位置", "生成秒", "写入秒", "峰值 MiB"],
+    [
+        [
+            a,
+            m[k]["n"],
+            str(m[k]["path"]["equal_hidden"]) + " / " + str(m[k]["path"]["steps"]),
+            round(m[k]["ms"] / 1000, 3),
+            round(m[k]["prime"] / 1000, 3),
+            round(m[k]["peak"], 1),
+        ]
+        for k, a in zip(arms, arm_names)
+    ],
+    [35, 213, 328, 541, 694, 829],
+    r"\exists\ \pi\ \mathrm{injective}\Longleftrightarrow\forall c,\ N_{\rm required}(c)\leq N_{\rm available}(c)",
+    (
+        "方法",
+        "重复一条探针向量，将各行的输出按摘要分组。逐组按出现顺序分配互异位置，再用随机稠密输入检查所有输出元素。条件只证明摘要匹配可行。",
+    ),
+    (
+        "主要结果",
+        "生成较完整恢复少 44.86%，分配峰值低 546 MiB。相比普通热，耗时仍多 66.51%，峰值多 204.09 MiB。首次筛选另需 5.46 秒。",
+    ),
+)
+
+page(
+    "rowlength",
+    "压缩排布的收益集中在哪里？",
+    "按长度汇总生成秒数，各长度的批量不同。表中耗时包含观测复制，未包含搜索和写入。",
+    ["长度", "批量", "批次数", "普通热", "完整恢复", "压缩排布"],
+    [
+        [l, b, n, *[m[k]["length_seconds"][str(l)] for k in arms]]
+        for l, b, n in [(512, 4, 12), (2048, 4, 9), (4096, 2, 3), (8192, 1, 6)]
+    ],
+    [35, 177, 306, 466, 638, 824],
+    r"r(i,t)=iL+h+t,\qquad \pi(r)\in[0,M')",
+    (
+        "长序列",
+        "8K 后缀只需 256 或 384 个真实行，每个投影可压到 1024 行，六批生成合计由 20.983 秒降到 5.566 秒。普通热只需 4.015 秒。",
+    ),
+    (
+        "短序列",
+        "512 组后缀的四个投影仍需完整 2048 行。覆盖全部通道并不必然带来压缩。需要寻找更低成本的等价执行方式。",
+    ),
+)
+
+v = placement["pilot"]
+page(
+    "positions",
+    "只移动一行，结果是否改变？",
+    "14B 目的抽样六批。四个失败批和两个控制批，共 24 条。固定高度的处理使用相同输入。",
+    ["策略", "偏离", "隐藏相等 / 可比", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            v[k]["n"],
+            str(v[k]["path"]["equal_hidden"]) + " / " + str(v[k]["path"]["steps"]),
+            round(v[k]["ms"] / 1000, 3),
+            round(v[k]["peak"], 1),
+        ]
+        for k, label in [
+            ("hot", "普通热"),
+            ("compact", "集中补行"),
+            ("shift", "原位置循环移一行"),
+            ("lanes", "原位置"),
+            ("pack", "仅前 512 通道筛选"),
+        ]
+    ],
+    [38, 325, 431, 664, 816],
+    r"\pi_{\rm shift}(r)=(r+1)\ \mathrm{mod}\ M",
+    (
+        "反例",
+        "集中补零保留四个偏离，移动一行留下两个，恢复位置则全部匹配。同一粗网格，前 512 通道筛选无一压缩，全通道则有 8/16 个组合可压缩。",
+    ),
+    (
+        "适用范围",
+        "全组与本页数据重合，不累计独立样本。GPU 属于同一代。隐藏相等指末层隐藏向量在共同历史上的数值相等。",
+    ),
+)
+
+z = placement["case"]
+red = placement["reduce"]
+page(
+    "transfer",
+    "32B 与规约开关的复核",
+    "32B 只复核包含 math-4677 的四请求批。另做 14B 首层算子实验，两个协议独立。",
+    ["32B 策略", "偏离", "隐藏相等 / 可比", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            z[k]["n"],
+            str(z[k]["path"]["equal_hidden"]) + " / " + str(z[k]["path"]["steps"]),
+            round(z[k]["ms"] / 1000, 3),
+            round(z[k]["peak"], 1),
+        ]
+        for k, label in [
+            ("hot", "普通热"),
+            ("compact", "集中补行"),
+            ("shift", "循环移一行"),
+            ("lanes", "原位置"),
+            ("pack", "压缩排布"),
+        ]
+    ],
+    [39, 265, 399, 651, 805],
+    r"\Delta_{\rm flag}=\max_j |y_j^{\rm on}-y_j^{\rm off}|",
+    (
+        "规约消融",
+        f"三种形状、四种投影。切换 Marlin 的 FP32 规约开关，12 组中 {red['flag_changes']} 组冷输出发生变化。默认开关下压缩排布有 {red['True']['pack']} 组不同，关闭时有 {red['False']['pack']} 组不同。",
+    ),
+    (
+        "不能外推",
+        "开关更改了数值路径，未采集硬件指令级加法顺序。32B 采用 CPU 参数卸载，不能与 14B 比绝对速度，单批也不能证明跨规模稳定性。",
+    ),
+)
+src = "results/kernel/summary.json"
+
 page(
     "ledger",
     "哪些成果值得合并为论文？",

@@ -21,7 +21,7 @@
 \begin{document}
 {\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
 \input{authors.tex}
-\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. Client latency and memory remain constraints.
+\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse.
 
 \medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
 
@@ -426,7 +426,41 @@ We revisit the four affected 14B batches plus two controls. Cold sequences were 
 In a separate one-step replay, we attach hooks at 19 tensor boundaries across the first two layers. We compare the written prefix excluding its extra token and the real suffix against their corresponding cold rows. The first generated ID agrees with the matching archived arm in all 24 cases for both cold and ordinary reuse. The first observed difference on writes occurs at the first QKV projection in 14 rows and at the first attention output projection in two rows. Eight have no observed write difference. On reads, 18 first differ at the first QKV projection, four at an attention output before its linear projection, and two remain equal across observed boundaries. These are comparisons of all rows of a request, including nonterminal positions. They localize a boundary, without isolating a particular reduction or proving that the earliest difference is sufficient for a subsequent token change.
 
 
-We next expand the placement test to the full 96 observations. We shuffle four arms within each batch, rerunning both original baselines and confirming the archived cold and hot IDs. The full-height compact arm retains four discrepancies, whereas restoring the original per-request positions eliminates all four with no new discrepancies. Hidden states and scores agree at all 3,072 positions in the latter arm. Generation totals are 25.015 s for hot reuse, 76.242 s for compact padding and 76.561 s for placement. Relative to compact padding, placement costs an additional 0.42\% [0.29, 0.57]. Relative to hot reuse it adds 206.07\% [158.14, 257.25] and 750.09 MiB of peak allocated memory. This isolates placement at fixed height as a useful intervention. It does not prove the underlying reduction mechanism. The 72 additional observations had already been screened with native reuse and are a regression check, not a blind test. The placement intervention remains untested on 32B.
+We next expand the placement test to the full 96 observations. We shuffle four arms within each batch, rerunning both original baselines and confirming the archived cold and hot IDs. The full-height compact arm retains four discrepancies, whereas restoring the original per-request positions eliminates all four with no new discrepancies. Hidden states and scores agree at all 3,072 positions in the latter arm. Generation totals are 25.015 s for hot reuse, 76.242 s for compact padding and 76.561 s for placement. Relative to compact padding, placement costs an additional 0.42\% [0.29, 0.57]. Relative to hot reuse it adds 206.07\% [158.14, 257.25] and 750.09 MiB of peak allocated memory. This isolates placement at fixed height as a useful intervention. It does not prove the underlying reduction mechanism. The 72 additional observations had already been screened with native reuse and are a regression check, not a blind test. We next test the 32B counterexample in isolation.
+
+
+\subsection{Compressing the projection layout by row response}
+A second RTX 3090 (driver 595.112.07, PyTorch 2.13.0 with CUDA 13.0, vLLM 0.28.0, Marlin) reproduced all archived 14B hot and cold token sequences. We reuse the same prompts and weights, so this is a hardware replication within a GPU generation. It provides no additional independent questions.
+
+\paragraph{Control.}
+For each relevant prefill projection, let the flattened cold position of token $t$ in request $i$ be $r=iL+h+t$, with cache hit length $h$ and zero-based indices. Holding height $M=BL$ fixed, we place real rows at $r$, $(r+1)\bmod M$, or consecutive positions starting at zero. We gather their outputs and restore their order before the next operation. On the six previously selected batches, the respective discrepancy counts are 0, 2 and 4 of 24. Changing the positions alone can change the monitored outcome.
+
+\paragraph{Assignment.}
+We repeat a Gaussian input row at every position, then compute an integer fingerprint of each output row from the half-precision bit patterns. A cost-saving pilot restricted to the first 512 channels fell back to full height for every modified projection. Holding the coarse grid fixed on these same batches, using all channels reduced the height in 8 of 16 combinations. Both pilots restored every sequence. The separately timed totals were 16.688 s and 10.879 s. The main run uses all channels. For a candidate height $m$ we assign each required cold position a distinct slot with the same fingerprint. Let $d_c$ be the number of live rows requiring signature $c$, and $s_c(m)$ its multiplicity at height $m$. An injection exists exactly when
+\[
+                         d_c\le s_c(m)\quad\text{for all }c.
+\]
+Necessity follows by counting within each class. Sufficiency follows by consuming the slots in each class without replacement, since different classes are disjoint. This is a feasibility result for fingerprints only. Collisions, input dependence, later layers and numerical drift can invalidate a prediction. We additionally compare every output element on a dense random matrix and keep the first matching height, with original positions as fallback. The search includes the coarse grid and multiples of 64. We profile the first layer of each projection family and apply its plan across the layers, separately for cache creation and suffix processing. The planning cost is 5.46 s for 14B. It is excluded below and depends on the set of shapes.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+14B policy & Errors / 96 & Write (s) & Generate (s) & Peak MiB \\
+\midrule
+Ordinary reuse & 4 & 62.883 & 26.056 & 11486.0\\
+Original positions & 0 & 74.927 & 78.690 & 12236.1\\
+Packed positions & 0 & 70.191 & 43.386 & 11690.1\\
+\bottomrule
+\end{tabular}
+\par Same 30 batches in randomized arm order. Peak is allocated memory during generation.
+\end{center}
+All 3,072 final hidden vectors and score vectors agree with the cold reference for both interventions. Packing reduces monitored generation time by 44.86\% relative to original placement (paired batch percentile interval 35.96--52.60\%) and saves 546 MiB. Relative to ordinary reuse it adds 66.51\% [56.29, 75.74] and 204.09 MiB. Counting one write per generation, the corresponding changes are $-26.06\%$ and $+27.70\%$. At length 8192 the six batches take 5.566 s packed versus 20.983 s with full placement. At length 512 they take 15.058 s versus 15.029 s. Batch size covaries with length. Measurements include tensor observation and exclude serving queues.
+
+\paragraph{Intervention on numerical reduction.}
+At fixed first-layer weights we test three suffix shapes and four projections using independent Gaussian matrices. We intercept the Marlin call and toggle its FP32 reduction flag with atomic addition disabled. In every case this changes the cold output. At either flag setting, repeating the cold call is numerically stable, native compact execution differs in 12 of 12 cases, and the mapped output matches its corresponding cold reference in 12 of 12. This separates reference drift under a flag change from restoration within a flag setting. We have not traced the instruction-level summation order.
+
+\paragraph{32B counterexample.}
+With 3 GiB of requested offload, both baseline arms reproduce their earlier IDs on the targeted batch containing math-4677. The first hot discrepancy at step 18 survives a one-row cyclic shift and compact padding. Original positions and the selected layout both restore all four sequences and all 128 hidden and score vectors. The suffix retains height 2048 in all four projection families. The packed call takes 13.112 s compared with 13.125 s for full placement and 9.748 s for ordinary reuse. This single selected batch does not establish a speed advantage or a 32B population error rate.
 
 
 \section{Conclusion}

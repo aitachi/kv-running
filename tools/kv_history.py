@@ -258,7 +258,7 @@ section(
 )
 section(
     "kernel",
-    "实际行数计算 · 从 FP16 到量化迁移",
+    "量化行排布、规约消融与 FP16 复测",
     "分别核对三域复测、独立校准、并发到达及大模型反例。",
     doc("01_evidence/kernel/README.md")+detail("分组统计与误差证据",doc("01_evidence/kernel/measurements.md")),
 )

@@ -1,0 +1,1751 @@
+{
+  "pilot": {
+    "repeat_changes": {
+      "hot": 0,
+      "cold": 0
+    },
+    "heights": {
+      "8192/1280": {
+        "qkv": [
+          8192,
+          2,
+          256
+        ],
+        "o": [
+          8192,
+          4,
+          832
+        ],
+        "up": [
+          8192,
+          1,
+          0
+        ],
+        "down": [
+          8192,
+          4,
+          832
+        ]
+      },
+      "8192/6916": {
+        "qkv": [
+          8192,
+          2,
+          708
+        ],
+        "o": [
+          8192,
+          4,
+          1607
+        ],
+        "up": [
+          8192,
+          1,
+          4
+        ],
+        "down": [
+          8192,
+          4,
+          1607
+        ]
+      },
+      "2048/1024": {
+        "qkv": [
+          2048,
+          2,
+          64
+        ],
+        "o": [
+          2048,
+          4,
+          192
+        ],
+        "up": [
+          2048,
+          1,
+          0
+        ],
+        "down": [
+          2048,
+          4,
+          192
+        ]
+      },
+      "2048/1028": {
+        "qkv": [
+          2048,
+          2,
+          68
+        ],
+        "o": [
+          2048,
+          4,
+          196
+        ],
+        "up": [
+          2048,
+          1,
+          4
+        ],
+        "down": [
+          2048,
+          4,
+          196
+        ]
+      }
+    },
+    "failures": [
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "hot",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.3203125,
+        "gap": 0.0,
+        "loss": 0.01953125,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "compact",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.3203125,
+        "gap": 0.0,
+        "loss": 0.01953125,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "shift",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.21875,
+        "gap": 0.0,
+        "loss": 0.04296875,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 3,
+        "key": "56e110c3cd28a01900c67531",
+        "length": 512,
+        "arm": "hot",
+        "step": 30,
+        "cold_id": 3405,
+        "other_id": 4755,
+        "hidden_inf": 0.1640625,
+        "gap": 0.03125,
+        "loss": 0.1484375,
+        "logit_inf": 0.125
+      },
+      {
+        "batch": 3,
+        "key": "56e110c3cd28a01900c67531",
+        "length": 512,
+        "arm": "compact",
+        "step": 30,
+        "cold_id": 3405,
+        "other_id": 4755,
+        "hidden_inf": 0.1640625,
+        "gap": 0.03125,
+        "loss": 0.1484375,
+        "logit_inf": 0.125
+      },
+      {
+        "batch": 4,
+        "key": "examples/shape_sweep.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 3,
+        "cold_id": 595,
+        "other_id": 600,
+        "hidden_inf": 0.1875,
+        "gap": 0.015625,
+        "loss": 0.04296875,
+        "logit_inf": 0.02734375
+      },
+      {
+        "batch": 4,
+        "key": "examples/shape_sweep.py@47",
+        "length": 2048,
+        "arm": "compact",
+        "step": 3,
+        "cold_id": 595,
+        "other_id": 600,
+        "hidden_inf": 0.1875,
+        "gap": 0.015625,
+        "loss": 0.04296875,
+        "logit_inf": 0.02734375
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.09375,
+        "gap": 0.015625,
+        "loss": 0.029541015625,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "compact",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.09375,
+        "gap": 0.015625,
+        "loss": 0.029541015625,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "shift",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.125,
+        "gap": 0.015625,
+        "loss": 0.03448486328125,
+        "logit_inf": 0.03125
+      }
+    ],
+    "meta": {
+      "model": "Qwen2.5-14B-Instruct-AWQ",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "quantization": "auto_awq",
+      "offload_gib": 0.0,
+      "setup_ms": 2018.0124799953774
+    },
+    "hot": {
+      "n": 4,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 5912.197,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 12297.127,
+      "peak": 11485.255,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 3
+      },
+      "length": {
+        "512": 1,
+        "2048": 3
+      },
+      "path": {
+        "steps": 692,
+        "equal_hidden": 64,
+        "equal_scores": 64,
+        "max": [
+          3.833984375,
+          2.509765625,
+          2.447265625,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        -64.54,
+        -70.44,
+        -53.87
+      ],
+      "length_seconds": {
+        "512": 1.714,
+        "2048": 4.198
+      }
+    },
+    "lanes": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 16673.098,
+      "delta": [
+        182.01,
+        116.77,
+        238.31
+      ],
+      "prime": 15375.482,
+      "peak": 11945.349,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0
+      },
+      "path": {
+        "steps": 768,
+        "equal_hidden": 768,
+        "equal_scores": 768,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "length_seconds": {
+        "512": 2.491,
+        "2048": 14.182
+      }
+    },
+    "pack": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 16688.143,
+      "delta": [
+        182.27,
+        118.07,
+        238.43
+      ],
+      "prime": 15401.659,
+      "peak": 11945.349,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0
+      },
+      "path": {
+        "steps": 768,
+        "equal_hidden": 768,
+        "equal_scores": 768,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        0.09,
+        -0.36,
+        0.62
+      ],
+      "length_seconds": {
+        "512": 2.493,
+        "2048": 14.195
+      }
+    },
+    "compact": {
+      "n": 4,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 16580.513,
+      "delta": [
+        180.45,
+        115.75,
+        236.68
+      ],
+      "prime": 15041.978,
+      "peak": 12268.255,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 3
+      },
+      "length": {
+        "512": 1,
+        "2048": 3
+      },
+      "path": {
+        "steps": 692,
+        "equal_hidden": 64,
+        "equal_scores": 64,
+        "max": [
+          3.833984375,
+          2.509765625,
+          2.447265625,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        -0.56,
+        -0.93,
+        -0.27
+      ],
+      "length_seconds": {
+        "512": 2.462,
+        "2048": 14.119
+      }
+    },
+    "shift": {
+      "n": 2,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 16720.703,
+      "delta": [
+        182.82,
+        118.18,
+        239.1
+      ],
+      "prime": 15439.881,
+      "peak": 11945.359,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 2
+      },
+      "length": {
+        "512": 0,
+        "2048": 2
+      },
+      "path": {
+        "steps": 723,
+        "equal_hidden": 128,
+        "equal_scores": 128,
+        "max": [
+          5.83203125,
+          4.2373046875,
+          4.1435546875,
+          23.8125
+        ],
+        "strict_ties": 4
+      },
+      "vs_lanes": [
+        0.29,
+        -0.02,
+        0.63
+      ],
+      "length_seconds": {
+        "512": 2.496,
+        "2048": 14.225
+      }
+    }
+  },
+  "coarse": {
+    "repeat_changes": {
+      "hot": 0,
+      "cold": 0
+    },
+    "heights": {
+      "8192/1280": {
+        "qkv": [
+          4096,
+          3,
+          576
+        ],
+        "o": [
+          4096,
+          5,
+          1088
+        ],
+        "up": [
+          4096,
+          2,
+          320
+        ],
+        "down": [
+          4096,
+          5,
+          1088
+        ]
+      },
+      "8192/6916": {
+        "qkv": [
+          7940,
+          3,
+          1223
+        ],
+        "o": [
+          8192,
+          5,
+          2119
+        ],
+        "up": [
+          7168,
+          2,
+          580
+        ],
+        "down": [
+          8192,
+          5,
+          2119
+        ]
+      },
+      "2048/1024": {
+        "qkv": [
+          2048,
+          3,
+          128
+        ],
+        "o": [
+          2048,
+          5,
+          256
+        ],
+        "up": [
+          2048,
+          2,
+          64
+        ],
+        "down": [
+          2048,
+          5,
+          256
+        ]
+      },
+      "2048/1028": {
+        "qkv": [
+          1536,
+          3,
+          132
+        ],
+        "o": [
+          2048,
+          5,
+          261
+        ],
+        "up": [
+          1280,
+          2,
+          68
+        ],
+        "down": [
+          2048,
+          5,
+          261
+        ]
+      }
+    },
+    "failures": [
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "hot",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.3203125,
+        "gap": 0.0,
+        "loss": 0.01953125,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "compact",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.3203125,
+        "gap": 0.0,
+        "loss": 0.01953125,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 2,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "shift",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.21875,
+        "gap": 0.0,
+        "loss": 0.04296875,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 3,
+        "key": "56e110c3cd28a01900c67531",
+        "length": 512,
+        "arm": "hot",
+        "step": 30,
+        "cold_id": 3405,
+        "other_id": 4755,
+        "hidden_inf": 0.1640625,
+        "gap": 0.03125,
+        "loss": 0.1484375,
+        "logit_inf": 0.125
+      },
+      {
+        "batch": 3,
+        "key": "56e110c3cd28a01900c67531",
+        "length": 512,
+        "arm": "compact",
+        "step": 30,
+        "cold_id": 3405,
+        "other_id": 4755,
+        "hidden_inf": 0.1640625,
+        "gap": 0.03125,
+        "loss": 0.1484375,
+        "logit_inf": 0.125
+      },
+      {
+        "batch": 4,
+        "key": "examples/shape_sweep.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 3,
+        "cold_id": 595,
+        "other_id": 600,
+        "hidden_inf": 0.1875,
+        "gap": 0.015625,
+        "loss": 0.04296875,
+        "logit_inf": 0.02734375
+      },
+      {
+        "batch": 4,
+        "key": "examples/shape_sweep.py@47",
+        "length": 2048,
+        "arm": "compact",
+        "step": 3,
+        "cold_id": 595,
+        "other_id": 600,
+        "hidden_inf": 0.1875,
+        "gap": 0.015625,
+        "loss": 0.04296875,
+        "logit_inf": 0.02734375
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.09375,
+        "gap": 0.015625,
+        "loss": 0.029541015625,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "compact",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.09375,
+        "gap": 0.015625,
+        "loss": 0.029541015625,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 5,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "shift",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.125,
+        "gap": 0.015625,
+        "loss": 0.03448486328125,
+        "logit_inf": 0.03125
+      }
+    ],
+    "meta": {
+      "model": "Qwen2.5-14B-Instruct-AWQ",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "quantization": "auto_awq",
+      "offload_gib": 0.0,
+      "setup_ms": 1480.2701440057717
+    },
+    "hot": {
+      "n": 4,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 5942.023,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 12336.784,
+      "peak": 11485.255,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 3
+      },
+      "length": {
+        "512": 1,
+        "2048": 3
+      },
+      "path": {
+        "steps": 692,
+        "equal_hidden": 64,
+        "equal_scores": 64,
+        "max": [
+          3.833984375,
+          2.509765625,
+          2.447265625,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        -64.47,
+        -70.36,
+        -53.96
+      ],
+      "length_seconds": {
+        "512": 1.722,
+        "2048": 4.22
+      }
+    },
+    "lanes": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 16723.608,
+      "delta": [
+        181.45,
+        117.19,
+        237.42
+      ],
+      "prime": 15412.332,
+      "peak": 11945.349,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0
+      },
+      "path": {
+        "steps": 768,
+        "equal_hidden": 768,
+        "equal_scores": 768,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "length_seconds": {
+        "512": 2.499,
+        "2048": 14.224
+      }
+    },
+    "pack": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 10878.829,
+      "delta": [
+        83.08,
+        65.05,
+        98.58
+      ],
+      "prime": 14353.546,
+      "peak": 11689.349,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0
+      },
+      "path": {
+        "steps": 768,
+        "equal_hidden": 768,
+        "equal_scores": 768,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        -34.95,
+        -41.29,
+        -23.63
+      ],
+      "length_seconds": {
+        "512": 2.51,
+        "2048": 8.368
+      }
+    },
+    "compact": {
+      "n": 4,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 16651.463,
+      "delta": [
+        180.23,
+        115.98,
+        236.32
+      ],
+      "prime": 15128.187,
+      "peak": 12268.255,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 3
+      },
+      "length": {
+        "512": 1,
+        "2048": 3
+      },
+      "path": {
+        "steps": 692,
+        "equal_hidden": 64,
+        "equal_scores": 64,
+        "max": [
+          3.833984375,
+          2.509765625,
+          2.447265625,
+          23.8125
+        ],
+        "strict_ties": 3
+      },
+      "vs_lanes": [
+        -0.43,
+        -0.92,
+        -0.01
+      ],
+      "length_seconds": {
+        "512": 2.472,
+        "2048": 14.179
+      }
+    },
+    "shift": {
+      "n": 2,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 16747.745,
+      "delta": [
+        181.85,
+        117.8,
+        237.96
+      ],
+      "prime": 15466.425,
+      "peak": 11945.359,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 2
+      },
+      "length": {
+        "512": 0,
+        "2048": 2
+      },
+      "path": {
+        "steps": 723,
+        "equal_hidden": 128,
+        "equal_scores": 128,
+        "max": [
+          5.83203125,
+          4.2373046875,
+          4.1435546875,
+          23.8125
+        ],
+        "strict_ties": 4
+      },
+      "vs_lanes": [
+        0.14,
+        -0.28,
+        0.68
+      ],
+      "length_seconds": {
+        "512": 2.504,
+        "2048": 14.244
+      }
+    }
+  },
+  "all": {
+    "repeat_changes": {
+      "hot": 0,
+      "cold": 0
+    },
+    "heights": {
+      "8192/256": {
+        "qkv": [
+          1024,
+          3,
+          128
+        ],
+        "o": [
+          1024,
+          5,
+          256
+        ],
+        "up": [
+          1024,
+          2,
+          64
+        ],
+        "down": [
+          1024,
+          5,
+          256
+        ]
+      },
+      "8192/7937": {
+        "qkv": [
+          8192,
+          3,
+          257
+        ],
+        "o": [
+          8192,
+          5,
+          257
+        ],
+        "up": [
+          8064,
+          2,
+          65
+        ],
+        "down": [
+          8192,
+          5,
+          257
+        ]
+      },
+      "8192/384": {
+        "qkv": [
+          1024,
+          3,
+          256
+        ],
+        "o": [
+          1024,
+          5,
+          256
+        ],
+        "up": [
+          1024,
+          2,
+          64
+        ],
+        "down": [
+          1024,
+          5,
+          256
+        ]
+      },
+      "8192/7809": {
+        "qkv": [
+          8000,
+          3,
+          129
+        ],
+        "o": [
+          8064,
+          5,
+          129
+        ],
+        "up": [
+          7936,
+          2,
+          65
+        ],
+        "down": [
+          8064,
+          5,
+          129
+        ]
+      },
+      "8192/1280": {
+        "qkv": [
+          4096,
+          3,
+          576
+        ],
+        "o": [
+          4096,
+          5,
+          1088
+        ],
+        "up": [
+          4096,
+          2,
+          320
+        ],
+        "down": [
+          4096,
+          5,
+          1088
+        ]
+      },
+      "8192/6916": {
+        "qkv": [
+          7616,
+          3,
+          1223
+        ],
+        "o": [
+          8064,
+          5,
+          2119
+        ],
+        "up": [
+          7168,
+          2,
+          580
+        ],
+        "down": [
+          8064,
+          5,
+          2119
+        ]
+      },
+      "8192/512": {
+        "qkv": [
+          2048,
+          3,
+          320
+        ],
+        "o": [
+          2048,
+          5,
+          512
+        ],
+        "up": [
+          2048,
+          2,
+          128
+        ],
+        "down": [
+          2048,
+          5,
+          512
+        ]
+      },
+      "8192/7682": {
+        "qkv": [
+          8000,
+          3,
+          1090
+        ],
+        "o": [
+          8064,
+          5,
+          2046
+        ],
+        "up": [
+          7872,
+          2,
+          514
+        ],
+        "down": [
+          8064,
+          5,
+          2046
+        ]
+      },
+      "2048/1024": {
+        "qkv": [
+          2048,
+          3,
+          128
+        ],
+        "o": [
+          2048,
+          5,
+          256
+        ],
+        "up": [
+          2048,
+          2,
+          64
+        ],
+        "down": [
+          2048,
+          5,
+          256
+        ]
+      },
+      "2048/1028": {
+        "qkv": [
+          1472,
+          3,
+          132
+        ],
+        "o": [
+          1664,
+          5,
+          261
+        ],
+        "up": [
+          1216,
+          2,
+          68
+        ],
+        "down": [
+          1664,
+          5,
+          261
+        ]
+      }
+    },
+    "failures": [
+      {
+        "batch": 9,
+        "key": "examples/engine_analysis.py@175",
+        "length": 2048,
+        "arm": "hot",
+        "step": 14,
+        "cold_id": 621,
+        "other_id": 198,
+        "hidden_inf": 0.3203125,
+        "gap": 0.0,
+        "loss": 0.01953125,
+        "logit_inf": 0.04296875
+      },
+      {
+        "batch": 10,
+        "key": "56e110c3cd28a01900c67531",
+        "length": 512,
+        "arm": "hot",
+        "step": 30,
+        "cold_id": 3405,
+        "other_id": 4755,
+        "hidden_inf": 0.1640625,
+        "gap": 0.03125,
+        "loss": 0.1484375,
+        "logit_inf": 0.125
+      },
+      {
+        "batch": 19,
+        "key": "examples/shape_sweep.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 3,
+        "cold_id": 595,
+        "other_id": 600,
+        "hidden_inf": 0.1875,
+        "gap": 0.015625,
+        "loss": 0.04296875,
+        "logit_inf": 0.02734375
+      },
+      {
+        "batch": 20,
+        "key": "examples/kv_audit.py@47",
+        "length": 2048,
+        "arm": "hot",
+        "step": 5,
+        "cold_id": 7,
+        "other_id": 1445,
+        "hidden_inf": 0.09375,
+        "gap": 0.015625,
+        "loss": 0.029541015625,
+        "logit_inf": 0.03125
+      }
+    ],
+    "meta": {
+      "model": "Qwen2.5-14B-Instruct-AWQ",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "quantization": "auto_awq",
+      "offload_gib": 0.0,
+      "setup_ms": 5461.328152974602
+    },
+    "hot": {
+      "n": 4,
+      "errors": [
+        "examples/engine_analysis.py@175",
+        "56e110c3cd28a01900c67531",
+        "examples/shape_sweep.py@47",
+        "examples/kv_audit.py@47"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 26055.984,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 62883.214,
+      "peak": 11486.011,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 3
+      },
+      "length": {
+        "512": 1,
+        "2048": 3,
+        "4096": 0,
+        "8192": 0
+      },
+      "path": {
+        "steps": 2996,
+        "equal_hidden": 384,
+        "equal_scores": 384,
+        "max": [
+          7.6875,
+          4.9892578125,
+          4.5673828125,
+          26.125
+        ],
+        "strict_ties": 8
+      },
+      "vs_lanes": [
+        -66.89,
+        -71.61,
+        -60.92
+      ],
+      "length_seconds": {
+        "512": 10.334,
+        "2048": 9.487,
+        "4096": 2.22,
+        "8192": 4.015
+      }
+    },
+    "lanes": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 78689.752,
+      "delta": [
+        202.0,
+        154.96,
+        252.02
+      ],
+      "prime": 74927.045,
+      "peak": 12236.105,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      },
+      "path": {
+        "steps": 3072,
+        "equal_hidden": 3072,
+        "equal_scores": 3072,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          26.125
+        ],
+        "strict_ties": 8
+      },
+      "vs_lanes": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "length_seconds": {
+        "512": 15.029,
+        "2048": 32.122,
+        "4096": 10.555,
+        "8192": 20.983
+      }
+    },
+    "pack": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e110c3cd28a01900c67531",
+        "examples/engine_analysis.py@175",
+        "examples/kv_audit.py@47",
+        "examples/shape_sweep.py@47"
+      ],
+      "added": [],
+      "ms": 43386.007,
+      "delta": [
+        66.51,
+        56.29,
+        75.74
+      ],
+      "prime": 70191.36,
+      "peak": 11690.105,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      },
+      "path": {
+        "steps": 3072,
+        "equal_hidden": 3072,
+        "equal_scores": 3072,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          26.125
+        ],
+        "strict_ties": 8
+      },
+      "vs_lanes": [
+        -44.86,
+        -52.6,
+        -35.96
+      ],
+      "length_seconds": {
+        "512": 15.058,
+        "2048": 18.842,
+        "4096": 3.921,
+        "8192": 5.566
+      }
+    }
+  },
+  "case": {
+    "repeat_changes": {
+      "hot": 0,
+      "cold": 0
+    },
+    "heights": {
+      "2048/1024": {
+        "qkv": [
+          2048,
+          3,
+          128
+        ],
+        "o": [
+          2048,
+          5,
+          256
+        ],
+        "up": [
+          2048,
+          2,
+          64
+        ],
+        "down": [
+          2048,
+          5,
+          256
+        ]
+      },
+      "2048/1028": {
+        "qkv": [
+          1472,
+          3,
+          132
+        ],
+        "o": [
+          1664,
+          5,
+          261
+        ],
+        "up": [
+          1216,
+          2,
+          68
+        ],
+        "down": [
+          1664,
+          5,
+          261
+        ]
+      }
+    },
+    "failures": [
+      {
+        "batch": 0,
+        "key": "math-4677",
+        "length": 512,
+        "arm": "hot",
+        "step": 18,
+        "cold_id": 1191,
+        "other_id": 1156,
+        "hidden_inf": 0.109375,
+        "gap": 0.0,
+        "loss": 0.03125,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 0,
+        "key": "math-4677",
+        "length": 512,
+        "arm": "compact",
+        "step": 18,
+        "cold_id": 1191,
+        "other_id": 1156,
+        "hidden_inf": 0.109375,
+        "gap": 0.0,
+        "loss": 0.03125,
+        "logit_inf": 0.03125
+      },
+      {
+        "batch": 0,
+        "key": "math-4677",
+        "length": 512,
+        "arm": "shift",
+        "step": 18,
+        "cold_id": 1191,
+        "other_id": 1156,
+        "hidden_inf": 0.09375,
+        "gap": 0.0,
+        "loss": 0.03125,
+        "logit_inf": 0.03125
+      }
+    ],
+    "meta": {
+      "model": "Qwen2.5-32B-Instruct-AWQ",
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "quantization": "auto_awq",
+      "offload_gib": 3.0,
+      "setup_ms": 8665.367914014496
+    },
+    "hot": {
+      "n": 1,
+      "errors": [
+        "math-4677"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 9747.677,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 3612.694,
+      "peak": 17885.894,
+      "domain": {
+        "math": 1,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 1
+      },
+      "path": {
+        "steps": 114,
+        "equal_hidden": 32,
+        "equal_scores": 32,
+        "max": [
+          0.3125,
+          0.0869140625,
+          0.1058349609375,
+          20.3125
+        ],
+        "strict_ties": 1
+      },
+      "vs_lanes": [
+        -25.73,
+        -25.73,
+        -25.73
+      ],
+      "length_seconds": {
+        "512": 9.748
+      }
+    },
+    "lanes": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "math-4677"
+      ],
+      "added": [],
+      "ms": 13124.674,
+      "delta": [
+        34.64,
+        34.64,
+        34.64
+      ],
+      "prime": 6790.416,
+      "peak": 18052.769,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0
+      },
+      "path": {
+        "steps": 128,
+        "equal_hidden": 128,
+        "equal_scores": 128,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          20.328125
+        ],
+        "strict_ties": 0
+      },
+      "vs_lanes": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "length_seconds": {
+        "512": 13.125
+      }
+    },
+    "pack": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "math-4677"
+      ],
+      "added": [],
+      "ms": 13111.868,
+      "delta": [
+        34.51,
+        34.51,
+        34.51
+      ],
+      "prime": 4612.049,
+      "peak": 18052.769,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0
+      },
+      "path": {
+        "steps": 128,
+        "equal_hidden": 128,
+        "equal_scores": 128,
+        "max": [
+          0.0,
+          0.0,
+          0.0,
+          20.328125
+        ],
+        "strict_ties": 0
+      },
+      "vs_lanes": [
+        -0.1,
+        -0.1,
+        -0.1
+      ],
+      "length_seconds": {
+        "512": 13.112
+      }
+    },
+    "compact": {
+      "n": 1,
+      "errors": [
+        "math-4677"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 13112.921,
+      "delta": [
+        34.52,
+        34.52,
+        34.52
+      ],
+      "prime": 6751.276,
+      "peak": 18131.894,
+      "domain": {
+        "math": 1,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 1
+      },
+      "path": {
+        "steps": 114,
+        "equal_hidden": 32,
+        "equal_scores": 32,
+        "max": [
+          0.3125,
+          0.0703125,
+          0.064453125,
+          20.3125
+        ],
+        "strict_ties": 1
+      },
+      "vs_lanes": [
+        -0.09,
+        -0.09,
+        -0.09
+      ],
+      "length_seconds": {
+        "512": 13.113
+      }
+    },
+    "shift": {
+      "n": 1,
+      "errors": [
+        "math-4677"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 13130.628,
+      "delta": [
+        34.71,
+        34.71,
+        34.71
+      ],
+      "prime": 6796.55,
+      "peak": 18052.777,
+      "domain": {
+        "math": 1,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 1
+      },
+      "path": {
+        "steps": 114,
+        "equal_hidden": 64,
+        "equal_scores": 64,
+        "max": [
+          0.3125,
+          0.0556640625,
+          0.0859375,
+          20.328125
+        ],
+        "strict_ties": 1
+      },
+      "vs_lanes": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "length_seconds": {
+        "512": 13.131
+      }
+    }
+  },
+  "reduce": {
+    "flag_changes": 12,
+    "True": {
+      "native": 12,
+      "pack": 0
+    },
+    "False": {
+      "native": 12,
+      "pack": 0
+    }
+  }
+}

@@ -25,11 +25,19 @@ from vllm.v1.sample.sampler import Sampler
 
 def run(model, src, dest, mode):
     offload = float(mode)
+    study = os.getenv("KV_ROWS")
     wide = os.getenv("KV_LANES") == "all"
     lanes = wide or os.getenv("KV_LANES") == "1"
     with gzip.open(src, "rt") as f:
         data = json.load(f)
     assert len(data) == 30
+    if study:
+        from row_pack import indexed, layout, prepare
+
+        assert study in ("pilot", "all", "case")
+        keep = {"pilot": (2, 5, 9, 10, 19, 20), "case": (23,), "all": range(30)}[study]
+        data = [x for i, x in enumerate(data) if i in keep]
+        lanes = True
     long = 8192
     llm = LLM(
         model=model,
@@ -134,9 +142,26 @@ def run(model, src, dest, mode):
         undo = []
         count = len(ps) * (len(ps[0]) - hit)
         if patch:
-            choices = plans[f"{full}/{count}"]
+            tag_shape = f"{full}/{count}"
+            choices = plans[tag_shape]
+            if patch == "shift":
+                b = len(ps)
+                slots = torch.tensor(
+                    [(i + 1) % full for i in layout(b, full // b, hit, count // b)],
+                    device="cuda",
+                )
             for i, group in enumerate(groups):
                 for key, mod in group.items():
+                    if patch in ("pack", "shift"):
+                        if patch == "pack":
+                            target, slots, direct = maps[tag_shape, key]
+                            if direct:
+                                continue
+                        else:
+                            target = full
+                        undo.append((mod, mod.forward))
+                        mod.forward = indexed(mod.forward, count, target, slots)
+                        continue
                     target = full if lanes else choices[key][i]
                     if target != count:
                         undo.append((mod, mod.forward))
@@ -240,7 +265,11 @@ def run(model, src, dest, mode):
     for b in (1, 2, 4):
         call([[17] * 128] * b, f"warm{b}", 3, 0, 0)
     t = time.perf_counter()
-    plans = build()
+    if study:
+        with torch.inference_mode():
+            plans, maps = prepare(groups, data)
+    else:
+        plans = build()
     torch.cuda.synchronize()
     report = {
         "gpu": torch.cuda.get_device_name(),
@@ -251,6 +280,13 @@ def run(model, src, dest, mode):
         "mode": mode,
         "rows": [],
     }
+    if study:
+        report.update(
+            study=study,
+            torch=str(torch.__version__),
+            cuda=torch.version.cuda,
+            seed=3761,
+        )
     if mode == "cert":
         # Static norm cap via entrywise maximum, rounded up to the next power of two.
         import math
@@ -267,7 +303,7 @@ def run(model, src, dest, mode):
     report["layers"] = len(groups)
     report["quantization"] = str(llm.llm_engine.vllm_config.model_config.quantization)
     for i, x in enumerate(data):
-        if lanes and not wide and i not in (2, 5, 9, 10, 19, 20):
+        if not study and lanes and not wide and i not in (2, 5, 9, 10, 19, 20):
             continue
         ps = x["ps"]
         full = len(ps) * x["l"]
@@ -276,6 +312,10 @@ def run(model, src, dest, mode):
         order = ["cold", "compact", "lanes"] if lanes else ["hot", "cold", "both"]
         if wide:
             order.append("hot")
+        if study:
+            order = ["cold", "hot", "lanes", "pack"]
+            if study != "all":
+                order += ["shift", "compact"]
         rng.shuffle(order)
         row["order"] = order
         captures = {}
@@ -289,7 +329,9 @@ def run(model, src, dest, mode):
                     1,
                     0,
                     full,
-                    k if lanes and k in ("compact", "lanes") else k == "both",
+                    k
+                    if lanes and k in ("compact", "lanes", "pack", "shift")
+                    else k == "both",
                 )
                 if hit
                 else None
@@ -300,7 +342,9 @@ def run(model, src, dest, mode):
                 32,
                 hit,
                 full,
-                k if lanes and k in ("compact", "lanes") else k == "both",
+                k
+                if lanes and k in ("compact", "lanes", "pack", "shift")
+                else k == "both",
                 True,
             )
             captures[k] = tuple(t.cpu() for t in tensors)
@@ -324,7 +368,8 @@ def run(model, src, dest, mode):
             i,
             [
                 sum(a != b for a, b in zip(row[k]["ids"], row["cold"]["ids"]))
-                for k in (("compact", "lanes") if lanes else ("hot", "both"))
+                for k in order
+                if k != "cold"
             ],
             flush=True,
         )

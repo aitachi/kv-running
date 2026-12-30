@@ -1,5 +1,55 @@
 # 实际行数选核与量化模型迁移
 
+## 2026 年 12 月 31 日复查 · 用更小的矩阵恢复行位置
+
+[英文论文](article.pdf) · [中文 PDF](kernel_zh.pdf) · [分组测量](measurements.md) · [原始记录](../../results/placement/) · [审计](../../examples/row_audit.py)
+
+在第二张 RTX 3090 上，14B AWQ 的 96 条冷输出和普通热输出分别复现了各自历史结果。新方案将生成阶段的相对耗时从同轮普通热的 3.02 倍降到 1.67 倍。与完整行恢复相比减少 44.86%（按批配对重抽样区间 35.96% 至 52.60%），峰值分配减少 546 MiB。与普通热相比仍多用 66.51% 生成时间和 204.09 MiB。计入一次缓存写入后，相对两个基线分别为 −26.06%、+27.70%。首次搜索约 5.46 秒另计，不含在线排队。
+
+![压缩行排布](figures/placement.svg)
+
+### 为什么可以少补一些行
+
+令冷位置为 $r=iL+h+t$。相同探针向量放到所有行，按每行输出的 FP16 位模式加权求和生成摘要。对每种摘要 $c$，需要放置的行数为 $d_c$，候选高度 $m$ 的可用行数为 $s_c(m)$。无重复分配的充要条件为
+
+$$
+\forall c,\quad d_c \le s_c(m).
+$$
+
+必要性来自每类槽位数量，充分性来自同类依次取出、不同类别互不重叠。结论仅保证摘要分配可行。摘要可能碰撞，且输出关系可能依赖输入。因此在首层用另一组稠密随机输入逐元素复核，再将通过的分配应用到相应投影的全部层。找不到较小可用高度时恢复原行位置。写入与读取分别搜索，额外测试 64 行的整数倍。完整输出比较覆盖末层隐藏向量、全词表分数和每个生成 ID，不能推出未测输入也相等。
+
+![按长度比较](figures/rowlength.svg)
+
+### 反例与消融
+
+- 固定完整高度并只改变放置位置。六个历史诊断批共 24 条，统一尾补偏离 4 条，原行号循环移一位偏离 2 条，原位置为 0。只取前 512 通道的探针在 16 个组合上全部回退完整高度。相同候选高度、相同六批，覆盖全部通道后 16 个组合中有 8 个能缩小。生成耗时从 16.688 秒降至 10.879 秒，两者均为 0/24 偏离。两次运行分开执行，耗时差仅作描述。
+- 在三个后缀形状、四种首层投影上切换 Marlin 的 FP32 规约选项，保持原子加法关闭。12 个冷输出都发生数值变化。每种设置内部重复冷调用相等，直接紧凑执行 12 组均有差异，压缩排布 12 组均与各自冷输出相等。未追踪硬件指令的加法顺序。
+- 32B 仅回放含 math-4677 的一个四请求批。第 18 步冷选择 1191，普通热、集中补行和循环移一行选择 1156。原位置与压缩排布均恢复 128 个位置的隐藏向量和分数。本例后缀仍需完整高度，压缩排布 13.112 秒，原位置 13.125 秒，普通热 9.748 秒。实际参数卸载约 3.06 GiB，上轮约 2.05 GiB，不跨轮比较绝对时间。
+
+![位置消融](figures/positions.svg)
+![规约与32B反例](figures/transfer.svg)
+
+### 独立复现
+
+Linux，驱动 595.112.07，PyTorch 2.13.0+cu130，vLLM 0.28.0。用下方相同的历史输入及权重。完整的候选列表、槽位、拒绝原因和实测模型版本见各 JSON。pilot 和 coarse 复用全组中的六批，case 来自历史 32B 批次 23，均不新增独立题目。重复硬件属于同一代。
+
+~~~bash
+export OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1
+O=build/row-replication
+mkdir -p "$O"
+KV_CHANNELS=512 KV_ROWS=pilot python examples/lt_awq.py "$M14" build/state-q05.gz "$O/pilot.json" 0
+KV_GRID=coarse KV_ROWS=pilot python examples/lt_awq.py "$M14" build/state-q05.gz "$O/coarse.json" 0
+KV_ROWS=all python examples/lt_awq.py "$M14" build/state-q05.gz "$O/all.json" 0
+KV_ROWS=case python examples/lt_awq.py "$M32" build/state-q05.gz "$O/case.json" 3
+python examples/row_reduce.py "$M14" "$O/all.json" "$O/reduce.json"
+# 以下核验已发布记录，复现输出另存
+python examples/row_audit.py
+python -m unittest discover -s tests -p test_placement.py
+python tools/lt_report.py
+~~~
+
+## 上轮结果与基础实验
+
 [英文论文](article.pdf) · [中文 PDF](kernel_zh.pdf) · [分组结果](measurements.md) · [全量原始数据](../../results/kernel/) · [历史成果归并](../../RESEARCH_LEDGER.md) · [审计代码](../../examples/lt_audit.py)
 
 **7B 的主要收益是降低保持冷参考的额外开销。** 同轮 30 个批次，生成阶段比补行快 10.51%，比普通热复用慢 1.16%。峰值分配比补行少 60.75 MiB，与普通热持平。尚未证明能同时加速、节省显存并维持冷输出。原始参数、模型及精度固定，每次贪心生成 32 步。整条 ID 序列任意一处不同计一次偏离，不评价回答的正确性。
