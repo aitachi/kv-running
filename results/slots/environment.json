@@ -1,0 +1,24 @@
+{
+  "reference": "39d9a7c",
+  "day": "2026-12-31",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "580.196.07",
+  "torch": "2.13.0+cu130",
+  "vllm": "0.28.0",
+  "python": "3.12.16",
+  "omp_threads": 2,
+  "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "weights": "weights.json",
+  "input_manifest": "inputs.json",
+  "runtime": {
+    "initial_mining": "active",
+    "first_restore": "active",
+    "final_restore": "active",
+    "verified_gpu_process": true
+  },
+  "sha256": {
+    "fresh": "e0c92c218a82bc0d46fdd3c7950c68ec02bb92bfff3860e16dde88b089046846",
+    "clients": "9848358d0250a03b3050a049b59bc7de9add30a137335d4b792cdba204588d71",
+    "sweep": "fb82b77961e7b167f11dde0892f90e0d51868fbefc9530f3ff6d8d6e9e80dcba"
+  }
+}

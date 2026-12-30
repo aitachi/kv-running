@@ -30,12 +30,19 @@ def run(model, src, dest, mode):
     lanes = wide or os.getenv("KV_LANES") == "1"
     with gzip.open(src, "rt") as f:
         data = json.load(f)
-    assert len(data) == 30
+    fresh = study in ("fresh", "clients")
+    assert len(data) == (35 if fresh else 30)
     if study:
         from row_pack import indexed, layout, prepare
 
-        assert study in ("pilot", "all", "case")
-        keep = {"pilot": (2, 5, 9, 10, 19, 20), "case": (23,), "all": range(30)}[study]
+        assert fresh or study in ("pilot", "all", "case")
+        keep = (
+            range(len(data))
+            if fresh
+            else {"pilot": (2, 5, 9, 10, 19, 20), "case": (23,), "all": range(30)}[
+                study
+            ]
+        )
         data = [x for i, x in enumerate(data) if i in keep]
         lanes = True
     long = 8192
@@ -287,6 +294,15 @@ def run(model, src, dest, mode):
             cuda=torch.version.cuda,
             seed=3761,
         )
+    if fresh:
+        import hashlib
+
+        report["input_sha256"] = hashlib.sha256(json.dumps(data).encode()).hexdigest()
+        if study == "clients":
+            from slot_clients import replay
+
+            replay(data, call, report, dest)
+            return
     if mode == "cert":
         # Static norm cap via entrywise maximum, rounded up to the next power of two.
         import math
@@ -314,7 +330,7 @@ def run(model, src, dest, mode):
             order.append("hot")
         if study:
             order = ["cold", "hot", "lanes", "pack"]
-            if study != "all":
+            if study != "all" and not fresh:
                 order += ["shift", "compact"]
         rng.shuffle(order)
         row["order"] = order

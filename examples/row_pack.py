@@ -151,6 +151,10 @@ def prepare(groups, data):
                 "trials": trials,
                 "method": type(mod.quant_method).__name__,
             }
+            if os.getenv("KV_ROWS") == "fresh" and tag == "2048/1024":
+                from slot_capacity import measure
+
+                summary[tag][key]["capacity"] = measure(fingerprint, wanted)
             print("profile", tag, key, len(set(refsig)), m, direct, flush=True)
             del ref, live
     return summary, maps

@@ -1,5 +1,17 @@
 # kv-running
 
+## 14B 新题验证与并发复测 · 2026 年 12 月 31 日
+
+[英文论文](01_evidence/kernel/article.pdf) · [中文报告](01_evidence/kernel/kernel_zh.pdf) · [数据与复现](01_evidence/kernel/README.md) · [历史证据归并](RESEARCH_LEDGER.md)
+
+第三张 RTX 3090 上，104 道新数学题的序列偏离由 5 条降至 0 条。压缩排布比完整行恢复少用 49.37% 生成时间，比普通热复用多用 68.76%。首末层四类投影逐一扫描 1 至 2048 行，512 输入、256 命中、批量 4 时，在实测响应类分配模型下即使拆成多次调用，合计也至少需要 2048 行。
+
+**缓存只使用一次时，直接冷执行更快。** 同阶段每轮 84 次 HTTP 请求，压缩排布、按形状分流和冷执行的平均轮内 P95 分别是 65.21、58.99、46.00 秒，三者均无序列偏离。每种策略仅两轮，不推断生产服务延迟。
+
+![新题验证](01_evidence/kernel/figures/heldout.svg)
+
+![分流与冷执行](01_evidence/kernel/figures/bypass.svg)
+
 ## 14B 量化复用新结果 · 压缩投影矩阵的行排布
 
 [论文](01_evidence/kernel/article.pdf) · [中文 PDF](01_evidence/kernel/kernel_zh.pdf) · [实验与复现](01_evidence/kernel/README.md) · [历史成果归并](RESEARCH_LEDGER.md)

@@ -1,5 +1,47 @@
 # 实际行数选核与量化模型迁移
 
+## 追加验证 · 104 道新题、行容量下界与一次性请求
+
+[英文论文](article.pdf) · [中文报告](kernel_zh.pdf) · [原始数据](../../results/slots/) · [计算与核验](../../examples/slot_audit.py)
+
+**同代第三张 RTX 3090，14B AWQ**。GSM8K 训练集排除 online、dec、state 和 rank 目标及 rank 背景池。104 题共 35 批，各生成 32 个 ID。普通热偏离 5 条，两种恢复均为 0，末层隐藏和词表分数均有 3,328 个位置相等。压缩排布比完整恢复少用 49.37% 生成时间，比普通热仍多用 68.76% 和 204.09 MiB 峰值分配。计时包含观测复制，搜索另需 5.63 秒。
+
+![新题对照](figures/heldout.svg)
+
+令 $s_c(m)$ 为高度 $m$ 的可用响应类行数，$d_c$ 为所需行数。若每次调用遵循同一测得的响应表，每行最多使用一次，则任何多次调用都必须满足
+
+$$
+\rho_c=\max_m\frac{s_c(m)}m,\qquad \sum_i m_i\ge\max_{c:d_c>0}\left\lceil d_c/\rho_c\right\rceil.
+$$
+
+先检查 16 的倍数，再以独立探针逐个扫描 1 到 2048 的全部高度。首层和第 48 层的四种投影各存在需求 128、最大占比 1/16 的响应类。4 条长度 512、命中 256 的请求，1024 个有效行最少仍需合计 2048 行。更大高度不可能降低总和。对任意尚未满足的类别，最优解中总有一次调用能供应它，且可先执行该调用。扣除该次供应量后递归求最优剩余量。动态规划也找到两次 1024 行的容量解。该结论只适用于给定权重、内核和实测摘要表，不是所有实现的时间下界。没有执行两次拆分计时。
+
+![行容量下界](figures/capacitygrid.svg)
+
+**服务实验**复用上述四请求批的 84 条目标，按 Azure 到达时间的十分之一在本机 HTTP 发送，固定分组、每阶段各方法两轮反序复测，峰值重叠 80。每组缓存只写一次、使用一次。12 轮共 1008 次请求，不能重复计入独立样本。若后缀四种投影都需要完整高度，直接冷执行，否则走压缩排布。分流相对本阶段始终压缩的 P95 降低 9.55%，相对全部冷执行仍高 28.23%。本结果不支持在一次性请求上默认建立缓存。多次消费同一前缀仍需单独验证。
+
+![分流与冷路径](figures/bypass.svg)
+
+### 复现本轮
+
+驱动 580.196.07，其余环境见[环境记录](../../results/slots/environment.json)。按下文准备上游语料、旧输入和权重。先运行 lt_inputs.py 重建 rank 题号。目录令牌化文件与上一轮一致。新数据保存到独立位置。
+
+~~~bash
+export OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1
+python examples/slot_inputs.py "$TOKENIZER_ROOT"
+mkdir -p build/slot-replication
+for op in fresh clients; do
+  KV_ROWS=$op python examples/lt_awq.py "$M14" build/slot-input.gz "build/slot-replication/$op.json" 0
+done
+python examples/slot_sweep.py "$M14" build/slot-replication/sweep.json
+# 核验已发布数据
+python examples/slot_audit.py
+python -m unittest discover -s tests -p test_slots.py
+python tools/lt_report.py
+~~~
+
+下文为上轮 96 条历史回放及方法定义。
+
 ## 2026 年 12 月 31 日复查 · 用更小的矩阵恢复行位置
 
 [英文论文](article.pdf) · [中文 PDF](kernel_zh.pdf) · [分组测量](measurements.md) · [原始记录](../../results/placement/) · [审计](../../examples/row_audit.py)

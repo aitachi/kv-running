@@ -21,7 +21,7 @@
 \begin{document}
 {\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
 \input{authors.tex}
-\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse.
+\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse. We reproduce the recovery on 104 further targets and establish a response-capacity bound for a short-input layout.
 
 \medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
 
@@ -461,6 +461,40 @@ At fixed first-layer weights we test three suffix shapes and four projections us
 
 \paragraph{32B counterexample.}
 With 3 GiB of requested offload, both baseline arms reproduce their earlier IDs on the targeted batch containing math-4677. The first hot discrepancy at step 18 survives a one-row cyclic shift and compact padding. Original positions and the selected layout both restore all four sequences and all 128 hidden and score vectors. The suffix retains height 2048 in all four projection families. The packed call takes 13.112 s compared with 13.125 s for full placement and 9.748 s for ordinary reuse. This single selected batch does not establish a speed advantage or a 32B population error rate.
+
+
+\subsection{A capacity bound and a disjoint AWQ check}
+We tested a third RTX 3090 (driver 580.196.07, PyTorch 2.13.0, CUDA 13.0, vLLM 0.28.0). We reserved 104 GSM8K training questions by excluding the earlier online, decision, state and rank target IDs and the rank background pool. A separate shared background fills each prompt. The model and the placement algorithm were fixed before measuring this set. A common background, one domain and one GPU generation limit inference. There were 12 batches at length 512, nine at 2048, six at 4096 and eight at 8192, with batch sizes 4, 4, 2 and 1. Random arm order is paired within each batch.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Errors / 104 & Write (s) & Generate (s) & Peak MiB\\
+\midrule
+Ordinary reuse & 5 & 81.305 & 28.739 & 11485.8\\
+Original positions & 0 & 94.562 & 95.795 & 12231.2\\
+Packed positions & 0 & 89.884 & 48.499 & 11689.9\\
+\bottomrule
+\end{tabular}
+\par Monitored 14B AWQ replay. The packed search takes a separate 5.63 s.
+\end{center}
+Both interventions reproduce all 3,328 final hidden and score vectors. Packing reduces generation time by 49.37\% relative to full restoration (paired batch interval 41.54--56.25\%) but costs 68.76\% more than ordinary reuse [60.04, 77.21]. Summing one write and one monitored generation gives 138.383 s for packing versus 109.216 s for cold execution. At length 512 the corresponding generation totals alone are 14.860 s for packing, 14.864 s for full placement and 15.053 s for cold. The 6.962 s of writes erase the small advantage over cold execution.
+
+\paragraph{Can repeated smaller calls evade the height requirement?}
+Fix the response classes of one projection. Assume distinct slots for the live rows and the same per-height response table on repeated invocations. For class $c$, let $\rho_c=\max_m s_c(m)/m$. Any list of heights $m_1,\ldots,m_k$ covering demand must satisfy
+\[
+ d_c\le\sum_i s_c(m_i)\le \rho_c\sum_i m_i,\qquad
+ \sum_i m_i\ge\max_{c:d_c>0}\left\lceil d_c/\rho_c\right\rceil.
+\]
+For the four length-512 requests with 256 cached tokens each, we first checked multiples of 16. We then independently scanned all 2,048 positive integer heights up to the full height, with fresh Gaussian probes for the first and final layers. Larger heights cannot improve the total. For each of eight layer--projection pairs, some required class has demand 128 and maximum density $1/16$. Hence 2,048 total rows are necessary and the original placement attains that bound. An independent computation on each measured table uses
+\[
+ C(0)=0,\qquad C(d)=\min_{m:\,(d-s(m))_+\ne d}
+ \{m+C((d-s(m))_+)\}.
+\]
+An optimum includes a call covering any chosen outstanding class. Since the counts add, that call can be taken first. Removing it leaves the residual subproblem, proving the recurrence by induction. Two 1,024-row calls also suffice in the count model. No split timing is inferred. This is a limit on the measured signature assignment problem. Other kernels, changing the numerical reference, input-specific coincidences or avoiding entire operations may escape it.
+
+\paragraph{One-use client test.}
+We reuse the 84 four-request targets with actual loopback HTTP clients, fixed groups, and the same compressed arrival trace as before. Peak overlap is 80. Each policy runs twice in mirrored order. A fresh prefix is written and used once per group for the reuse arms. Token IDs agree with the corresponding instrumented arms. A first block yields mean within-run P95 values of 46.281, 83.168 and 65.199 s for ordinary reuse, original placement and packing. Ordinary reuse changes four outputs per run. A second block bypasses the write and runs cold when all four suffix projections require full height. This sends all 512-token groups to the cold path and packs the 2048-token groups. Routing reduces P95 from 65.212 to 58.988 s, but direct cold execution reaches 46.003 s. All three policies in this block reproduce all 84 reference sequences per run. These 1,008 client calls repeat 84 targets. The two runs per policy describe this queue and establish neither a production latency distribution nor the cost of multiple uses per write.
 
 
 \section{Conclusion}
