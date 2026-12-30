@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype,fancyhdr}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{163550}
+\definecolor{sea}{HTML}{006A66}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.7em}{}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea} KV CACHE RECOVERY \quad / \quad MEASUREMENT}
+\fancyhead[R]{\small\color{ink} Manuscript for author review}
+\fancyfoot[R]{\small\thepage}
+\fancyfoot[L]{\footnotesize\color{ink}RESEARCH DRAFT \quad / \quad Operator study / December 2026}
+\newcommand{\articleTitle}{Where KV Cache Reuse Changes Greedy Generation: Batch Composition, Projection Error and Reference Drift}
+\hypersetup{pdftitle={\articleTitle},pdfauthor={}}
+\begin{document}
+{\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
+\input{authors.tex}
+\noindent\textbf{\color{sea}Abstract.} An empty cache does not uniquely define the output of a language model. Among 77 suspect rows selected from 63 batches, replaying just the suspects changes eight outputs. Replaying the original batches restores all selected rows. We trace two additional Qwen2.5-7B failures through the first two decoder blocks and exchange activations in both directions. Both cases first differ at the first attention output projection. Replacing that activation restores both sequences. Reverse injection changes only one. We derive a conditional error bound through normalization, attention, stored states and the gated MLP. A separate empirical policy selects projection shapes with synthetic inputs. Across 384 model--request pairs, discrepancies from the original cold path change from 6 to 4. The policy repairs 4 and introduces 2. These sparse events do not establish a deployment guarantee. On a distinct question split we use a calibrated batch gate instead of changing the projections. Discrepancies change from 21 to 0 in 822 paired model--request observations at the cost of 144 original-batch retries. The guarantee concerns marginal unflagged errors under exchangeability, not every numerical execution.
+
+\medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
+
+\section{The reference is part of the recovery contract}
+Paged key--value storage allows inference engines to recycle attention states for matching prefixes \cite{paged}. This creates a practical regression test. If a serving system reuses a prefix, should its greedy response match the one obtained with an empty cache? A common repair is to reissue a suspect request without cached pages. Removing other requests also changes matrix dimensions and the scheduling context. A successful cache miss alone cannot establish that the repair reproduced the reference.
+
+We investigate three questions. Does a smaller cold batch change a previously recorded cold answer? Which simple properties of the original batch suffice to recover it? When a deployment switches numerical implementations, which cold answer should downstream users expect? The distinction matters for exact-output regression suites, agent traces and reproducible evaluation. It does not imply that one plausible wording is semantically superior to another.
+
+Consider a prompt $x$, a batch history $s$, and an execution mode $m$. Write $C_m(x,s)$ for a cold token sequence, $H_m(x,s)$ for its cached counterpart and $R_m(x,s')$ for a retry. For any sequences $u,v$ let $D(u,v)=\mathbf{1}[u\ne v]$, with different lengths counted as unequal. For a deployment mode $m$ and its original default $0$, we measure
+\begin{align}
+E_{\rm within}&=D(H_m(x,s),C_m(x,s)),\\
+E_{\rm compat}&=D(H_m(x,s),C_0(x,s)),\\
+E_{\rm retry}&=D(R_0(x,s'),C_0(x,s)).
+\end{align}
+The first quantity can be zero while the second is positive. The third can be positive even when both passes read zero cached tokens.
+
+\clearpage
+\section{Experimental design}
+\subsection{Frozen recovery cases}
+We start with 600 additional GSM8K questions \cite{gsm} for each of Qwen2.5-0.5B-Instruct and SmolLM2-135M-Instruct. The baseline has 75 batches per model, eight lanes per batch and at most eight generated tokens. Its early-stop monitor uses a previous top-two margin threshold of zero for Qwen and 0.0234375 for Smol. We freeze the resulting 29 and 48 retry positions before performing any intervention. These are selected cases. They cannot estimate how often a randomly drawn request will fail.
+
+We retain the original order and prompt token IDs. For each of two rounds the runner randomizes batch order and then intervention order, uses independent salts and rejects any unexpected cache hit. All variants run in FP16 with greedy decoding on an RTX 3070 Laptop GPU using vLLM 0.30.0. Reference tokens are withheld from the execution path. The audit maps each output back to its original row before counting a mismatch.
+
+Five interventions distinguish batch properties. Full replay sends the complete source batch. Subset replay preserves only the selected rows, in order. A slot control replaces each unselected row by a single disposable token. A fourth intervention replaces an unselected length $\ell$ by $1+((\ell-1)\bmod 128)$, preserving cumulative offset residues. The fifth adds multiples of 128 up to the original per-row lengths until total prefill reaches the smaller of 4096 and the original total. No target prompt is truncated. These controls test explicit properties of the input. They do not constrain all GPU reduction trees.
+
+\begin{table}[htbp]\centering\small
+\caption{Selected retries per round. Both rounds give the same counts. Wall times average the summed replay work of one round.}
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{Qwen 0.5B, 29 rows}&\multicolumn{2}{c}{Smol 135M, 48 rows}\\
+Intervention & Different & Seconds & Different & Seconds\\\midrule
+Original batch&0&20.59&0&9.91\\
+Selected rows&5&5.33&3&2.91\\
+One-token placeholders&5&4.84&1&3.28\\
+Offset modulo 128&6&5.44&1&3.39\\
+Prefill floor&5&8.46&3&4.45\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Larger-model control}
+We separately run Qwen2.5-7B-Instruct on an RTX 3090 (24 GB) with vLLM 0.28.0 and FlashAttention 2. The eight combinations span widths 2, 4 and 8, prompt lengths 512--8192 and generation lengths 32--256. Within each window, $B$ batches each contribute one target at a preselected column. The columns form a permutation. We compare a one-row execution, placeholders, half-width groups, full-width regrouping in original column order and its reversal. The original full run supplies the reference for each window. We force the requested output length. This intervention isolates a favorable equal-length regime and removes natural termination as a confounder.
+
+\section{Results}
+\subsection{Equal error counts conceal changed failure identities}
+Subset retry diverges on eight of 77 targets (10.4\%). Every first deviation occurs after token one. Qwen has three first differences at step three and two at step eight. All three Smol differences occur at step three. A test that checks only first-token agreement misses every case. Across the two Qwen controls with five differences each, only two positions coincide. Thus replacing subset replay with placeholders repairs three observed failures and introduces three others. The intersection-over-union of the failure sets is $2/8=0.25$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.98\linewidth]{figure.pdf}
+\caption{Left, deviations on flagged rows across interventions. Right, comparison of two reference choices for the same batch-invariant hot outputs. Numbers count complete sequences.}\end{figure}
+
+For scale, the small-model subset procedure reduces elapsed retry work by 74.14\% for Qwen and 70.66\% for Smol relative to full replay. Paired percentile intervals for these reductions are [61.19,79.90] and [53.96,73.25] percent, using 4000 draws with seed 721 and resampling source batches with their repeated runs together. These intervals concern retry time only. Replaying the same failures twice does not double the effective sample size.
+
+On 104 designated 7B targets in 25 windows, the single-row, placeholder and half-width arms change nine, four and seven sequences respectively. Full-width regrouping and reversal both reproduce all observed targets. This contradicts the simple rule that any replacement of peers breaks the answer. It also shows why the small-model placeholder results should not be generalized to all peer replacements. In the 7B test, equal-length peers preserve substantially more of the execution shape. The repeated use of some question identifiers further limits population inference.
+
+\subsection{A deterministic deployment can change the baseline}
+We next use independent question positions beyond the 7B candidate set. Each model receives 72 requests over 32 distinct question IDs, reusing the start of the list at each length, in four bursts of 16, 32, 16 and eight. A loopback HTTP server groups requests in order into cohorts of four, or two in the longest window. Timing offsets come from a busy segment of the Azure conversation trace \cite{split,azure}. Client threads submit public integer prompts. Lengths and content are chosen experimentally. This reuse arose from an index reset detected during audit. It makes the positions dependent. We measure complete greedy sequences with 32 or 64 output steps. The largest context is 8192 for Qwen and 6144 for Smol. These are overlapping real requests to a controlled server, with serialized model calls and no external production traffic.
+
+We compare default execution to the official batch-invariant mode \cite{bi} in a fresh process on the same device with 304 KV blocks. Each mode has its own cold and hot pass. In the default mode, hot outputs differ from the respective cold references on five 7B, one 0.5B and one Smol request. For invariant execution, none differ from their invariant cold references. Yet the same invariant hot outputs differ from the default cold references on six, six and five requests respectively. A system upgrading to a stable implementation should version golden answers alongside the numerical configuration. The 216 comparisons share some prompts across models and are not independent draws.
+
+\section{Mechanism and limits}
+If $z$ denotes the cold scores at a common history and $\|\delta\|_\infty\leq\epsilon$ bounds the change to the scores, a unique winner remains unchanged whenever its margin exceeds $2\epsilon$. The winner can lose at most $\epsilon$ while its competitor gains at most $\epsilon$. Applying the statement inductively requires the bound at every shared history. Neither a cache miss nor a matching batch width establishes that bound. After the first different token, the two contexts differ, so subsequent disagreements are not independent evidence of arithmetic error.
+
+Verified speculation \cite{verify} targets a consistent verification path. CoRun \cite{corun} constrains execution through scheduling and padding. Vosti \cite{vosti} studies a stronger specification involving logit identity. We directly evaluate the public vLLM control only. Patodiya \cite{same} studies cache state and quantization across serving stacks. We focus on fixed FP16 weights, controlled changes in projection shape and paired activation exchange. We do not reproduce the other systems or assign a vendor algorithm ID to an unprofiled engine call.
+
+Threats include selection by an earlier monitor, fixed decode lengths, a single GPU per configuration and a narrow question domain. The model size, device and engine version change together across environments. No paired comparison here attributes an effect solely to scale. The small-model time controls and the HTTP replay also have different workloads. Their absolute times should not be combined.
+
+\subsection{Reconstructing a counterexample}
+For a concrete regression fixture, index batches and lanes from zero, and generated steps from one. The following coordinates reproduce every observed subset discrepancy in the small-model archive. They identify the initial disagreement, before different generated histories can confound the comparison.
+
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Model & First step & (Batch, lane)\\\midrule
+Qwen 0.5B & 3 & (22,6), (40,7), (50,4)\\
+Qwen 0.5B & 8 & (6,3), (17,5)\\
+Smol 135M & 3 & (35,5), (59,5), (70,0)\\\bottomrule
+\end{tabular}
+\end{center}
+The archived source keys resolve the original prompts. An auditor should compare the two runs at these coordinates and verify that the prefix of generated IDs before the indicated step matches exactly. Equal error totals alone would not detect a permutation of failed rows.
+
+\section{From a cache page to a changed decision}
+Two previously identified failures provide diagnostic controls. They are not random draws. We hold prompts, positions, decoding rules and peer rows fixed. On an RTX 3090 with vLLM 0.28.0 we compare FP16 executions of Qwen2.5-7B-Instruct with 304 pages of 64 tokens. The cases have batch, length, cached prefix and zero-based lane $(2,512,384,1)$ and $(8,2048,1856,5)$. The first 25 generated IDs agree. At step 26 in the first case, IDs 400 and 2783 tie at 31.671875 on the cold path. The hot score of 400 falls by $1/64$. In the second, cold scores for 825 and 220 are 30.921875 and 30.90625. Both become 30.9375, favoring 220.
+
+Restoring the cached prefix before suffix computation leaves both failures. For the second case, the original prefix already agrees elementwise across 28 layers. Replacing all prompt values after prefill restores both 32-token sequences, whereas replacing keys restores only the second. The first logits already exist when these replacements occur. Restored sequences need not have identical logits. The reference states require a cold run and are available only for diagnosis.
+
+We measure the target suffix at normalization, QKV, rotary embedding, attention output, output projection, residual and MLP checkpoints. A shared rotary module is indexed by invocation. Each control runs twice. Cold and hot captures precede the shuffled interventions. Repair copies the earliest discrepant suffix activation from cold to hot. Injection puts the hot activation into the cold path. Sham copies the original hot activation back. Padding instead changes the row count of that projection across the batch, retaining all real outputs. We hold the logical cache positions fixed.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{First unequal node}&\multicolumn{2}{c}{First unequal token}\\
+Condition & 512 & 2048 & 512 & 2048\\\midrule
+Hot & o & o & 26 & 26\\
+Sham & o & o & 26 & 26\\
+Repair & down & down & -- & --\\
+Injection & o & o & 26 & --\\
+Add 64 rows & o & o & 26 & 26\\
+Half cold rows & o & o & 26 & 26\\
+Cold row count & down & down & -- & --\\
+\bottomrule\end{tabular}\end{center}
+A dash denotes agreement at the measured checkpoints or throughout 32 tokens. Here o denotes the attention output projection, up the fused gate and up projection, and down the MLP output projection. In both cases the first output projection receives equal suffix inputs, yet 133,556 and 196,743 elements differ, with maximum absolute error 0.001953125. The same projection evaluated with the full row count restores both token sequences. In both cases differences reappear at the MLP down projection. Only the first case flips under reverse injection. These results establish sensitivity in these contexts, without proving a unique root cause or a particular reduction tree.
+
+\input{theory.tex}
+\section{Projection-specific empirical repair}
+For each of QKV, output, gate/up and down projections in the first block, hold 32 Gaussian rows fixed (seed 122). Let $M=BL$ be the total cold rows, $n$ the actual prefill rows and $F_m$ the first 32 projection outputs when padded to $m$ rows. For each of prefix priming and suffix execution, tabulate
+\[
+ m^*=\arg\min_{m\in\{\min(M,n+j):j=0,32,64,128,256,512\}}
+ \left(\#\{F_m\ne F_M\},m\right)
+\]
+in lexicographic order, counting unequal scalar entries. At run time, skip unchanged projections and append zero rows only within the chosen linear operations, discarding additional outputs. No token, mask or cache slot is appended. The same plan is applied across blocks. This requires a known target shape at priming. A prefix built under an unknown future batch cannot automatically satisfy that requirement. The suffix-only control addresses this case. Full-size synthetic probes incur one-time costs. No reference IDs enter selection.
+
+We reuse 128 distinct GSM8K keys per model from previous pools. The three models can share keys. Each of five $(B,L,S)$ cells has eight batches, with $S$ the uncached length. Cells are $(4,512,256)$, $(4,2048,320)$, $(4,4096,384)$, $(2,8192,256)$ and $(2,2048,192)$, using 6144 in place of 8192 for Smol. All generate 32 tokens ignoring EOS. Default arms are shuffled within batch (seed 931). Batch-invariant (BI) cold and hot run in a separate process on the same device. Both smaller models use an RTX 3070 Laptop and vLLM 0.30.0. Salts isolate lanes and trials. Each warm trial primes a matching prefix plus one placeholder and generates one token before the timed request. The synchronous request includes wrapper setup and removal. Peak PyTorch allocation includes weights and a fixed pool, excluding priming. These are single-pass, fixed-length engine measurements under variable host and GPU load, not production latency estimates.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}\toprule
+Model & Hot & Adaptive & First & Suffix & Fixed & BI hot & BI own\\\midrule
+Qwen 7B & 2 & 2 & 2 & 2 & 5 & 2 & 0\\
+Qwen 0.5B & 3 & 1 & 6 & 2 & 3 & 5 & 0\\
+Smol 135M & 1 & 1 & 1 & 1 & 2 & 9 & 0\\
+\bottomrule\end{tabular}\end{center}
+Counts use default cold as reference except BI own, which compares BI hot with BI cold. First limits the plan to the first block. Fixed adds 64 rows per projection, capped by the cold size. Suffix uses an unmodified prefix. The same prompt contributes to multiple arms.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Model & Fixed errors & New errors & Time change [95\%] & Peak MiB change & Setup ms\\\midrule
+Qwen 7B & 2 & 2 & +2.6 [+1.9, +3.2] & +69.5 & 2305\\
+Qwen 0.5B & 2 & 0 & +2.6 [-2.8, +8.3] & +15.5 & 507\\
+Smol 135M & 0 & 0 & -0.0 [-7.2, +7.4] & +0.0 & 349\\
+\bottomrule\end{tabular}\end{center}
+Time change is in percent versus ordinary hot reuse. For each model, resample 40 paired batches with replacement 4,000 times (seed 12556) and recompute the ratio of time sums. Intervals describe this mix, without controlling for temporal drift. We report the difference of peak allocations. Profile and prime costs are separate in the archive. Low event counts and shared inputs preclude a broad claim of reduced risk.
+
+\subsection{Independent projection inputs}
+With the stored weights, we repeat the shape comparisons outside the engine using PyTorch linear operations on 48 new Gaussian rows (seed 921). The unit is a layer, projection and shape tuple. Qwen 7B has 308, 308 and 84 unequal tuples among 1120 under ordinary, fixed and adaptive execution, respectively. Qwen 0.5B has 240, 192 and 48 unequal tuples among 960 under ordinary, fixed and adaptive execution, respectively. Smol 135M has 60, 90 and 30 unequal tuples among 1200 under ordinary, fixed and adaptive execution, respectively. Tuples share inputs and weights. A local match does not certify downstream activations. Device kernel labels where available refer only to this isolated replay.
+
+\subsection{Cross-model replay and reduction precision}
+We instrument all six ordinary hot failures from the projection experiment. Each unmodified hot and cold batch reproduces its original sequence. In the three Qwen 0.5B cases the first observed difference lies at the MLP down projection. Replacing it restores the observed checkpoints through the second rotary embedding but none of the three sequences. The Smol case differs first in the fused gate/up projection. Replacement recovers the answer and reverse injection changes the cold answer. For Qwen 7B key 481, the first observed node is qkv1 and the first unequal token is 4. Replacement restores the sequence. For Qwen 7B key 987, the first observed node is qkv1 and the first unequal token is 8. Replacement restores the sequence.
+
+On independent inputs at the shapes of the two historical 7B cases and the smaller models' observed failures, we also toggle permission for reduced-precision FP16 reductions. We compare identical 48-row samples using stored weights and FP64 evaluation of those same inputs. In Smol, restricting reductions eliminates the 40,155 unequal elements between 384 and 4096 rows, yet leaves 40,155 differences relative to the original 4096-row baseline. In Qwen 0.5B, differences between 1024 and 2048 rows fall from 15,640 to 874. This control can change kernel selection and does not isolate an individual instruction.
+
+\section{Protecting a default reference with an online gate}
+The reduction from 608 to 162 discrepant matrix comparisons is a reduction in the count of affected tuples. It does not imply a proportional change in a logit norm. We remove intervention on the projection itself. Our alternative buffers the greedy output, checks the gap and replays the complete original batch on a fresh cache salt if any row triggers. This is a decision before release, not early termination. The implementation records two largest scores per generation step and synchronizes the decision once at the end.
+
+\subsection{A computable upper tolerance limit}
+Write $\gamma_{it}$ for the hot winner's gap to the runner-up in row $i$ at step $t$ and $d_i$ for its first deviation from its cold token sequence. Define the batch score and threshold by
+\[
+ S_b=\max(\{0\}\cup\{\gamma_{i,d_i}:i\in b,\ d_i<\infty\}),
+ \quad T=\max_{b\le49} S_b .
+\]
+Cold labels are used only in calibration. At deployment, release a draft unchanged only if every gap exceeds $T$. This score concerns the gap at a wrong decision. It is not a deterministic bound on the norm of an unseen logit perturbation.
+
+\textbf{Proposition.} If the calibration scores and the next batch score are exchangeable, the probability of an unflagged erroneous batch is at most $1/50$.
+
+\textit{Proof.} In an unflagged erroneous batch the first unequal token in each affected row has gap strictly exceeding $T$. Thus the last of 50 scores must be the unique strict maximum. At most one position can be such a maximum. Exchangeability gives the result, including in the presence of ties. A separate term for a flagged retry missing its reference must be added to bound total disagreement. Under the stronger i.i.d.\ assumption, the population tail mass above the sample maximum is at most $1-0.05^{1/49}$ with 95\% confidence, since the probability of missing an upper tail of mass $p$ is at most $(1-p)^{49}$. Neither statement promises 98\% recall among positives or simultaneous protection of an entire test set.
+
+For a buffered decision we also consider a score equal to the minimum gap anywhere in an erroneous batch and $-1$ in a correct batch. The $k$th largest calibration score gives marginal risk at most $k/50$ by the same rank argument. Late alarms are allowed here. We use only the subset of measured retries that would still be triggered, subtracting skipped retry times. This is a cost replay. The fixed-rank guarantee does not cover selecting a rank after inspecting test outcomes. Our finite-sample argument relates to risk calibration \cite{crc}. Geometry-based execution contracts such as BlockLock \cite{lock} address a different goal. We do not benchmark those complete implementations.
+
+\subsection{New questions and matched controls}
+We take GSM8K training questions after excluding exact matches with the prior test file, shuffling with seed 370122 and filtering for both tokenizers. The context uses separate questions. This controls literal question reuse, not semantic overlap or pretraining exposure. Per model, 49 batches containing 182 questions precede 71 evaluation batches containing 274 other questions. Models share the same split. We randomize a mixture of 60, 24, 24 and 12 batches with $(B,L,S)$ equal to $(4,512,256)$, $(4,1024,256)$, $(4,2048,320)$ and $(2,4096,256)$. All arms force 32 steps. The shared GPU environment and temporal changes may violate exchangeability. The theorem is conditional on the stated design assumptions.
+
+Within a 144-page pool we interleave ordinary cold, hot, monitored gate and the earlier adaptive projection method. We measure BI in a separate process at 144 pages and the default engine at 304 pages on the same device. Both use independent prime calls. We compare every arm to the ordinary 144-page cold reference and check BI against its own cold path separately. The previous projection policy is refitted to the new shapes using synthetic probes.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}\toprule
+Model & $T$ & Hot & Projection & Gate & BI & BI own & Retries \\\midrule
+Qwen 7B & 0.046875 & 12 & 17 & 0 & 11 & 0 & 49\\
+Qwen 0.5B & 0.015625 & 8 & 5 & 0 & 14 & 0 & 50\\
+Smol 135M & 0.015625 & 1 & 1 & 0 & 17 & 0 & 45\\
+\bottomrule\end{tabular}\end{center}
+Errors count full sequences per 274 questions. Retries count batches per 71. On the two historical regressions, we separately replay the original groups using the new pool and frozen threshold. Key 450 matches the old cold sequence after retry. Key 937 matches the old cold sequence after retry.
+These selected controls do not enter calibration or test totals.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Model & Cold s & Hot s & Gate s & Change [95\%] & Peak delta MiB & False calls \\\midrule
+Qwen 7B & 108.58 & 65.69 & 142.62 & +117.1 [+96.7,+137.7] & +937.2 & 37\\
+Qwen 0.5B & 25.05 & 17.10 & 34.70 & +102.9 [+85.0,+119.5] & +239.4 & 43\\
+Smol 135M & 15.71 & 13.49 & 23.45 & +73.8 [+56.3,+92.7] & +83.3 & 44\\
+\bottomrule\end{tabular}\end{center}
+On the new split, padding corrects eight deviations but creates ten, whereas on the prior pool it corrected four and created two. Both shapes and inputs changed, so this reversal cannot be attributed to one factor. In the independent split, BI reproduces its own cold path in every case but differs from 42 default outputs. Of 144 gate calls, 124 occur on originally correct batches. This is 124/193 of negative batches. The monitored drafts reproduce all unmonitored hot sequences. In each model the gate costs more than going directly to cold execution. Only ten test questions per model have length 4096. A zero count in 71 independent, identically distributed batches would still allow a one-sided 95\% binomial upper limit of 4.13\% per batch. We do not pool models as independent repeats.
+
+Gate time includes monitoring, host decision and any actual retry. We report percent change in sums over hot batches after priming, with paired bootstrap intervals (2,000 draws of 71 batches, seed 711). False calls count triggers on batches whose monitored drafts already agreed. Peak deltas refer to maximum allocated PyTorch memory at matched pool size. Comparing only against a larger pool would credit the detector for a capacity change. The archive also reports component timings, missed batches, alternative thresholds and pool comparisons. This is a single-pass controlled workload. It does not establish deployment speed, simultaneous memory savings or universal correctness.
+
+A follow-up execution on Smol uses the buffered rank-one rule. It triggers 16 retries with 0 errors. Total time is 15.75 seconds, compared with 11.29 seconds for matched hot execution. We selected this follow-up after seeing the replay. It validates cost on repeated inputs and is not an independent risk test.
+
+\section{Conclusion}
+Projection selection changes the number of discrepant outputs from 6 to 4 in this sample. Joint latency, memory and compatibility gains remain unproven.
+Cold retries need an explicit reference. Removing peers can introduce new failures, and adopting a repeatable backend can change an existing regression baseline. The most informative test stores the original batch, first divergent step and both within-mode and cross-mode comparisons. A companion scheduling study reuses these controls and the HTTP A cohort to examine risk decisions and time, with a separate validation cohort. The shared traces constitute one body of evidence.
+
+\section*{Research transparency}
+\textbf{Availability.} Code, token IDs, configuration, arrivals and audit tools accompany this paper at \href{https://github.com/aitachi/kv-running/tree/12bd1a1830}{kv-running, revision 12bd1a1830}. Model weights and source corpora remain subject to their upstream terms. The new traces and audit are linked from \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/operator}{the operator study} and \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/online}{the batch risk study}. Requests use public math problems, with no personal prompt logs. The timing trace contains offsets derived from a public service trace.
+
+\textbf{AI assistance.} OpenAI Codex assisted with designing and running experiments, implementing checks and plots, literature searches, analysis and drafting. The submitting authors must independently verify the results, references and interpretation before submission. Authorship, contributions, funding and competing interests await confirmation on the title page.
+
+\begingroup\normalsize
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}
+\bibitem{paged} W. Kwon et al. Efficient memory management for large language model serving with PagedAttention. SOSP, 2023. \href{https://arxiv.org/abs/2309.06180}{arXiv:2309.06180}.
+\bibitem{split} P. Patel et al. Splitwise: Efficient generative LLM inference using phase splitting. ISCA, 2024. \href{https://arxiv.org/abs/2311.18677}{arXiv:2311.18677}.
+\bibitem{azure} Microsoft Azure. \href{https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2023.md}{Azure LLM inference trace 2023}. Conversation workload.
+\bibitem{gsm} K. Cobbe et al. Training verifiers to solve math word problems. 2021. \href{https://arxiv.org/abs/2110.14168}{arXiv:2110.14168}.
+\bibitem{bi} vLLM contributors. \href{https://docs.vllm.ai/en/latest/features/batch_invariance/}{Batch invariance}. vLLM documentation. Tested releases 0.28.0 and 0.30.0.
+\bibitem{verify} R. Gond, A. K. Kamath, R. Ramjee and A. Panwar. LLM-42: Enabling determinism in LLM inference with verified speculation. SOSP, 2026. \href{https://arxiv.org/abs/2601.17768}{arXiv:2601.17768}.
+\bibitem{corun} S. Zhao et al. CoRun: Padding is simple and efficient for deterministic LLM inference. Preprint, 2026. \href{https://arxiv.org/abs/2608.14376}{arXiv:2608.14376}.
+\bibitem{vosti} J. Qin, A. Du, D. Zhang, M. Lentz and D. Zhuo. Vosti: Specifying, implementing, and verifying deterministic LLM inference. Preprint, 2026. \href{https://arxiv.org/abs/2609.38981}{arXiv:2609.38981}.
+\bibitem{same} A. Patodiya. Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving. Preprint, 2026. \href{https://arxiv.org/abs/2609.04748}{arXiv:2609.04748}.
+\bibitem{crc} A. N. Angelopoulos et al. Conformal Risk Control. \href{https://arxiv.org/abs/2208.02814}{arXiv:2208.02814}.
+\bibitem{lock} X. Qi et al. BlockLock: Reproducible LLM Inference with Fixed Batch Geometry. \href{https://arxiv.org/abs/2611.06977}{arXiv:2611.06977}.
+\end{thebibliography}
+\endgroup
+\end{document}

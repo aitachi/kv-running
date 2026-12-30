@@ -249,6 +249,16 @@ def results():
 
 root = "README.md"
 section(
+    "online",
+    "新题验证 · 风险上界与整批回退",
+    "先看本轮实验。此前各章保留原配置、原始负例及当时的结论。",
+    doc("01_evidence/online/README.md")
+    + '<div class="lab"><small>新题实测\u3000 /\u3000 逐批复查</small><h3>哪些报警挽回了偏离？</h3>\n<div class="row"><select id="newModel" aria-label="新实验模型"><option value="7b">Qwen 7B</option><option value="q05">Qwen 0.5B</option><option value="smol">SmolLM2 135M</option></select><select id="newBatch" aria-label="留出批次"></select></div>\n<p id="newFacts"></p><p class="lead" id="newCost"></p>\n<p>每行对应一道新题，列为热草稿生成位置。黄色表示分差触发，红色表示与冷参考不同，蓝绿色表示一致且未触发。悬停可核对分差和整数 ID。</p>\n<div id="newTiles" style="overflow:auto"></div><div class="scroll"><table id="newRows"></table></div>\n<p>误触发按整批判定。分差来自热路径，首次分歧后不再有相同历史。门控等待整段完成再发布。</p></div>'
+    + detail(
+        "逐模型时延、显存、阈值与回放明细", doc("01_evidence/online/measurements.md")
+    ),
+)
+section(
     "origin",
     "从算子与缓存容量开始",
     "先区分理论容量、真实分配、内核计时与服务响应。不同硬件、版本和输入的数字不能直接相减。",
@@ -365,14 +375,15 @@ nav = "".join(
     f'<a href="#{key}"><i>{i:02d}</i>{title}</a>'
     for i, (key, title, _) in enumerate(pages, 1)
 )
-total = lambda k: sum(len(r[k]["bad"]) for r in grid.values())
+online = data("results/online/summary.json")
+total = lambda k: sum(len(online[m]["cost"][k]["bad"]) for m in names)
 hero = f"""<header id="top"><small>KV-RUNNING　 /　 RESEARCH RECORD　 ·　 2026.12.30</small>
-<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>3</b>模型配置</div><div><b>384</b>本轮模型与请求组合</div><div><b>{total("hot")} → {total("adaptive")}</b>热复用与自适应偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
+<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>3</b>模型配置</div><div><b>822</b>新题模型与请求组合</div><div><b>{total("hot")} → {total("gate")}</b>热复用与门控偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
 intro = """<article><small>研究结论　/　阅读指南</small><h2>先把三个问题分开</h2><div class="cards"><div><strong>是否少算了？</strong>复用减少预填充，整轮还包括解码、同步、验证与排队。分别报告热路径与建缓存开销。</div><div><strong>和哪一条答案相同？</strong>同一模式可重复，与旧默认冷结果一致，以及逐位置 logits 相同，是三种不同检验。</div><div><strong>偏离从哪里开始？</strong>追踪相同输入的算子输出，并检验注入或消除首个差异会不会改变整条 token 序列。</div></div>"""
 intro += (
     "<p class='lead'>"
-    + esc(read("01_evidence/operator/verdict.txt").strip())
-    + "</p><div class='row'><a class='jump' href='#op'>本轮机制实验 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
+    + esc(read("01_evidence/online/verdict.txt").strip())
+    + "</p><div class='row'><a class='jump' href='#online'>在线风险实测 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
 )
 intro = (
     intro[:-10]
@@ -423,6 +434,12 @@ intro = (
     )
     + "</article>"
 )
+intro = (
+    intro[:-10]
+    + """<h3>最新实验与投稿判断</h3>
+<p>三模型在新题上共出现 21 条普通热偏离，旧补行策略产生 23 条偏离。新门控本次全部恢复，213 批中重算了 144 批。124 次误触发占全部报警的 86.11%。三个模型均慢于直接冷计算。</p>
+<div class="cards"><div><strong>失效机理</strong>逐算子替换与反向注入，加上独立新题反例，支持向系统测量方向的 Q2 期刊打磨。</div><div><strong>检测与修复</strong>当前成本仍高。按 Q3 实验稿继续完善，缺少优于强基线的端到端结果。</div><div><strong>一区证据缺口</strong>需要跨平台因果重复、独立真实流量、强系统基线和更低的验证成本。当前不建议宣称一区突破。</div></div><p>以上是研究成熟度的主观评价。分区由期刊和学科类别决定，不预测录用概率。</p></article>"""
+)
 css = """.lab{margin:36px 0 0;padding:20px;border:1px solid #c9dedd;border-radius:9px}.lab h3{margin-top:12px;padding:0;border:none}.tiles{display:grid;grid-template-columns:78px repeat(32,minmax(0,1fr));gap:2px;margin:4px 0;font-size:11px;text-align:center;line-height:2.5}.tiles span:first-child{text-align:left}.ok{background:#d4eee8;color:#124c4b}.diff{background:#af421c;color:#fff;font-weight:bold}.flow{margin:22px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.flow a{padding:14px;border-top:3px solid #007568;background:#edf6f4;font-size:14px}.flow b{color:#bd5027;margin-right:4px}#tiles{overflow:auto}@media(max-width:1200px){.tiles{min-width:731px}.flow{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.flow{grid-template-columns:1fr}}
 *{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:#edf1f2;color:#193448;font:16px/1.82 'Microsoft YaHei','PingFang SC',sans-serif;overflow-wrap:anywhere}nav{position:fixed;top:0;left:0;bottom:0;background:#112e41;color:white;width:270px;padding:32px 15px;overflow:auto}nav a{display:block;font-size:13px;padding:9px 13px;color:#d4e4e6;border-radius:5px;line-height:1.65}nav a:hover,nav a.active{background:#24506a;color:white}nav i{font:12px monospace;color:#71d4bc;margin-right:10px}nav .brand{font:700 21px Arial;letter-spacing:2px;color:white;padding-bottom:26px}main{margin-left:270px;padding:24px;max-width:1330px}section,header,article{padding:clamp(20px,4vw,62px);background:white;border-radius:12px;margin-bottom:22px;min-width:0}header{background:linear-gradient(130deg,#102d41 0%,#135666 100%);color:white}small{font:700 13px/1.5 Arial,sans-serif;color:#007669;letter-spacing:1.5px}header small{color:#8ae8d4}h1{font-size:clamp(31px,4vw,58px);line-height:1.28;letter-spacing:-1px;margin:24px 0}h2{font-size:clamp(24px,2.5vw,35px);line-height:1.4;margin:12px 0 20px}h3{font-size:23px;line-height:1.5;border-top:1px solid #dce6eb;padding-top:28px;margin-top:36px}h4{font-size:19px;color:#006b64}p{margin:14px 0}a{color:#006e68;text-decoration:none}a:hover{text-decoration:underline}img{display:block;max-width:100%;height:auto;margin:24px auto}pre,.scroll,.math{overflow:auto;max-width:100%}.math{text-align:center;padding:16px;background:#f0f6f8;margin:15px 0;font-size:20px}pre{font:13px/1.65 Consolas,monospace;background:#102e40;padding:18px;color:#f0f9fb;border-radius:6px;max-height:600px}code{font:14px Consolas,monospace}table{border-collapse:collapse;font-size:14px;min-width:100%;line-height:1.55}th{background:#14344a;color:white;text-align:left;white-space:nowrap}td,th{padding:12px;border-bottom:1px solid #e4eaed;min-width:70px}td{font-variant-numeric:tabular-nums}tr:nth-child(even){background:#f1f6f8}tr:hover{background:#d9f2e9}.lead,blockquote{border-left:4px solid #008372;padding:16px 20px;margin:18px 0;background:#eff8f5;color:#163d42}.kpis,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-top:32px}.kpis div{border-top:1px solid #6f99a4;padding:12px 0;font-size:13px}.kpis b{display:block;font:700 34px/1.4 Arial;color:#9af1d9}.cards div{background:#f1f6f9;padding:18px;font-size:15px}.cards strong{display:block;margin-bottom:8px;font-size:17px}details{margin:18px 0;border:1px solid #dbe6ea;padding:14px;border-radius:7px}summary{cursor:pointer;color:#006c62;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}button,.jump{border:none;padding:10px 16px;font:600 14px/1.6 inherit;background:#007467;color:white;border-radius:5px;cursor:pointer}input,select{border:1px solid #99adb7;padding:10px;min-width:0;max-width:100%;flex:1 1 210px}#hash{font:13px/1.6 monospace}#source{white-space:pre-wrap;overflow-wrap:anywhere}#source:empty:before{content:'原文件为空'}@media(max-width:980px){nav{position:relative;width:100%;display:flex;white-space:nowrap;align-items:center;padding:8px}nav .brand{padding:9px 12px;font-size:16px}main{margin:0;padding:9px}section,article,header{padding:21px}body{font-size:15px}}@media print{nav,button,.jump,.row,#source{display:none}main{margin:0;padding:0}section{break-before:page}img,table{break-inside:avoid}pre,.scroll{overflow:visible;white-space:pre-wrap}*{print-color-adjust:exact}}
 """
@@ -444,6 +461,27 @@ el('filter').oninput=e=>list(e.target.value);sel.onchange=()=>{el('path').value=
 el('path').onkeydown=e=>{if(e.key==='Enter')show()};
 el('save').onclick=()=>{if(!sel.value)return;let a=document.createElement('a');a.download=sel.value.split('/').pop();a.href=URL.createObjectURL(new Blob([data.raw[sel.value]]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 document.querySelectorAll('[data-file]').forEach(a=>a.onclick=()=>{el('filter').value=a.dataset.file;list(a.dataset.file);if(files.includes(a.dataset.file))sel.value=a.dataset.file;show()});
+let current=[];
+function updateBatch(){
+ const x=current[Number(el('newBatch').value)||0],w=x.watch,y=w.retry||w;
+ el('newFacts').textContent='输入 '+x.l+'，命中 '+(x.l-x.s)+'，批宽 '+x.b+'，阈值 '+x.budget+'，'+(w.retry?'触发整批重算':'放行');
+ el('newCost').textContent='普通热 '+x.hot.ms.toFixed(2)+' ms，监控草稿 '+w.ms.toFixed(2)+' ms，回退 '+(w.retry?w.retry.ms:0).toFixed(2)+' ms，含判定合计 '+w.total_ms.toFixed(2)+' ms。';
+ el('newTiles').replaceChildren();
+ let table='<tr><th>题号</th><th>最小分差</th><th>草稿首偏离</th><th>首报警</th><th>最终与冷参考</th></tr>';
+ x.keys.forEach((key,i)=>{
+   let group=document.createElement('div');group.className='tiles';let label=document.createElement('span');label.textContent=key;group.append(label);
+   const g=w.gaps[i],draft=w.ids[i],ref=x.cold.ids[i];
+   g.forEach((v,j)=>{let cell=document.createElement('span');cell.textContent=j+1;cell.title='分差 '+v+'，冷 '+ref[j]+'，热 '+draft[j];cell.className=draft[j]!==ref[j]?'diff':'ok';if(v<=x.budget&&draft[j]===ref[j])cell.style.background='#ffcd79';group.append(cell)});
+   el('newTiles').append(group);
+   table+='<tr><td>'+key+'</td><td>'+Math.min(...g)+'</td><td>'+((draft.findIndex((a,j)=>a!==ref[j])+1)||'—')+'</td><td>'+((g.findIndex(v=>v<=x.budget)+1)||'—')+'</td><td>'+(y.ids[i].every((v,j)=>v===ref[j])?'相同':'偏离')+'</td></tr>'
+ });
+ el('newRows').innerHTML=table;
+}
+function newModel(){
+ current=JSON.parse(data.raw['results/online/'+el('newModel').value+'-std.json']).batches.slice(49);
+ el('newBatch').replaceChildren(...current.map((x,i)=>{let wrong=JSON.stringify(x.cold.ids)!==JSON.stringify(x.watch.ids);return new Option('第 '+(i+1)+' 批 · '+(x.watch.retry?(wrong?'触发且有偏离':'误触发'):(wrong?'漏放':'正确放行')),i)}));updateBatch()
+}
+el('newBatch').onchange=updateBatch;el('newModel').onchange=newModel;newModel();
 let rows=[];
 function inspect(){
  let r=rows[Number(el('qid').value)||0]; if(!r)return;
