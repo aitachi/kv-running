@@ -249,9 +249,16 @@ def results():
 
 root = "README.md"
 section(
+    "decisions",
+    "局部验证 · 精确排序为什么仍会出错",
+    "同题复测核对历史误报，三域输入比较候选验证、局部重跑和分层干预。",
+    doc("01_evidence/local/README.md")
+    + detail("逐模型开销、偏离题号与门限消融",doc("01_evidence/local/measurements.md")),
+)
+section(
     "online",
     "新题验证 · 风险上界与整批回退",
-    "先看本轮实验。此前各章保留原配置、原始负例及当时的结论。",
+    "上一轮独立题目验证。此前各章保留原配置、原始负例及当时的结论。",
     doc("01_evidence/online/README.md")
     + '<div class="lab"><small>新题实测\u3000 /\u3000 逐批复查</small><h3>哪些报警挽回了偏离？</h3>\n<div class="row"><select id="newModel" aria-label="新实验模型"><option value="7b">Qwen 7B</option><option value="q05">Qwen 0.5B</option><option value="smol">SmolLM2 135M</option></select><select id="newBatch" aria-label="留出批次"></select></div>\n<p id="newFacts"></p><p class="lead" id="newCost"></p>\n<p>每行对应一道新题，列为热草稿生成位置。黄色表示分差触发，红色表示与冷参考不同，蓝绿色表示一致且未触发。悬停可核对分差和整数 ID。</p>\n<div id="newTiles" style="overflow:auto"></div><div class="scroll"><table id="newRows"></table></div>\n<p>误触发按整批判定。分差来自热路径，首次分歧后不再有相同历史。门控等待整段完成再发布。</p></div>'
     + detail(
@@ -376,14 +383,16 @@ nav = "".join(
     for i, (key, title, _) in enumerate(pages, 1)
 )
 online = data("results/online/summary.json")
-total = lambda k: sum(len(online[m]["cost"][k]["bad"]) for m in names)
+decisions = data("results/decision/summary.json")
+def total(k):
+    return sum(x[k]["n"] for x in decisions.values())
 hero = f"""<header id="top"><small>KV-RUNNING　 /　 RESEARCH RECORD　 ·　 2026.12.30</small>
-<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>3</b>模型配置</div><div><b>822</b>新题模型与请求组合</div><div><b>{total("hot")} → {total("gate")}</b>热复用与门控偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
+<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>3</b>模型配置</div><div><b>288</b>三域模型与请求组合</div><div><b>{total("hot")} → {total("local")}</b>热复用与直接改写偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
 intro = """<article><small>研究结论　/　阅读指南</small><h2>先把三个问题分开</h2><div class="cards"><div><strong>是否少算了？</strong>复用减少预填充，整轮还包括解码、同步、验证与排队。分别报告热路径与建缓存开销。</div><div><strong>和哪一条答案相同？</strong>同一模式可重复，与旧默认冷结果一致，以及逐位置 logits 相同，是三种不同检验。</div><div><strong>偏离从哪里开始？</strong>追踪相同输入的算子输出，并检验注入或消除首个差异会不会改变整条 token 序列。</div></div>"""
 intro += (
     "<p class='lead'>"
-    + esc(read("01_evidence/online/verdict.txt").strip())
-    + "</p><div class='row'><a class='jump' href='#online'>在线风险实测 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
+    + esc(read("01_evidence/local/verdict.txt").strip())
+    + "</p><div class='row'><a class='jump' href='#decisions'>局部验证实测 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
 )
 intro = (
     intro[:-10]
@@ -436,7 +445,7 @@ intro = (
 )
 intro = (
     intro[:-10]
-    + """<h3>最新实验与投稿判断</h3>
+    + """<h3>上一轮整批回退与投稿判断</h3>
 <p>三模型在新题上共出现 21 条普通热偏离，旧补行策略产生 23 条偏离。新门控本次全部恢复，213 批中重算了 144 批。124 次误触发占全部报警的 86.11%。三个模型均慢于直接冷计算。</p>
 <div class="cards"><div><strong>失效机理</strong>逐算子替换与反向注入，加上独立新题反例，支持向系统测量方向的 Q2 期刊打磨。</div><div><strong>检测与修复</strong>当前成本仍高。按 Q3 实验稿继续完善，缺少优于强基线的端到端结果。</div><div><strong>一区证据缺口</strong>需要跨平台因果重复、独立真实流量、强系统基线和更低的验证成本。当前不建议宣称一区突破。</div></div><p>以上是研究成熟度的主观评价。分区由期刊和学科类别决定，不预测录用概率。</p></article>"""
 )
