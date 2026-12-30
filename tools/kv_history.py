@@ -52,6 +52,7 @@ for sub in [
     "docs",
     "01_evidence",
     "02_selective",
+    "03_mechanism",
     "examples",
     "tests",
     "tools",
@@ -72,7 +73,7 @@ for p in Path().glob("*.md"):
     raw[rel(p)] = p.read_bytes().decode("utf8")
 pdfs = sorted(
     p
-    for sub in ("docs", "01_evidence", "02_selective")
+    for sub in ("docs", "01_evidence", "02_selective", "03_mechanism")
     for p in Path(sub).rglob("*.pdf")
 )
 assets = {rel(p): "pdf" + str(i) for i, p in enumerate(pdfs)}
@@ -250,6 +251,18 @@ def results():
 
 root = "README.md"
 section(
+    "ledger",
+    "历史成果与 SCI 投稿判断",
+    "按问题归并历史证据，保留失败实验、重叠样本和可核验文件清单。",
+    doc("RESEARCH_LEDGER.md")+detail("Git 记录与 SHA-256 校验", doc("EVIDENCE_FILES.md")),
+)
+section(
+    "kernel",
+    "实际行数计算 · 从 FP16 到量化迁移",
+    "分别核对三域复测、独立校准、并发到达及大模型反例。",
+    doc("01_evidence/kernel/README.md")+detail("分组统计与误差证据",doc("01_evidence/kernel/measurements.md")),
+)
+section(
     "states",
     "跨层恢复 · 从隐藏状态到完整词表",
     "先看旧题复现和新题盲测，再逐项核对代价及认证条件。",
@@ -392,16 +405,16 @@ nav = "".join(
     for i, (key, title, _) in enumerate(pages, 1)
 )
 online = data("results/online/summary.json")
-decisions = data("results/state/summary.json")
+decisions = data("results/kernel/summary.json")
 def total(k):
-    return sum(x[k]["n"] for x in decisions.values())
-hero = f"""<header id="top"><small>KV-RUNNING　 /　 RESEARCH RECORD　 ·　 2026.12.30</small>
-<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>3</b>模型配置</div><div><b>288</b>三域模型与请求组合</div><div><b>{total("hot")} → {total("both")}</b>新题热复用与跨层恢复偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
+    return sum(x[k]["n"] for x in [decisions[k] for k in ("7b","q05","smol")])
+hero = f"""<header id="top"><small>KV-RUNNING　 /　 RESEARCH RECORD　 ·　 2026.12.30–31</small>
+<h1>KV 缓存复用<br>为何会改变生成结果？</h1><p>从缓存命中率、响应时间到逐算子误差传播，追踪每一次改变研究方向的实验。</p><div class="kpis"><div><b>5</b>本轮模型配置</div><div><b>288</b>三域模型与请求组合</div><div><b>{total("hot")} → {total("bare")}</b>三域复测热复用与内核选择偏离数</div><div><b>{len(files)}</b>结果文件</div></div></header>"""
 intro = """<article><small>研究结论　/　阅读指南</small><h2>先把三个问题分开</h2><div class="cards"><div><strong>是否少算了？</strong>复用减少预填充，整轮还包括解码、同步、验证与排队。分别报告热路径与建缓存开销。</div><div><strong>和哪一条答案相同？</strong>同一模式可重复，与旧默认冷结果一致，以及逐位置 logits 相同，是三种不同检验。</div><div><strong>偏离从哪里开始？</strong>追踪相同输入的算子输出，并检验注入或消除首个差异会不会改变整条 token 序列。</div></div>"""
 intro += (
     "<p class='lead'>"
-    + esc(read("01_evidence/state/verdict.txt").strip())
-    + "</p><div class='row'><a class='jump' href='#states'>跨层恢复实测 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
+    + esc(read("01_evidence/kernel/verdict.txt").strip())
+    + "</p><div class='row'><a class='jump' href='#kernel'>最新内核实验 ↘</a><a class='jump' href='#matrix'>模型对照 ↘</a><a class='jump' href='#archive'>原始记录 ↘</a><button id='expand'>展开全部附表</button></div></article>"
 )
 intro = (
     intro[:-10]

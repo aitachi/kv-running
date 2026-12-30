@@ -1,0 +1,162 @@
+{
+  "Qwen/Qwen2.5-14B-Instruct-AWQ": [
+    {
+      "Name": "LICENSE",
+      "Size": 11343,
+      "Sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "Revision": "4cddb3d303e2746a51759050efdee007017ae203"
+    },
+    {
+      "Name": "config.json",
+      "Size": 841,
+      "Sha256": "0c174aa8d52f5dec4c2e0d4b3ec4b1ff261d16bb80b58f03c1c06528e6ed6640",
+      "Revision": "32c4b7403d8bbc293d907e4a0613ff2b11570470"
+    },
+    {
+      "Name": "configuration.json",
+      "Size": 2,
+      "Sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "Revision": "7d3f7ab2c01ca1930b8a3d39f0f0b3089405d985"
+    },
+    {
+      "Name": "generation_config.json",
+      "Size": 243,
+      "Sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "merges.txt",
+      "Size": 1671839,
+      "Sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "model-00001-of-00003.safetensors",
+      "Size": 3988804408,
+      "Sha256": "4e874dc3b1febb5b22fe74a8793066ae430d90cdbc51765d0a4eb44a82a1fbbd",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "model-00002-of-00003.safetensors",
+      "Size": 3968309440,
+      "Sha256": "b3b25da74cc854cdc726956f8152f1dda8519c7bb7d4724ac12c1312463e61c8",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "model-00003-of-00003.safetensors",
+      "Size": 2023056736,
+      "Sha256": "25b97bf28033ed4560387293ce76bd3dc55a22882fea005a10c137b6478dae85",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "model.safetensors.index.json",
+      "Size": 107402,
+      "Sha256": "ffa9ad9dba1428d7e924ab03ab51b28865ddfad58b60f4d3d786f4f811a723cc",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "tokenizer.json",
+      "Size": 7031645,
+      "Sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    },
+    {
+      "Name": "tokenizer_config.json",
+      "Size": 7305,
+      "Sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "Revision": "8db7ae15c65f88828aaa429f13de75652fa85e64"
+    },
+    {
+      "Name": "vocab.json",
+      "Size": 2776833,
+      "Sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "Revision": "71bd05d7de1e78b1ce922e5f2f32413d93383059"
+    }
+  ],
+  "Qwen/Qwen2.5-32B-Instruct-AWQ": [
+    {
+      "Name": "LICENSE",
+      "Size": 11343,
+      "Sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "Revision": "5b4b23563a0a193f6c35321fec576623eb9eb20e"
+    },
+    {
+      "Name": "config.json",
+      "Size": 841,
+      "Sha256": "2bf6e9840c77e5ca4c5f8cada21b5530f4ebd36b2788dd2e2f0fe7ac62ec4284",
+      "Revision": "c473b74e114aa5ecd28a4dfa8d776240a05748c0"
+    },
+    {
+      "Name": "configuration.json",
+      "Size": 2,
+      "Sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "Revision": "d5501cf1739d6c6a2dbda2f6784d4c1ed3ddee39"
+    },
+    {
+      "Name": "generation_config.json",
+      "Size": 243,
+      "Sha256": "9df8ac8558514924f3481a609f1e5590ab4416efc600b12ad805155d79581c59",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "merges.txt",
+      "Size": 1671839,
+      "Sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model-00001-of-00005.safetensors",
+      "Size": 3943575336,
+      "Sha256": "548f5c7078e297088c74bec4443bfe9e3b4183ee7457f328107c37a5eb861ea1",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model-00002-of-00005.safetensors",
+      "Size": 3980134208,
+      "Sha256": "735d1b5aa8ef01420f2079b355d84cfa7a4b37571d44715276b3b903c06d65d8",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model-00003-of-00005.safetensors",
+      "Size": 3947411392,
+      "Sha256": "f158db037c405677ea6ca21a5cb67a800ddc256217c722c0dee0eb31f3f75fb8",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model-00004-of-00005.safetensors",
+      "Size": 3980134240,
+      "Sha256": "ece82d2cd5ecc9691572aae55cf2d66fa52edd2c199d5a6dccb8182145bae59c",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model-00005-of-00005.safetensors",
+      "Size": 3477738728,
+      "Sha256": "1af3bf12ce80cf2f85bacb57a7d2fd584712a945f481cf394f0c7b17983269e5",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "model.safetensors.index.json",
+      "Size": 143195,
+      "Sha256": "6b2c689e189baf9ad66f89403b9cf5c95a040a1e7926cda5056e9f48e0075ef8",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "tokenizer.json",
+      "Size": 7031645,
+      "Sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    },
+    {
+      "Name": "tokenizer_config.json",
+      "Size": 7305,
+      "Sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "Revision": "e32fe74337b9acedda4555f41caddf6b278ddd86"
+    },
+    {
+      "Name": "vocab.json",
+      "Size": 2776833,
+      "Sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "Revision": "c39cb70d8af685325d505c6cd307c0d2656b6aaa"
+    }
+  ]
+}

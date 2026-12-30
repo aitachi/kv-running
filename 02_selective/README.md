@@ -1,5 +1,11 @@
 # 研究二　批次形状感知的选择性重算
 
+## 与第一篇的证据边界
+
+[成果总账及投稿判断](../RESEARCH_LEDGER.md) · [最新并发对照](../01_evidence/kernel/README.md) · [逐文件校验](../EVIDENCE_FILES.md)
+
+本稿研究批次选择与重算调度。新一轮 7B 按实际行数选核后，12 对回放的客户端 P95 仍比普通热高 1.93%。该组记录可作为调度基线，归入第一篇的内核实验，不计入本稿独立验证。下一步需在独立负载上联合报告漏检、恢复成本、队列尾延迟与显存。
+
 **Shape-Aware Selective Replay for KV Cache Recovery with Bounded Batch Capacity**
 
 [算法报告 PDF](selective_zh.pdf) · [所有实验与区间](measurements.md) · [复现实验](../REPRODUCE_SHAPE.md) · [原始记录](../results/shape/) · [研究一](../01_evidence/README.md)
