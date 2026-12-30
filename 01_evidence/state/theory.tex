@@ -1,0 +1,41 @@
+\section{A conditional propagation bound}
+We compare two executions on identical token histories, absolute positions and causal masks. All tensors are finite. For a node $f$ let $\widehat f_m(u)=f(u)+e_m(u)$ be the realized floating-point map in execution $m$ relative to real arithmetic on its stored inputs and parameters. Put $\eta_f=\|e_1(u')-e_0(u)\|_2$ and let $B_x$ bound $\|x'-x\|_2$ per token. A fused operation may be treated as a single map with one residual. Each of the following right-hand sides defines a new upper bound. For a common affine map and an addition, respectively,
+\[
+ B_{Wx+b}=\|W\|_2 B_x+\eta_f,\qquad B_{x+y}=B_x+B_y+\eta_+ .
+\]
+The spectral norm here and below is subordinate to the Euclidean norm. For RMS normalization $N(x)=g\odot x/\sqrt{\epsilon+\|x\|_2^2/d}$ with $\epsilon>0$, set $a=\min_{0\le t\le1}\|x+t(x'-x)\|_2$. Then
+\[
+ B_N=\frac{\|g\|_\infty B_x}{\sqrt{\epsilon+a^2/d}}+\eta_N .
+\]
+Indeed the unscaled Jacobian is $I/r-xx^\top/(dr^3)$, where $r^2=\epsilon+\|x\|^2/d$. Its radial eigenvalue is $\epsilon/r^3$ and tangential eigenvalues are $1/r$. Integrate along the segment. The minimum follows by clipping the quadratic minimizer to $[0,1]$, or one may conservatively take $a=0$.
+
+For $F(u,v)=\mathrm{SiLU}(u)\odot v$ use
+\[
+ B_F=(1+1/e)\|v'\|_\infty B_u+\|\mathrm{SiLU}(u)\|_\infty B_v+\eta_F .
+\]
+This follows by adding and subtracting $\mathrm{SiLU}(u)\odot v'$ and using $|t|\sigma(t)(1-\sigma(t))\le |t|e^{-|t|}\le1/e$. A common orthogonal rotary map preserves the ideal norm. Stored non-unit sine and cosine pairs require the actual operator norm or the discrepancy must enter $\eta$.
+
+\subsection{Attention and the cache}
+For each visible key, an ideal scaled dot product has error bounded by
+\[
+ c_i=(\|q\|B_{k_i}+\|k_i\|B_q+B_q B_{k_i})/\sqrt{d_h}.
+\]
+For $R(v)=\max v-\min v$, the score error satisfies $R(\Delta s)\le2\max_i c_i$. Writing $D_V=\max_{i,j}\|v_i-v_j\|_2$, a head admits
+\[
+ B_A=\max_i B_{v_i}+D_V\min\{1,R(\Delta s)/4\}+\eta_A.
+\]
+Here the ideal scores are evaluated on each path's actual inputs. The head residual covers all internal rounding including reductions. To prove the bound, separate the perturbed values from the probability change. The former contribution is a convex combination. The latter is at most $D_V\|\Delta p\|_1/2$ by decomposing the zero-sum coefficients into positive and negative mass. Along the segment in score space, the softmax derivative has 1-norm equal to the mean absolute deviation of $\Delta s$ under the intermediate probabilities. Cauchy--Schwarz and the variance bound for a bounded variable give at most $R(\Delta s)/2$. Integration and $\|\Delta p\|_1\le2$ complete the proof.
+
+Concatenate heads by root-sum-square and apply the output projection. With $A$ denoting this projected attention, the two residual paths obey
+\[
+ B_r=B_x+B_{A(N_1(x))}+\eta_{+1},\quad
+ B_y=B_r+B_{W_d F(W_gN_2(r),W_uN_2(r))}+\eta_{+2}.
+\]
+Bias terms cancel in differences. Apply these rules in graph order, retaining the bounds of each historical key and value at its creation. An exact cache read preserves its stored bound, while a lossy read adds its own discrepancy by triangle inequality. Thus induction over layers and causal time bounds logits through the final normalization and vocabulary map, provided input histories still coincide. No independence of roundoff is assumed.
+
+\subsection{Decision and limitation}
+Let $a$ win under smallest-ID tie breaking, $b$ be the smallest-ID runner-up, and $\gamma=z_a-z_b$. If $R(\delta)\le T$, there exists a perturbation within this range budget changing the greedy winner exactly when $\gamma<T$ or when $\gamma=T$ and $b<a$. No competitor gains more than $T$ relative to $a$, and adding $T$ to $b$ alone attains this gain. For a vocabulary matrix $W$, an admissible budget is
+\[
+ T=\max_{i,j}\|W_i-W_j\|_2 B_{\rm final}+2\eta_{\rm logits}.
+\]
+The pairwise expression follows by subtracting two rows before applying Cauchy--Schwarz. Bounds on the $\eta$ terms must be supplied independently for certification. Observed errors at two checkpoints do not supply those bounds. The following padding heuristic does not use this theorem as an online guarantee.

@@ -1,0 +1,1640 @@
+{
+  "7b": {
+    "verification": {
+      "layers": 28,
+      "head": {
+        "d": 3584,
+        "vocab": 152064,
+        "max": 0.51171875,
+        "cap": 1.0
+      },
+      "dtype": [
+        "torch.float16",
+        "torch.float32"
+      ],
+      "budget": 939925451.4775602,
+      "maxima": [
+        0.0,
+        0.0,
+        27.265625,
+        0.0,
+        0.0
+      ],
+      "checked": 3072,
+      "hidden_equal": 3072,
+      "scores_equal": 3072,
+      "exact_block_errors": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "exceed": [
+        0,
+        0,
+        0
+      ],
+      "strict_accept": 3067,
+      "contract_accept": 0
+    },
+    "share": {
+      "setup": 21502.581203822047,
+      "extra": 7424,
+      "hot": {
+        "n": 7,
+        "errors": [
+          "math-828",
+          "math-3260",
+          "56e10aa5cd28a01900c674b3",
+          "examples/risk_revisit.py@143",
+          "572f64ccb2c2fd14005680b7",
+          "examples/kv_boundary.py@47",
+          "math-3045"
+        ],
+        "fixed": [],
+        "added": [],
+        "ms": 25707.772,
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "prime": 29957.356,
+        "peak": 15348.494,
+        "domain": {
+          "math": 3,
+          "reading": 2,
+          "python": 2
+        },
+        "length": {
+          "512": 4,
+          "2048": 1,
+          "4096": 2,
+          "8192": 0
+        },
+        "total_change": 0.0,
+        "peak_all": 16251.63
+      },
+      "common": {
+        "n": 7,
+        "errors": [
+          "math-828",
+          "56e10aa5cd28a01900c674b3",
+          "57275cb3f1498d1400e8f6da",
+          "examples/risk_revisit.py@143",
+          "572f64ccb2c2fd14005680b7",
+          "examples/kv_boundary.py@47",
+          "math-3045"
+        ],
+        "fixed": [
+          "math-3260"
+        ],
+        "added": [
+          "57275cb3f1498d1400e8f6da"
+        ],
+        "ms": 24285.111,
+        "delta": [
+          -5.53,
+          -7.07,
+          -4.04
+        ],
+        "prime": 16952.864,
+        "peak": 15314.244,
+        "domain": {
+          "math": 2,
+          "reading": 3,
+          "python": 2
+        },
+        "length": {
+          "512": 4,
+          "2048": 1,
+          "4096": 2,
+          "8192": 0
+        },
+        "total_change": -25.92,
+        "peak_all": 16251.63
+      },
+      "common_fix": {
+        "n": 0,
+        "errors": [],
+        "fixed": [
+          "56e10aa5cd28a01900c674b3",
+          "572f64ccb2c2fd14005680b7",
+          "examples/kv_boundary.py@47",
+          "examples/risk_revisit.py@143",
+          "math-3045",
+          "math-3260",
+          "math-828"
+        ],
+        "added": [],
+        "ms": 27732.783,
+        "delta": [
+          7.88,
+          4.84,
+          11.15
+        ],
+        "prime": 20393.815,
+        "peak": 15390.682,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 0
+        },
+        "length": {
+          "512": 0,
+          "2048": 0,
+          "4096": 0,
+          "8192": 0
+        },
+        "total_change": -13.54,
+        "peak_all": 16251.63
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "version": "0.28.0",
+    "setup": 10676.751938881353,
+    "radius": 0.0,
+    "diagnostic": {
+      "hot": {
+        "steps": 3071,
+        "equal": 0,
+        "strict": 3048,
+        "maxima": [
+          3.792682647705078,
+          1.375,
+          24.859375,
+          0.18359375,
+          0.203125
+        ],
+        "failures": [
+          {
+            "id": "math-84",
+            "step": 31,
+            "hot": 12026,
+            "cold": 220,
+            "metrics": [
+              0.4547012746334076,
+              0.125,
+              0.015625,
+              0.03125,
+              0.03125
+            ]
+          }
+        ]
+      },
+      "both": {
+        "steps": 3072,
+        "equal": 3072,
+        "strict": 3066,
+        "maxima": [
+          0.0,
+          0.0,
+          24.859375,
+          0.0,
+          0.0
+        ],
+        "failures": []
+      },
+      "targeted": {
+        "batches": 1,
+        "requests": 4,
+        "hot": [
+          "math-84"
+        ],
+        "read": [],
+        "write": [
+          "math-84"
+        ],
+        "both": []
+      },
+      "cases": [
+        {
+          "id": "math-84",
+          "step": 31,
+          "hot": 12026,
+          "cold": 220,
+          "metrics": [
+            0.4547012746334076,
+            0.125,
+            0.015625,
+            0.03125,
+            0.03125
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "read",
+            "both"
+          ]
+        }
+      ]
+    },
+    "actions": 4,
+    "false": 4,
+    "miss": 0,
+    "within": 0,
+    "hot": {
+      "n": 7,
+      "errors": [
+        "math-828",
+        "math-3260",
+        "56e10aa5cd28a01900c674b3",
+        "examples/risk_revisit.py@143",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47",
+        "math-3045"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 25963.754,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 29943.837,
+      "peak": 15383.494,
+      "domain": {
+        "math": 3,
+        "reading": 2,
+        "python": 2
+      },
+      "length": {
+        "512": 4,
+        "2048": 1,
+        "4096": 2,
+        "8192": 0
+      }
+    },
+    "cold": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e10aa5cd28a01900c674b3",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47",
+        "examples/risk_revisit.py@143",
+        "math-3045",
+        "math-3260",
+        "math-828"
+      ],
+      "added": [],
+      "ms": 54574.073,
+      "delta": [
+        110.19,
+        83.75,
+        137.22
+      ],
+      "prime": 0,
+      "peak": 16321.244,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "both": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e10aa5cd28a01900c674b3",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47",
+        "examples/risk_revisit.py@143",
+        "math-3045",
+        "math-3260",
+        "math-828"
+      ],
+      "added": [],
+      "ms": 29388.511,
+      "delta": [
+        13.19,
+        11.21,
+        15.23
+      ],
+      "prime": 30216.063,
+      "peak": 15444.994,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "gate": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e10aa5cd28a01900c674b3",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47",
+        "examples/risk_revisit.py@143",
+        "math-3045",
+        "math-3260",
+        "math-828"
+      ],
+      "added": [],
+      "ms": 29504.784,
+      "delta": [
+        13.64,
+        11.62,
+        15.8
+      ],
+      "prime": 30213.545,
+      "peak": 15444.994,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "buffer": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "56e10aa5cd28a01900c674b3",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47",
+        "examples/risk_revisit.py@143",
+        "math-3045",
+        "math-3260",
+        "math-828"
+      ],
+      "added": [],
+      "ms": 34952.217,
+      "delta": [
+        34.62,
+        17.63,
+        57.31
+      ],
+      "prime": 30213.545,
+      "peak": 16321.244,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "bi": {
+      "n": 5,
+      "errors": [
+        "math-828",
+        "56e10aa5cd28a01900c674b3",
+        "57275cb3f1498d1400e8f6da",
+        "572f64ccb2c2fd14005680b7",
+        "examples/kv_boundary.py@47"
+      ],
+      "fixed": [
+        "examples/risk_revisit.py@143",
+        "math-3045",
+        "math-3260"
+      ],
+      "added": [
+        "57275cb3f1498d1400e8f6da"
+      ],
+      "ms": 69119.651,
+      "delta": [
+        166.22,
+        158.35,
+        175.59
+      ],
+      "prime": 32354.31,
+      "peak": 15367.744,
+      "domain": {
+        "math": 1,
+        "reading": 3,
+        "python": 1
+      },
+      "length": {
+        "512": 2,
+        "2048": 1,
+        "4096": 2,
+        "8192": 0
+      }
+    }
+  },
+  "q05": {
+    "verification": {
+      "layers": 24,
+      "head": {
+        "d": 896,
+        "vocab": 151936,
+        "max": 0.201171875,
+        "cap": 0.25
+      },
+      "dtype": [
+        "torch.float16",
+        "torch.float32"
+      ],
+      "budget": 58726514.66849804,
+      "maxima": [
+        0.0,
+        0.0,
+        13.0625,
+        0.0,
+        0.0
+      ],
+      "checked": 3072,
+      "hidden_equal": 3072,
+      "scores_equal": 3072,
+      "exact_block_errors": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "exceed": [
+        0,
+        0,
+        0
+      ],
+      "strict_accept": 3066,
+      "contract_accept": 0
+    },
+    "share": {
+      "setup": 4274.450516000002,
+      "extra": 7424,
+      "hot": {
+        "n": 2,
+        "errors": [
+          "examples/risk_live.py@79",
+          "examples/stability_live.py@111"
+        ],
+        "fixed": [],
+        "added": [],
+        "ms": 7538.712,
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "prime": 6261.9,
+        "peak": 1129.039,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 2
+        },
+        "length": {
+          "512": 1,
+          "2048": 0,
+          "4096": 1,
+          "8192": 0
+        },
+        "total_change": 0.0,
+        "peak_all": 1360.187
+      },
+      "common": {
+        "n": 3,
+        "errors": [
+          "examples/risk_live.py@79",
+          "examples/kv_int8_lab.py@47",
+          "examples/stability_live.py@111"
+        ],
+        "fixed": [],
+        "added": [
+          "examples/kv_int8_lab.py@47"
+        ],
+        "ms": 6924.553,
+        "delta": [
+          -8.15,
+          -12.78,
+          -4.46
+        ],
+        "prime": 3746.315,
+        "peak": 1121.295,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 3
+        },
+        "length": {
+          "512": 1,
+          "2048": 1,
+          "4096": 1,
+          "8192": 0
+        },
+        "total_change": -22.68,
+        "peak_all": 1360.187
+      },
+      "common_fix": {
+        "n": 0,
+        "errors": [],
+        "fixed": [
+          "examples/risk_live.py@79",
+          "examples/stability_live.py@111"
+        ],
+        "added": [],
+        "ms": 7160.9,
+        "delta": [
+          -5.01,
+          -10.67,
+          0.45
+        ],
+        "prime": 4038.843,
+        "peak": 1128.562,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 0
+        },
+        "length": {
+          "512": 0,
+          "2048": 0,
+          "4096": 0,
+          "8192": 0
+        },
+        "total_change": -18.85,
+        "peak_all": 1435.446
+      }
+    },
+    "repeat": {
+      "setup": 4729.890633999958,
+      "extra": 7424,
+      "hot": {
+        "n": 2,
+        "errors": [
+          "examples/risk_live.py@79",
+          "examples/stability_live.py@111"
+        ],
+        "fixed": [],
+        "added": [],
+        "ms": 8365.107,
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "prime": 6403.113,
+        "peak": 1129.039,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 2
+        },
+        "length": {
+          "512": 1,
+          "2048": 0,
+          "4096": 1,
+          "8192": 0
+        },
+        "total_change": 0.0,
+        "peak_all": 1360.187
+      },
+      "common": {
+        "n": 3,
+        "errors": [
+          "examples/risk_live.py@79",
+          "examples/kv_int8_lab.py@47",
+          "examples/stability_live.py@111"
+        ],
+        "fixed": [],
+        "added": [
+          "examples/kv_int8_lab.py@47"
+        ],
+        "ms": 7896.045,
+        "delta": [
+          -5.61,
+          -9.18,
+          -2.18
+        ],
+        "prime": 3893.564,
+        "peak": 1121.295,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 3
+        },
+        "length": {
+          "512": 1,
+          "2048": 1,
+          "4096": 1,
+          "8192": 0
+        },
+        "total_change": -20.17,
+        "peak_all": 1360.187
+      },
+      "common_fix": {
+        "n": 0,
+        "errors": [],
+        "fixed": [
+          "examples/risk_live.py@79",
+          "examples/stability_live.py@111"
+        ],
+        "added": [],
+        "ms": 8141.436,
+        "delta": [
+          -2.67,
+          -7.3,
+          2.25
+        ],
+        "prime": 4229.065,
+        "peak": 1128.562,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 0
+        },
+        "length": {
+          "512": 0,
+          "2048": 0,
+          "4096": 0,
+          "8192": 0
+        },
+        "total_change": -16.24,
+        "peak_all": 1435.446
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "version": "0.30.0",
+    "setup": 3880.0924550000104,
+    "radius": 0.0,
+    "diagnostic": {
+      "hot": {
+        "steps": 3009,
+        "equal": 0,
+        "strict": 2959,
+        "maxima": [
+          1.8396550416946411,
+          0.875,
+          12.234375,
+          0.14453125,
+          0.125
+        ],
+        "failures": [
+          {
+            "id": "math-151",
+            "step": 10,
+            "hot": 738,
+            "cold": 729,
+            "metrics": [
+              0.3317999243736267,
+              0.125,
+              0.0078125,
+              0.03125,
+              0.02099609375
+            ]
+          },
+          {
+            "id": "math-84",
+            "step": 17,
+            "hot": 17,
+            "cold": 16,
+            "metrics": [
+              0.36210861802101135,
+              0.0625,
+              0.015625,
+              0.0390625,
+              0.0234375
+            ]
+          },
+          {
+            "id": "57264586f1498d1400e8dac6",
+            "step": 19,
+            "hot": 13,
+            "cold": 11,
+            "metrics": [
+              0.40316513180732727,
+              0.09375,
+              0.015625,
+              0.033203125,
+              0.03125
+            ]
+          },
+          {
+            "id": "5706155352bb891400689894",
+            "step": 19,
+            "hot": 23,
+            "cold": 21,
+            "metrics": [
+              0.2596544921398163,
+              0.09375,
+              0.015625,
+              0.04296875,
+              0.03125
+            ]
+          },
+          {
+            "id": "56e74faf00c9c71400d76f94",
+            "step": 32,
+            "hot": 4647,
+            "cold": 3409,
+            "metrics": [
+              0.332630455493927,
+              0.125,
+              0.015625,
+              0.0390625,
+              0.0234375
+            ]
+          }
+        ]
+      },
+      "both": {
+        "steps": 3072,
+        "equal": 3072,
+        "strict": 3060,
+        "maxima": [
+          0.0,
+          0.0,
+          12.25,
+          0.0,
+          0.0
+        ],
+        "failures": []
+      },
+      "targeted": {
+        "batches": 3,
+        "requests": 12,
+        "hot": [
+          "math-151",
+          "math-84",
+          "57264586f1498d1400e8dac6",
+          "5706155352bb891400689894",
+          "56e74faf00c9c71400d76f94"
+        ],
+        "read": [
+          "5706155352bb891400689894",
+          "56e74faf00c9c71400d76f94"
+        ],
+        "write": [
+          "math-6907",
+          "57264586f1498d1400e8dac6"
+        ],
+        "both": []
+      },
+      "cases": [
+        {
+          "id": "math-151",
+          "step": 10,
+          "hot": 738,
+          "cold": 729,
+          "metrics": [
+            0.3317999243736267,
+            0.125,
+            0.0078125,
+            0.03125,
+            0.02099609375
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "read",
+            "write",
+            "both"
+          ]
+        },
+        {
+          "id": "math-84",
+          "step": 17,
+          "hot": 17,
+          "cold": 16,
+          "metrics": [
+            0.36210861802101135,
+            0.0625,
+            0.015625,
+            0.0390625,
+            0.0234375
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "read",
+            "write",
+            "both"
+          ]
+        },
+        {
+          "id": "57264586f1498d1400e8dac6",
+          "step": 19,
+          "hot": 13,
+          "cold": 11,
+          "metrics": [
+            0.40316513180732727,
+            0.09375,
+            0.015625,
+            0.033203125,
+            0.03125
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "read",
+            "both"
+          ]
+        },
+        {
+          "id": "5706155352bb891400689894",
+          "step": 19,
+          "hot": 23,
+          "cold": 21,
+          "metrics": [
+            0.2596544921398163,
+            0.09375,
+            0.015625,
+            0.04296875,
+            0.03125
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "write",
+            "both"
+          ]
+        },
+        {
+          "id": "56e74faf00c9c71400d76f94",
+          "step": 32,
+          "hot": 4647,
+          "cold": 3409,
+          "metrics": [
+            0.332630455493927,
+            0.125,
+            0.015625,
+            0.0390625,
+            0.0234375
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "write",
+            "both"
+          ]
+        }
+      ]
+    },
+    "actions": 6,
+    "false": 6,
+    "miss": 0,
+    "within": 0,
+    "hot": {
+      "n": 2,
+      "errors": [
+        "examples/risk_live.py@79",
+        "examples/stability_live.py@111"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 14777.349,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 11003.241,
+      "peak": 1136.539,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 2
+      },
+      "length": {
+        "512": 1,
+        "2048": 0,
+        "4096": 1,
+        "8192": 0
+      }
+    },
+    "cold": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "examples/risk_live.py@79",
+        "examples/stability_live.py@111"
+      ],
+      "added": [],
+      "ms": 27907.971,
+      "delta": [
+        88.86,
+        54.68,
+        126.15
+      ],
+      "prime": 0,
+      "peak": 1375.795,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "both": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "examples/risk_live.py@79",
+        "examples/stability_live.py@111"
+      ],
+      "added": [],
+      "ms": 15854.062,
+      "delta": [
+        7.29,
+        -3.06,
+        21.77
+      ],
+      "prime": 12398.968,
+      "peak": 1171.67,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "gate": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "examples/risk_live.py@79",
+        "examples/stability_live.py@111"
+      ],
+      "added": [],
+      "ms": 16015.955,
+      "delta": [
+        8.38,
+        0.44,
+        15.92
+      ],
+      "prime": 13283.392,
+      "peak": 1171.67,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "buffer": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "examples/risk_live.py@79",
+        "examples/stability_live.py@111"
+      ],
+      "added": [],
+      "ms": 20483.02,
+      "delta": [
+        38.61,
+        18.15,
+        61.82
+      ],
+      "prime": 13283.392,
+      "peak": 1375.795,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8192": 0
+      }
+    },
+    "bi": {
+      "n": 2,
+      "errors": [
+        "572976183f37b31900478431",
+        "examples/risk_live.py@79"
+      ],
+      "fixed": [
+        "examples/stability_live.py@111"
+      ],
+      "added": [
+        "572976183f37b31900478431"
+      ],
+      "ms": 21765.495,
+      "delta": [
+        47.29,
+        18.55,
+        86.82
+      ],
+      "prime": 7395.011,
+      "peak": 1120.545,
+      "domain": {
+        "math": 0,
+        "reading": 1,
+        "python": 1
+      },
+      "length": {
+        "512": 1,
+        "2048": 1,
+        "4096": 0,
+        "8192": 0
+      }
+    }
+  },
+  "smol": {
+    "verification": {
+      "layers": 30,
+      "head": {
+        "d": 576,
+        "vocab": 49152,
+        "max": 1.9609375,
+        "cap": 2.0
+      },
+      "dtype": [
+        "torch.float16",
+        "torch.float32"
+      ],
+      "budget": 302010553.41898185,
+      "maxima": [
+        0.0,
+        0.0,
+        16.453125,
+        0.0,
+        0.0
+      ],
+      "checked": 3072,
+      "hidden_equal": 3072,
+      "scores_equal": 3072,
+      "exact_block_errors": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "exceed": [
+        0,
+        0,
+        0
+      ],
+      "strict_accept": 3066,
+      "contract_accept": 0
+    },
+    "share": {
+      "setup": 2202.261523000061,
+      "extra": 6976,
+      "hot": {
+        "n": 4,
+        "errors": [
+          "5726385e271a42140099d797",
+          "572903d96aef0514001549a4",
+          "examples/shape_large.py@79",
+          "5725db98ec44d21400f3d6c5"
+        ],
+        "fixed": [],
+        "added": [],
+        "ms": 5287.912,
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "prime": 2959.491,
+        "peak": 492.563,
+        "domain": {
+          "math": 0,
+          "reading": 3,
+          "python": 1
+        },
+        "length": {
+          "512": 0,
+          "2048": 3,
+          "4096": 0,
+          "8128": 1
+        },
+        "total_change": 0.0,
+        "peak_all": 572.863
+      },
+      "common": {
+        "n": 2,
+        "errors": [
+          "572903d96aef0514001549a4",
+          "math-6419"
+        ],
+        "fixed": [
+          "5725db98ec44d21400f3d6c5",
+          "5726385e271a42140099d797",
+          "examples/shape_large.py@79"
+        ],
+        "added": [
+          "math-6419"
+        ],
+        "ms": 5270.461,
+        "delta": [
+          -0.33,
+          -4.48,
+          4.29
+        ],
+        "prime": 2018.897,
+        "peak": 490.22,
+        "domain": {
+          "math": 1,
+          "reading": 1,
+          "python": 0
+        },
+        "length": {
+          "512": 1,
+          "2048": 0,
+          "4096": 0,
+          "8128": 1
+        },
+        "total_change": -11.62,
+        "peak_all": 572.863
+      },
+      "common_fix": {
+        "n": 0,
+        "errors": [],
+        "fixed": [
+          "5725db98ec44d21400f3d6c5",
+          "5726385e271a42140099d797",
+          "572903d96aef0514001549a4",
+          "examples/shape_large.py@79"
+        ],
+        "added": [],
+        "ms": 5314.146,
+        "delta": [
+          0.5,
+          -3.41,
+          4.54
+        ],
+        "prime": 2173.083,
+        "peak": 490.22,
+        "domain": {
+          "math": 0,
+          "reading": 0,
+          "python": 0
+        },
+        "length": {
+          "512": 0,
+          "2048": 0,
+          "4096": 0,
+          "8128": 0
+        },
+        "total_change": -9.22,
+        "peak_all": 573.61
+      }
+    },
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "version": "0.30.0",
+    "setup": 1159.6948789999715,
+    "radius": 0.0,
+    "diagnostic": {
+      "hot": {
+        "steps": 3034,
+        "equal": 1536,
+        "strict": 3006,
+        "maxima": [
+          0.25232985615730286,
+          0.15625,
+          14.5625,
+          0.125,
+          0.1328125
+        ],
+        "failures": [
+          {
+            "id": "571155ae2419e31400955591",
+            "step": 22,
+            "hot": 4610,
+            "cold": 980,
+            "metrics": [
+              0.06459534168243408,
+              0.0234375,
+              0.015625,
+              0.046875,
+              0.03125
+            ]
+          },
+          {
+            "id": "math-3586",
+            "step": 4,
+            "hot": 198,
+            "cold": 330,
+            "metrics": [
+              0.09260769188404083,
+              0.0546875,
+              0.015625,
+              0.0390625,
+              0.078125
+            ]
+          }
+        ]
+      },
+      "both": {
+        "steps": 3072,
+        "equal": 3072,
+        "strict": 3062,
+        "maxima": [
+          0.0,
+          0.0,
+          14.5625,
+          0.0,
+          0.0
+        ],
+        "failures": []
+      },
+      "targeted": {
+        "batches": 2,
+        "requests": 8,
+        "hot": [
+          "571155ae2419e31400955591",
+          "math-3586"
+        ],
+        "read": [
+          "571155ae2419e31400955591",
+          "math-3586"
+        ],
+        "write": [],
+        "both": []
+      },
+      "cases": [
+        {
+          "id": "571155ae2419e31400955591",
+          "step": 22,
+          "hot": 4610,
+          "cold": 980,
+          "metrics": [
+            0.06459534168243408,
+            0.0234375,
+            0.015625,
+            0.046875,
+            0.03125
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "write",
+            "both"
+          ]
+        },
+        {
+          "id": "math-3586",
+          "step": 4,
+          "hot": 198,
+          "cold": 330,
+          "metrics": [
+            0.09260769188404083,
+            0.0546875,
+            0.015625,
+            0.0390625,
+            0.078125
+          ],
+          "after": [
+            0.0,
+            0.0,
+            0.0078125,
+            0.0,
+            0.0
+          ],
+          "fixed_by": [
+            "write",
+            "both"
+          ]
+        }
+      ]
+    },
+    "actions": 5,
+    "false": 5,
+    "miss": 0,
+    "within": 0,
+    "hot": {
+      "n": 4,
+      "errors": [
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79",
+        "5725db98ec44d21400f3d6c5"
+      ],
+      "fixed": [],
+      "added": [],
+      "ms": 4919.463,
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prime": 2895.867,
+      "peak": 506.563,
+      "domain": {
+        "math": 0,
+        "reading": 3,
+        "python": 1
+      },
+      "length": {
+        "512": 0,
+        "2048": 3,
+        "4096": 0,
+        "8128": 1
+      }
+    },
+    "cold": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "5725db98ec44d21400f3d6c5",
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79"
+      ],
+      "added": [],
+      "ms": 7484.994,
+      "delta": [
+        52.15,
+        38.85,
+        65.92
+      ],
+      "prime": 0,
+      "peak": 589.845,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8128": 0
+      }
+    },
+    "both": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "5725db98ec44d21400f3d6c5",
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79"
+      ],
+      "added": [],
+      "ms": 5071.538,
+      "delta": [
+        3.09,
+        -0.9,
+        7.84
+      ],
+      "prime": 3010.309,
+      "peak": 506.563,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8128": 0
+      }
+    },
+    "gate": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "5725db98ec44d21400f3d6c5",
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79"
+      ],
+      "added": [],
+      "ms": 5173.761,
+      "delta": [
+        5.17,
+        1.92,
+        8.59
+      ],
+      "prime": 2997.807,
+      "peak": 506.563,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8128": 0
+      }
+    },
+    "buffer": {
+      "n": 0,
+      "errors": [],
+      "fixed": [
+        "5725db98ec44d21400f3d6c5",
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79"
+      ],
+      "added": [],
+      "ms": 6399.077,
+      "delta": [
+        30.08,
+        9.26,
+        54.42
+      ],
+      "prime": 2997.807,
+      "peak": 589.845,
+      "domain": {
+        "math": 0,
+        "reading": 0,
+        "python": 0
+      },
+      "length": {
+        "512": 0,
+        "2048": 0,
+        "4096": 0,
+        "8128": 0
+      }
+    },
+    "bi": {
+      "n": 5,
+      "errors": [
+        "56de16ca4396321400ee25c5",
+        "math-2821",
+        "5725db98ec44d21400f3d6c5",
+        "57296d571d04691400779413",
+        "math-6419"
+      ],
+      "fixed": [
+        "5726385e271a42140099d797",
+        "572903d96aef0514001549a4",
+        "examples/shape_large.py@79"
+      ],
+      "added": [
+        "56de16ca4396321400ee25c5",
+        "57296d571d04691400779413",
+        "math-2821",
+        "math-6419"
+      ],
+      "ms": 11602.065,
+      "delta": [
+        135.84,
+        120.88,
+        152.15
+      ],
+      "prime": 3028.282,
+      "peak": 490.688,
+      "domain": {
+        "math": 2,
+        "reading": 3,
+        "python": 0
+      },
+      "length": {
+        "512": 3,
+        "2048": 2,
+        "4096": 0,
+        "8128": 0
+      }
+    }
+  }
+}
