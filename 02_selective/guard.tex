@@ -200,3 +200,24 @@ The last four columns give seconds. Of 120 reused rows, native changes seven and
 \textbf{Failure retained.} Two initial Smol runs at $1/32$ and 78 pages stop on a cache-hit assertion after three completed visits. The instrumented repeat expects 256 cached tokens per row and obtains $(0,128,128,128)$ during the lane policy. We exclude both incomplete files from latency estimates. We now propagate scheduler failures to waiting clients instead of waiting for their normal timeout.
 
 \textbf{Intervention.} Permit at most one recovery call between adjacent drafts of the same four-turn group. This prioritizes touching the prefix even if a retry is due. At 134 pages the mean lane P95 changes from 1.635 to 1.765 s, with 7.0 versus 8.5 late rows per visit. With protection at 78 pages the run completes, preserves all expected hits and output IDs, and peaks at 413.81 versus 492.56 MiB. Lane P95 is 1.729 s with 9.5 late rows. Compact P95 is 1.308 s and native is 0.481 s. The capacity saving applies to native as well. Timing variation affects queue composition. These observations support interference as a hypothesis but do not establish the eviction mechanism or a general residency guarantee. The six complete configurations add 9600 HTTP calls and no new target IDs.
+
+\subsection{Can direct suffix repair avoid queueing?}
+We fix the $1/64$ trigger, the 78-page pool and the protected 700 ms scheduler. Compare recovery with directly restoring the feed-forward down projection ($D$), adding attention output ($O+D$), or restoring all four linear families during every reused suffix. These interventions use the companion study's code. Here the endpoint is client latency on 160 further question IDs from 40 disjoint passages. Neither model truncates a passage. Each model runs 2560 HTTP calls from the same two 80-client arrival blocks in shuffled and reverse order. The table gives the mean of four client P95 values in milliseconds and the number of distinct discrepancies. No timing uncertainty across independent service sessions is inferred.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Qwen P95 & Errors & Smol P95 & Errors\\
+\midrule
+Cold & 1566 & 0 & 584 & 0\\
+Native & 1248 & 8 & 614 & 9\\
+Early & 2483 & 0 & 898 & 0\\
+Compact & 2216 & 0 & 1254 & 1\\
+Lane & 2619 & 0 & 1753 & 1\\
+$D$ & 1241 & 8 & 552 & 11\\
+$O+D$ & 1556 & 0 & 776 & 11\\
+All four & 1508 & 0 & 587 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Direct full replay removes all observed differences. Its mean P95 exceeds native by 20.86\% on Qwen and falls 4.34\% below native on Smol, winning only two of four visits on Smol. Allocation is unchanged across arms within each model (1087.10 and 413.81 MiB). On Smol, $O+D$ repairs one and induces three. Both queue policies miss zero-based request 134 at a minimum gap of $1/32$. This transfer cannot establish a general speedup. The service results and the companion's mathematical prompts should not be pooled.

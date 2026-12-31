@@ -155,7 +155,18 @@ def evaluate(data, call, save, report):
                     if hit and k == "early":
                         watch = {"limit": limit}
                     when = clock()
-                    draft = call(ready, tag, 32, hit, 1280, False, False, watch)
+                    patch = False
+                    if hit and k in ("od", "down", "total"):
+                        patch = (
+                            "lanes"
+                            if k == "total"
+                            else {
+                                "keys": ["down"] if k == "down" else ["o", "down"],
+                                "lo": 0,
+                                "hi": 999,
+                            }
+                        )
+                    draft = call(ready, tag, 32, hit, 1280, patch, False, watch)
                     d = {
                         "idx": start + j,
                         "start": when,

@@ -1,5 +1,13 @@
 # 实际行数选核与量化模型迁移
 
+## 跨模型迁移与成果总审查
+
+[审查 PDF](../../RESEARCH_REVIEW.pdf) · [论文等级及证据边界](../../RESEARCH_REVIEW.md) · [原始结果](../../results/dispatch/transfer22.json)
+
+**第一篇**　7B AWQ 上的 96 条复用请求，O+D 保留原有 2 条偏离，新增 2 条，后缀耗时增加 46.50%。只补 64 行仍偏离 3 条。全投影偏离为零，慢 138.19%。小模型结论不能直接迁移。
+
+![7B 迁移](../../01_evidence/kernel/figures/od22.svg)
+
 ## 投影组合与缓存池保护
 
 [复现与反例](../../results/dispatch/) · [增量汇总](../../results/dispatch/ablation21.json)

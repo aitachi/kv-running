@@ -59,7 +59,10 @@ def run(model, src, dest, mode):
         data = [x for i, x in enumerate(data) if i in keep]
         lanes = True
     long = 8192
-    reduced = study == "guarddirection" and os.getenv("DIR_REDUCED") == "1"
+    reduced = (
+        study in ("guarddirection", "guardcomponent")
+        and os.getenv("DIR_REDUCED") == "1"
+    )
     llm = LLM(
         model=model,
         dtype="float16",
@@ -173,7 +176,7 @@ def run(model, src, dest, mode):
         count = len(ps) * (len(ps[0]) - hit)
         if patch:
             tag_shape = f"{full}/{count}"
-            if study == "guardcomponent":
+            if study in ("guardcomponent", "guardshort"):
                 choices = {}
                 if isinstance(patch, tuple):
                     slot_ids = torch.tensor(
@@ -191,15 +194,14 @@ def run(model, src, dest, mode):
             for i, group in enumerate(groups):
                 for key, mod in group.items():
                     if isinstance(patch, dict) and (
-                        key not in patch["keys"]
-                        or not patch["lo"] <= i < patch["hi"]
+                        key not in patch["keys"] or not patch["lo"] <= i < patch["hi"]
                     ):
                         continue
                     if isinstance(patch, tuple):
                         component, lo, hi = patch
                         if key != "qkv" or not lo <= i < hi:
                             continue
-                        if study == "guardcomponent":
+                        if study in ("guardcomponent", "guardshort"):
                             target, slots, direct = full, slot_ids, False
                         else:
                             target, slots, direct = maps[tag_shape, key]
@@ -235,18 +237,26 @@ def run(model, src, dest, mode):
                             def placed(x, fn=mod.forward):
                                 if x.shape[0] != count:
                                     return fn(x)
-                                if study == "guardcomponent":
+                                if study in ("guardcomponent", "guardshort"):
                                     visits.append("lanes")
                                 b = len(ps)
                                 length = full // b
                                 real = count // b
+                                offset = hit
+                                if reduced and length > 4096:
+                                    assert b == 1 and real <= 4096
+                                    length = 4096
+                                    offset = length - real
+                                if isinstance(patch, dict) and patch.get("extra"):
+                                    offset = patch["extra"]
+                                    length = real + offset
                                 wide = torch.nn.functional.pad(
                                     x.reshape(b, real, -1),
-                                    (0, 0, hit, length - real - hit),
+                                    (0, 0, offset, length - real - offset),
                                 )
                                 y, bias = fn(wide.flatten(0, 1))
                                 return y.reshape(b, length, -1)[
-                                    :, hit : hit + real
+                                    :, offset : offset + real
                                 ].reshape(count, -1).contiguous(), bias
 
                             mod.forward = placed
@@ -361,7 +371,7 @@ def run(model, src, dest, mode):
         }
         if features:
             out["features"] = vec
-        if study == "guardcomponent":
+        if study in ("guardcomponent", "guardshort"):
             out["visits"] = len(visits)
         if watch == "rows":
             out["row_gaps"] = torch.stack(gaps).T.tolist()
@@ -400,7 +410,8 @@ def run(model, src, dest, mode):
         call([[17] * 128] * b, f"warm{b}", 3, 0, 0)
     t = time.perf_counter()
     if guarded and (
-        "AWQ" not in model or study in ("guarddirection", "guardqueue", "guardshort")
+        "AWQ" not in model
+        or study in ("guarddirection", "guardqueue", "guardshort", "guardcomponent")
     ):
         plans, maps = {}, {}
     elif study:

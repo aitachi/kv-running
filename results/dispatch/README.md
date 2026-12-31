@@ -134,3 +134,21 @@ python -m unittest discover -s tests
 **口径**　每一档服务配置为两块 80 个客户端、5 个策略、正反顺序各一次。复用 120 行，每组使用相同 160 个题号。Smol 重新分词，无文段截断。固定槽位与紧凑排布的选择集合相同。延迟采用四次访问各自客户端 P95 的均值。原始运行没有额外题目。第一篇的时长仅计 42 次后缀生成调用，不含已建立的前缀。通过实际执行次数检查干预钩子，逐项核对普通及冷输出、命中长度与历史结果。
 
 [分量](components.json) · [算子](operators21.json) · [双算子](pairs21.json) · [B 组复验](verify21.json) · [保护组](protect21.json) · [大池控制](wide21.json) · [全部汇总](ablation21.json)
+
+## 7B 迁移与新题服务
+
+使用前述 ROOT、Q、S、M（7B AWQ）、R 和 run_queue 定义。先准备 guard-dir-reduced.gz。7B 以原 B 组为参考，先建缓存再随机执行六个干预。8192 输入恢复最后一个预填充块的布局。服务取打乱后下标 200 至 239 的合格文段。固定 1/64、保护前缀和 78 页。每块顺序随机后反向再测。
+
+~~~bash
+KV_ROWS=guardcomponent DIR_REDUCED=1 COMPONENT_OP=3 python examples/lt_awq.py "$M" build/guard-dir-reduced.gz "$R/od7.json" 0
+python examples/guard_qa.py "$ROOT" fresh serve22
+python -c 'from examples.guard_cohort import convert;from pathlib import Path;import sys;convert(Path(sys.argv[1]),"serve22")' "$ROOT"
+arms=cold,native,early,p700,l700,down,od,total
+DISPATCH_LIMIT=0.015625 DISPATCH_PROTECT=1 run_queue "$Q" serve22 serve22-q 78 1 "$arms" 0
+DISPATCH_LIMIT=0.015625 DISPATCH_PROTECT=1 run_queue "$S" serve22-smol serve22-s 78 1 "$arms" 0
+python -m examples.guard_transfer22
+python tools/lt_review22.py
+python -m unittest discover -s tests
+~~~
+
+[7B](od7.json) · [Qwen](serve22-q.json) · [Smol](serve22-s.json) · [复算汇总](transfer22.json)。各模型共用问答题号。冷参考、首次命中与实际干预钩子数量独立核对。未对生产负载或跨 GPU 迁移进行验证。

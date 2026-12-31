@@ -1,0 +1,282 @@
+﻿分组,相对路径,记录类型,模型,设备,版本,顶层 rows 数,完整 dispatch HTTP 次数,相同内容首份,SHA256
+ablation,results/ablation/chunked.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,db771d91bcde4f4cc28c61b826d13a2039d99737e1b2ce460e77dc887792b7ec
+ablation,results/ablation/invariant.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,a95256d979187eb5f4907fdbd3a8d291861d289cac943e5fa6e76bc47d344248
+ablation,results/ablation/invariant_off.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,0b4e0b31af70b1a09bd9bebce82280d0b5332ec4e2ab4715ff29604436557aa3
+ablation,results/ablation/large.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,ecd9dc6c458dc7907c9e34f53ec788bd98b6df5b5a3f899f8c1d37e8e2c9c341
+ablation,results/ablation/lengths.json,记录,,,,,,,343b75def903a553e61c6cc51333ea1e0be34a6264af59ec70694cae020512c8
+ablation,results/ablation/lifecycle.json,记录,,,,,,,5c2632e12bf93d5ea77ac89a5a0f45afad07db9adb4e23ea6b77fc114c2f7b00
+ablation,results/ablation/off.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,ac7cfeab9d7ed14613ba8b12c5f83a4aeed226aa982f3b8643573778018297ec
+ablation,results/ablation/reference.json,记录,,NVIDIA GeForce RTX 3070 Laptop GPU,,10,,,74bdbce97ecc992444fb950ab9cfd6d2cabbd8fcb19d528f0cc3613940124b83
+ablation,results/ablation/small.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},,,,aa56d50259494341950c9a52360647bb0273872bfea177fc922fadb72a317861
+ablation,results/ablation/summary.json,汇总或元数据,,,,,,,668b9ca6ece47de49e39cf3168fda781ad5f2ed0d47f6a9ed0dbaf850b800650
+base,results/audit_summary.json,记录,,,,,,,eac726eba335b7958d4ae69fe907daeb9a87c406e305b50cd56c109a7425ce3f
+decision,results/decision/7b-bi.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,0ac54e313f941eb22caa6bc66a0636c77167f41f05a80fc320813c6fdb8fd6de
+decision,results/decision/7b-legacy.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,71,,,4eaccefb4c6b076663069b6ad805457ee72f2942337d1c92774faa1cdc36f23f
+decision,results/decision/7b-react.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,4510cc9703b53614b135fda76adaeae10b7d44d800eb618b786348f83ae34170
+decision,results/decision/7b-std.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,780f99911b0add8420ecb775b282670c8639471061fab6b989aecf77387206f7
+decision,results/decision/oracle.json,记录,,,,5,,,fb941e445cab73ebc9acc3db6dd62e2963d5dc8752f4aaf2d4ba0f450b215747
+decision,results/decision/q05-bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,656b9fe921cc98326c665e074195f931dfd2449dcb77a160d4da108fedb585ff
+decision,results/decision/q05-legacy.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,71,,,413ea4339c233d001e0817fc1b57f7e955a241541a294c09ca4b4632eb54033b
+decision,results/decision/q05-react.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,03262371e377eda65916fd26ed84d1ae74fed7b898b8937a816a1a3af845e8d0
+decision,results/decision/q05-std.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,a40add6f3019c56938e1d06b4611aaca476f48e1d7366062ecbb0eff0e2c594a
+decision,results/decision/smol-bi.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,279665ece0ee70b0b7cb918e3755daf3f6402c68fb69e525ced4552bedbf5fa2
+decision,results/decision/smol-legacy.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,71,,,a9fe4d8d7556a6a5486be4c05fa5b8bc350102d552dc395be4088fb4b056cc0d
+decision,results/decision/smol-react.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,e5d9ba7b05941ec27b149b172b2c0b36b31adb5e4d729b8d84badd830c53334a
+decision,results/decision/smol-std.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,7966e67970e76532b2a1f8893bc52e2e6533317b30e73d752820c058b033cff1
+decision,results/decision/summary.json,汇总或元数据,,,,,,,9a4629ed2e05bfa30e9dbef1cf1dfcef4a5e6a149f685ced61ea84ffd400d7a0
+dispatch,results/dispatch/ablation21.json,记录,,,,,,,5af086b97c85313af0956d18c56e612c405a527e18b2dc4e0bf9a94b9b491236
+dispatch,results/dispatch/audit-smol.json,记录,,,,,,,ed7872a7d97baa985cba190f40ef95b7b71cab685483926ab038f2a7292eebdc
+dispatch,results/dispatch/audit.json,记录,,,,40,,,23673efd080dd393466b81d6b9736333d9681e167ae707b8d659fd6ebc00513d
+dispatch,results/dispatch/audit7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,c3827beb63067a335ee85a19c351f34dfad11a6caa519f4f54b3abda467c4496
+dispatch,results/dispatch/bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,4,320,,0ef4d41c622f0897f79d0150dddac197171597aa79dea90fb1483eae5162e4c8
+dispatch,results/dispatch/bi7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,2,160,,4456ac79a3d401dfad19d09e9a8495a4acced3e3e53f6883da57079de32ac0ce
+dispatch,results/dispatch/components.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,6e3aeea25bef66ba681b816151fc9e880cd93d13c10e33e1c780f51429b28850
+dispatch,results/dispatch/dir-7.json,未完成，排除,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,4,,,fd2c7e21907790ce400b79238911353b620718213a155ef41e57a6920d863d9c
+dispatch,results/dispatch/dir-q.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,168,,,a6bf1626db3ca7dfcc636832a61bfd3270184c56d45f2882f8eccaaa40fcc6af
+dispatch,results/dispatch/dir-s.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,168,,,523b742d2bdcecf8c6517d9c2c22b3f966c6b60a1462cfb35257b11674bb139a
+dispatch,results/dispatch/dir7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,182,,,2c45ce1752f15df3065cb6712c1f17bf4c9d31c1a692bb29fddb2760899818da
+dispatch,results/dispatch/environment.json,汇总或元数据,,,,,,,316103c7f09264a15264293d999e1db58701e2ea4acdec34a85ec3e7f0a903d5
+dispatch,results/dispatch/frontier20.json,记录,,,,,,,451e2dea5143c88999bbc61816519871383dfa58f8d54505b3ae9d0680df8dad
+dispatch,results/dispatch/full7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,8,640,,ceff66c3bf7c7065d85e8255c45559ae7306afbccc7e534a3cc56ff2cc8d3b8e
+dispatch,results/dispatch/geometry7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,7,,,1a3d493b7c5a3633371f442643d556de089c159511a10bf81c3f4e8d0da64101
+dispatch,results/dispatch/head14.json,记录,,,,7,,,58078b00332d7ea43079da1ea69f7f4f385395d2c39f4cd47769f4998acff365
+dispatch,results/dispatch/hold.json,记录,,,,40,,,7741b65d5033d04dbaac2b0e4ed68240dabc8ef9c9ecdc5701f8dcb075762add
+dispatch,results/dispatch/hold7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,f136341f836a853017a93a32847ad2df603d948f1af13b841737d3187b811a4d
+dispatch,results/dispatch/lane7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,14,1120,,e692dddfe48f1d6223b19935df65712dd2e087c7774878c5e1500fdc037b071f
+dispatch,results/dispatch/next-smol.json,记录,,,,,,,bc6724b07fc6fb0bc800a3d4df616e8236cede7802c21219cbacdcb11356e26e
+dispatch,results/dispatch/next.json,记录,,,,40,,,a6af829cb1cd29e408fde7d6b23e88cddf581c22417ed86dfc5899ec39f5c006
+dispatch,results/dispatch/od7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,4e7bdb3ffc5dc271cea4c25a575077d520e7aa45407d4347261e279a4ec1835a
+dispatch,results/dispatch/operators21.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,14636cfaa8a823262e19b9b8bccd25a44c9b520fe16fb2a539b504ba8e95db88
+dispatch,results/dispatch/pairs21.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,3ea55f6db53480fe3b22864de2330acd6e830a078a2015a8ee0e5fc00275ac40
+dispatch,results/dispatch/post7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,2ef588f96204aeebd7465b986d2de02ad206df4f03a61c0850b39cf4d9cbb6a1
+dispatch,results/dispatch/protect21.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,96c3797f737e6b9d75d47468caeb7dcddda170b23c74a535ce0ea321d8e45d47
+dispatch,results/dispatch/q32.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,1946875e9ce7402b14c91a57472e512de1a85b280d9ac5f4be0b6dcd28f44d91
+dispatch,results/dispatch/q64.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,ee445d72ec64ee549f0e30db7ed1433b3a37c0dc31a62d9b95fbebe052561dcf
+dispatch,results/dispatch/queue.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,36,2880,,54c732fd3646c06a7d8231a4d463542312622959beadcf7c7a013bfae14dc5e0
+dispatch,results/dispatch/queue7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,f960d09498894ef248783876c6a7de00add4c9be0559976e54d84271d539ffa1
+dispatch,results/dispatch/reduced.json,记录,,,,112,,,e1e2d615eb45ca4ff34b2d38dcb5f7642ddfcf0adf7a207c756a0ab343584683
+dispatch,results/dispatch/reserve.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,12,960,,1dcc0b00bef4246e8e6471558df4f92851454da2d9872c6cd81efc0fdff32ac4
+dispatch,results/dispatch/s32.json,未完成，排除,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,3,,,e9c46f05a20b35bf51a6ae1d1686ebcf27328efde445dc2295809ce85adbc0aa
+dispatch,results/dispatch/s32b.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,da674447fa56ff89dc4997e4f45626cff17d932148c0d08778259a88d7a120db
+dispatch,results/dispatch/s64b.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,4532d117b76d086a5cc40ba6cb6c64d798b8aa586a7dfc965e734afc52eea086
+dispatch,results/dispatch/scale.json,记录,,,,,,,1f172433d6f92df37570b514cf3364273dc183cd4356aca4baba81dd3dfc2539
+dispatch,results/dispatch/scheck.json,未完成，排除,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,3,,,e6b16f9333f14c94f61cf4b173b20ac962bdc8e5fc6dda252a5ee768c1a4e82d
+dispatch,results/dispatch/serve22-q.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,32,2560,,4367e6a0f8bad66df7077314f563c98d20fbb62ab1dd639aaa0b5038b0fb41c7
+dispatch,results/dispatch/serve22-s.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,32,2560,,518569e2bdf06ae95082d52ace990f67c0be42ab7472e11f19602bab2d173e9c
+dispatch,results/dispatch/serve22-smol.json,记录,,,,,,,7d8c15dd4e15a294e4c6d14e645a9c51ebce00ad9a84dc6689eac7c3bb9ff21e
+dispatch,results/dispatch/serve22.json,记录,,,,40,,,e0e24f69aac8d2ac4d3fc4e2ef5b11c9a2ebf123bf560ead6d97f0f8167cbb5c
+dispatch,results/dispatch/short.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,01c4d5c09f0006196f6c6ceb016b819886c47c4e4c223429911ec5d945b265ca
+dispatch,results/dispatch/smol.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,10,800,,40ad4714da662f07437ab00d5b528ecac7fb0cf5e7230d16800fbf42301bc0de
+dispatch,results/dispatch/stop7.json,记录,Qwen2.5-7B-Instruct-AWQ,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,f6eae99df5686287d077652ebfbcbf6a0cd01c1779d701549d9a86834538d906
+dispatch,results/dispatch/summary.json,汇总或元数据,,,,,,,b45d1b97f273c09786b1a891916ec83d6b81872b61d51a2987f3ee04cbf35191
+dispatch,results/dispatch/tail.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,168,,,b46397289cea2dee7595be39ba4ab77cca3b12ada61f15dd2c07c138e2bd954b
+dispatch,results/dispatch/transfer22.json,记录,,,,,,,a59786670699c6654216030459171108050df6b4fa2a236bfc2ce62fbca03069
+dispatch,results/dispatch/trial-small.json,记录,,,,56,,,bc99157f7f97073d8284056d6dfe796990d90855f02dae6bcc628727f7e091e1
+dispatch,results/dispatch/trial-wide.json,记录,,,,56,,,1a59cd3637175e0c05f45779ed297a81d1606df1fc6d38532b473042c1518261
+dispatch,results/dispatch/trial.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,336,,,069d55404439a75b58d835474bde82127acf3276403dc8600dd98385f24b25a5
+dispatch,results/dispatch/verify-meta21.json,记录,,,,,,,af9029d4f3f5b2ab87b60c8833db142f44feee93a827fa0a192a48030dcb7265
+dispatch,results/dispatch/verify21.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,42,,,1832f10387544d7f04fa4fa9286fffd108b7b11481baf0b954efa23620e7d353
+dispatch,results/dispatch/wide21.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,1600,,a5f47a817abe15114a8a8324fa2b0a491ac7770c78986a08ed355635c46fae83
+engine,results/engine/quality.json,记录,,,,,,,38b31b2ec2fed660320a52349955a2f2b9945d0bc0549874a58a917189250f4f
+engine,results/engine/Qwen2.5-0.5B-Instruct-40.json,记录,Qwen2.5-0.5B-Instruct,,,,,,8b218e0b07f896f109967b9bf3d3a0ed756ed88094269975dfaa769b15fb4e0e
+engine,results/engine/Qwen2.5-0.5B-Instruct-64.json,记录,Qwen2.5-0.5B-Instruct,,,,,,2fb9fd0580e0af822f80a23fab2da0496de57db5c74d7810e6d769a53807dd9b
+engine,results/engine/Qwen2.5-0.5B-Instruct-batch.json,记录,Qwen2.5-0.5B-Instruct,,,,,,740bc96c1963451f420bd406fee727d3e010aa1f72c35c8d0b95b59f292cf49b
+engine,results/engine/Qwen2.5-0.5B-Instruct-retry.json,记录,Qwen2.5-0.5B-Instruct,,,25,,,ef99e25cd95681a2e8c0fd48727bc5395068c44ec54c43bc0cdceb87c76406ed
+engine,results/engine/Qwen2.5-0.5B-Instruct.json,记录,Qwen2.5-0.5B-Instruct,,0.30.0,432,,,35ba802d77b76c01c2902e9b6a7c444c7c999364cc8a6b0c5b53dec8e30676f2
+engine,results/engine/SmolLM2-135M-Instruct-40.json,记录,SmolLM2-135M-Instruct,,,,,,e572dfee20455bd67cc65f6d7bf8bef6e221986a32e8abe3b86834bde5f43164
+engine,results/engine/SmolLM2-135M-Instruct-64.json,记录,SmolLM2-135M-Instruct,,,,,,a38414459e43a22d03135a0d6027961847cad61313cd2393a223d5b1dd14210c
+engine,results/engine/SmolLM2-135M-Instruct-batch.json,记录,SmolLM2-135M-Instruct,,,,,,231f7647e1734a384f4ec3bc4730f995dfb8d00244ba586e8e6bb97f224b753d
+engine,results/engine/SmolLM2-135M-Instruct-retry.json,记录,SmolLM2-135M-Instruct,,,38,,,92b3cf8e48c3e95b893e3fd4e85b05ab259907249a1f89b50fba91f2d8dab484
+engine,results/engine/SmolLM2-135M-Instruct.json,记录,SmolLM2-135M-Instruct,,0.30.0,432,,,3dbb88d08f9cb214b968920e377e703faa7879dc45ac60949c02b10a4d592c55
+engine,results/engine/summary.json,汇总或元数据,,,,,,,f835914bf689f372b885edfffc7f8dbb1f46c483eeac94c97d0ff9e5adb27afe
+base,results/experiment_summary.json,记录,,,,,,,b4ea4d1798949e9c77cc3782b14b7c768c02ded3445100f511aa4b253a179691
+frontier,results/frontier/environment.json,汇总或元数据,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,,,,,b5218b3e6674370a6b520a1b72c3ec54824a50cef007e8bd1a0f4cdb578c4d59
+frontier,results/frontier/oracle.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,16,,,9ca4f9176e67fbe69051d466451f90fa7e9ee4f0239b666c32516e84862c7d7e
+frontier,results/frontier/summary.json,汇总或元数据,,,,,,,29287240bd5885e154770406c2a2087e9fc501e7c090e90d5c0c93003a06a669
+guard,results/guard/bi-small.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,b2196df7733cf5f162ddd6e592fc393ccd642d763e341ef85d93e2d1e934fc1d
+guard,results/guard/bi-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,f319941e12acb65034d8e19a7e5ef74c8d06c6be83f3c7a4239c906d240e8f4b
+guard,results/guard/bi14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,16,,,fa13f5968bf90d616cd7bf61555ed658a615542ebe464c2f5e88901b214aa698
+guard,results/guard/big.json,记录,Qwen2.5-32B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,8,,,0ae33d7467d6aeade96df448e5534c451b6f705db126f215309a4562b19ee346
+guard,results/guard/bound-small.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,56,,,9f1b8cf654f518e85d1391151375c8ed60d36fc0fbec9cf07ba7ea679f3998c6
+guard,results/guard/bound-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,56,,,818f10923918645f252fa30e3524e50baf50b63305acbaa07272504209a96e4e
+guard,results/guard/bound14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,e5977aaf94b6bf300603bf7ab7e91543977f8eddabe783d57563bf673f22351e
+guard,results/guard/diag-small.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,80b5cf4b39c01db87fc3c74ba14bcde6de79ea767dbad39e0dcf801903188008
+guard,results/guard/diag-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,b7f60b0b0dfa6a30ee5382274dd23c3954bafa4f596a5d602e40a07d9bd876c2
+guard,results/guard/diag.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,112,,,28e31517b237d3cd69cfc64d421f5aae3af559d99835d034d395abd9d8f032c0
+guard,results/guard/engine-small.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,4536083de706e82a3497ae7c16c48af10f237d33df5a90a92f603d9d80e7e653
+guard,results/guard/engine-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,19555dd0d63cce2ebd2d728848c82a1b27dcd610e76f8bd28c18ef2c192115ed
+guard,results/guard/environment.json,汇总或元数据,,,,,,,85b2dd91d8b638bf6a8770fbff7fb0c8d81e4cc053aa57633145258cab77cb6f
+guard,results/guard/fit.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,16,,,0c07f53713856fc015b800fdef7110bb8fb0de2fe2577b9e9804be858881b8ea
+guard,results/guard/fit14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,16,,,779a8fc4b1e7ef6956be31793f1688c08bee412b2e9fb3dc66942411de6b2976
+guard,results/guard/fresh-small.json,记录,,,,112,,,f849b7048523938733bee54ba8373474ad4d138424019bf49b4c6a259290cecf
+guard,results/guard/fresh-wide.json,记录,,,,112,,,fd023d303e79824c0ec775276a26d914cd64b3ced78220739ea850531436ff24
+guard,results/guard/full.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,16,,,21a44f5f51421ba7ed24e05c7a45a7df69a96b4ad0e2adec27494dba34be65db
+guard,results/guard/full14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,16,,,80245c8bb0a0b666ca7018b791e1eadd48f5028e78919cbb4138a25d10284200
+guard,results/guard/hold14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,40e02426141d88dfef2845a72161a5c99bb4cc833ca90a6640be42d22fc88f43
+guard,results/guard/http.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,16,,,a7a8a292d436712d736de4075f467d7049ff5f344f186613e1390147b3b0b953
+guard,results/guard/layer.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,10,,,05ac0481a2ed8d7bfd26d0617b523c7f92d603e113722e3a3a70ffe2dbe701f4
+guard,results/guard/layer2.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,18,,,9025688b623f15478e0313ce1ef3c39f3f95cefe0796971e09cec8bbeef0a85e
+guard,results/guard/miss.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,5,,,0b5918e8e052894fcf286a3fee954f9b1c7e81dd480b950a23829e2eb7f2375b
+guard,results/guard/new.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,112,,,c7329f236f97833742abed6b2a504bcf76c5c54c059156d701206ac76e225281
+guard,results/guard/old.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,409a9923a65ef1346976c2f431f76b8e84af74c25c7df9e2fa54594c99046be1
+guard,results/guard/qa.json,记录,,,,40,,,98c5b70d95bc888983fa7895cc0a0ebd7c37b161918a62c75b2303ca02311236
+guard,results/guard/qa05.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,16,,,da879606e99e4a539268f2a956f5d57d517492e590ac025bcd471fd8ea8977ea
+guard,results/guard/qa14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,16,,,fb172864f7e4889ee5411156793a47f8872c8a7173aa2dfdcd2e0dabdac15faa
+guard,results/guard/small.json,记录,,,,112,,,a73c371129e2e282cd8696594324f627339c4a357181b03c15c75171a70a5404
+guard,results/guard/summary.json,汇总或元数据,,,,,,,fd9650227d9a0ba2793d4b27a72e99aaa0c0c9945a3bd79ebcea7c860461b347
+guard,results/guard/test-small.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,11e479bb130abb9bba77892a07c13f53ec93cf3ab0eca06d5459385ff698746e
+guard,results/guard/test-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,112,,,1461fa6df4e81b830f9499870b88094d5504961c2b14bb86ef1bf0901975f575
+guard,results/guard/wide.json,记录,,,,112,,,201b43648e29ad32af20ff87e452576f52eb5ea0164e8e6162f9ba1e65e64ed8
+kernel,results/kernel/7b-http.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,6,,,f93d0cc223b2aca1578d89be54c8d18684a350d9009de02e3bd08f2799e58d3e
+kernel,results/kernel/7b-pairs.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,24,,,87b1ed1246d327c6609c9473411b66bed49e7379367e09652493bde7b2b93e15
+kernel,results/kernel/7b-rank.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,179,,,616522edf6ec5c63d6f83401cefa4a6f0b88f2ac835496452dc4fbfb736d6860
+kernel,results/kernel/7b-verify.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,31,,,adae398957809f4b69669fb73c17f51b7bc58b3237123bf61443708f03b87c27
+kernel,results/kernel/7b.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,60,,,34a98122f27e7116e2d8a64000e0b0d1f3bd45388ffdba579389601f90cd39c4
+kernel,results/kernel/arrivals.json,记录,,,,,,,fb9ebee66bb2a7c4aef509fd3c2f1652d520603a70234c621762a2e53ec8e201
+kernel,results/kernel/awq14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,30,,,817246a4939ea253da1e98ecaad5a9756276ded8a11e3fca05429c6c63ff7677
+kernel,results/kernel/awq32.json,记录,Qwen2.5-32B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,30,,,d5eaaf31cfe6a55140cd87f0318670dbd59025934f143e0fa01a0fae9076647a
+kernel,results/kernel/lane.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,6,,,b56315aa8b06df72cc65d9c1059da02862748355a3f605fbb39462f3c07ea5e9
+kernel,results/kernel/q05-http.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,6,,,2a0646b21c04e002951683f30e3bcdfdd33a5869ed3f278f78ac52b173f65f83
+kernel,results/kernel/q05-pairs.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,24,,,81bd5b199c04dd5de31c0c401cd1ad8eb71cedf062a66c9e2b4ca83107f19c05
+kernel,results/kernel/q05-rank.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,179,,,aca5895df4c1656ecf8b623a69e121d93ecab464a4de3305a0244ad8363dc670
+kernel,results/kernel/q05-verify.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,33,,,4f1a1971a44f830de73241f9550e9ee3c676793f16c0b4430ab392e221d06114
+kernel,results/kernel/q05.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,60,,,c1df375d4b9c70834e0319d0a31798c86624dad3faba1cac5f595d7c48e8a17a
+kernel,results/kernel/smol-http.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,6,,,f0810862486613cf86a6f682d61a11fb0924fa77624d96148d3a2680a10630c8
+kernel,results/kernel/smol-pairs.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,24,,,2b12541bbd7c13864357413db070d2af321b9313aa9540fe5a14afba0b0ec1a5
+kernel,results/kernel/smol-rank.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,179,,,23c89ee011c4d0ee857c43d779244b7ae4147bc0df258ecefefcaf70f731764b
+kernel,results/kernel/smol-verify.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,32,,,2e0c0d29d8edb004ee10dfd2247e929d94a831ae8f5230b8c4fbbfaedbe67560
+kernel,results/kernel/smol.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,60,,,a21a85eee6ea1ee0d313c249ecb35effbc1fc978ba816c9ac7c1d04e20a5d837
+kernel,results/kernel/summary.json,汇总或元数据,,,,,,,3f1be922598b38d8f24729c9d682229cb4d6eb7dffbc82ce2241caf5d501c4ea
+kernel,results/kernel/trace14.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,6,,,08ff687acbb342584de78da6fa76493f09ccd4bc13f167a9002edb72789e8553
+kernel,results/kernel/weights.json,记录,,,,,,,139c48262c1e3c768245382c110b7cd21067d9651b3155c27fa77537e06d4724
+kernel,results/kernel/wide.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,30,,,90462c40cd6e39e41158b147c115d0b826aed0ce19b9c2024b04729b1afff550
+base,results/kv_cache_results.json,记录,,,,,,,27a1589ab92dd9c444eb6adc995a45956045099c097723d6360cc3c520f079ff
+base,results/kv_int8.json,记录,,,,24,,,dd32bc494dad6b24cf4f0324b503cf20ac71707449e84be983614a033eec7ceb
+online,results/online/7b-bi.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,56eacde04344220cdd306b4dddc1dc671eb505fb5d14d2eb205c01a98e15900f
+online,results/online/7b-std.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,6bfa0950e5e03e8aeaa859616dbd7f4747196466168441a0398a0e58bbb4d3b1
+online,results/online/7b-wide.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,3583538c0aa38a1ceb26471022ac8ada014b53032716eab3c58caccd0bf6180e
+online,results/online/q05-bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,800d18f3cec618bc703f7777c48995db15d56cde5dcc4a28e4bed3796774660e
+online,results/online/q05-std.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,38a03ad48061ad5d113e3ef930290a0758bd958f0458a4ca9039732f248983fb
+online,results/online/q05-wide.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,78535b84823004a54249c4015739965435bd2653818b8b15a8d7b40c1fe8b437
+online,results/online/smol-bi.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,c7ca2eaf89f46d4082dbd5b48fac65102d41c4f085e243b0e242f46a202e24e4
+online,results/online/smol-rank.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,36c00d5bc1a6a392e6f7f95efada01be6bc60f73c2d003689b1e9c5881cd7cf4
+online,results/online/smol-std.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,448085bf12f3b9b15a85b7ca480f4c133ae4256cd070b4d2fcbd9a8ff8a55478
+online,results/online/smol-wide.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,b128621aa6c11ad135cab66ea0a64cac34ca6bb08e5c977a93504a43c70b5a7a
+online,results/online/summary.json,汇总或元数据,,,,,,,90485f70252eddc3789339ebada709396729539f480c1478ecbcf7c033026803
+online,results/online/targeted.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,1e95234771cf7a612d4a78c8c3facc71dd3b5bf9fcba81ff8139db72da61f675
+operator,results/operator/7b-bi.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,bd7ccf6de226cccf448fe6016101c2616ee15957029bdc98cdfceae0d36d6eb9
+operator,results/operator/7b-op.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,bf537f2647d17adfe6cadc0e55cfcde0e40d9d941ee3ad899db57a0327042015
+operator,results/operator/7b-precision.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,,,,,03e8b56c77407eb1a200064815a233b2a5fa32abb5785d42fdd2e6b554d921e7
+operator,results/operator/7b-std.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,aa31290b31421f42ad3c4ec33f3c5818d47c86325c2cfae2cfbe593fec9905f6
+operator,results/operator/7b-sweep.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,,1120,,,4b9afaa5f1b32970384fefb25afc8799fad88265c113a1a8c98814f8a2ec7b7f
+operator,results/operator/op.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,36cb2dc765523055d9f3ece644e72ade3db5ba2d4f3300819ade92bd44b405ae
+operator,results/operator/q05-bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,305af95d14d1b6c31f5f5b449ea1fa6553ddeeab014bfe1a13486dacfbd45bde
+operator,results/operator/q05-op.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,895bb760981de4b81c0a083e3ab9c5e4bf1777d06be82ad8b48c4bda587120d8
+operator,results/operator/q05-precision.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,,,,,0ee55a383362de87ed179d368b29c596d358a9329ccd526af44ba385ff0940ef
+operator,results/operator/q05-std.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,3a16146e753bb708a865a60b5396e6cf0a20a2d66365e8d599aa036ef488d4e7
+operator,results/operator/q05-sweep.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,,960,,,dec56127e941646b92106e2fd4ae45fa445a8c6340d548e476cd9a65915aad6e
+operator,results/operator/smol-bi.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,af765c322565b4088f4e13a9c9c21d50aa49100dbc0241ee59af4b0b5f26a8b1
+operator,results/operator/smol-op.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,22081cb5edc3c15890ef056036088efc261a698a0b79a5ec213ab1cbf4c458fe
+operator,results/operator/smol-precision.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,,,,,734aced4370f2743b52e330da3c6ad9723ae87069d5b2bdecb0e44d57068090c
+operator,results/operator/smol-std.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,f43ba90322404255f04b5c589c854d664a269ac14deda01ebdd360e10ac255b1
+operator,results/operator/smol-sweep.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,,1200,,,1ca2b4d0345cf420b98014ca6d335fdab53d8923c771120408526369cad2a328
+operator,results/operator/summary.json,汇总或元数据,,,,,,,23d4e7497f040633e54f57c49ba4abc495b2243e4172c347c32f369ffbd8529b
+base,results/operator_audit.json,记录,,,,,,,9087e4e865c425d4db7c763e53f4e2f17c8c9b15800baa77ea18ae4af785ec3b
+base,results/operator_results.json,记录,,,,,,,664aaa4bf05b2c38d902bcd8ec36fbc6003e897cafe68df5713d5d10d7de3084
+base,results/ordering_12.json,记录,Qwen2.5-0.5B-Instruct,,,,,,607f186c29691758c5501df7b1c8666c00a55f6672dcbe189d5d742d14124f0e
+base,results/ordering_8.json,记录,Qwen2.5-0.5B-Instruct,,,,,,5f08978270ab737bee8e05b688750dd98d14f40d8b8a7c6f0be1a01f16a5e3fb
+placement,results/placement/all.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,30,,,89bfd3f5e1db1ea9d06334964e28de72c98967b86c5312d5e73e61384847fb4e
+placement,results/placement/case.json,记录,Qwen2.5-32B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,1,,,a8a4dc21547a0854cbcd20340dbbe1065c1b8c0ea036ff2bb6950c9a9d28334b
+placement,results/placement/coarse.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,6,,,e2af5e29f6521294c6a4be058dcf3ecaab17509b6eb7e146f7a066e311382743
+placement,results/placement/hashes.json,记录,,,,,,,e069de27228f71584893cb974b350b750d3881b68ec0d22e1b5bec91ecb21b8c
+placement,results/placement/pilot.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,6,,,62d8a09cb7edd653fc7d296097ed5112985b1be7333734623e965c5dfada6128
+placement,results/placement/reduce.json,记录,,NVIDIA GeForce RTX 3090,0.28.0,12,,,7ea0f9f899dc6f5c225cd49e0ebcf1e1704e88e330c3731fc309525b5a637a41
+placement,results/placement/summary.json,汇总或元数据,,,,,,,ca0201d4a28ed9e646f1bb0d76e4673b1967b2282a947baaa33fed328680367e
+base,results/prefix_policy.json,记录,,,,,,,07da8d29ad3e0c5d4bd3b7bd29e63bdb04bd361234042bac103fd89f4fe4d9a9
+probe,results/probe/7b.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,c719a621060f1a742688763ad29716f494ab78bd765eeed9174a9e0402588412
+probe,results/probe/attention.json,记录,Qwen2.5-7B-Instruct,,0.28.0,,,,509da2a6035ff1f7ea05030b9217a2071d66a3061cb9d41aae9a2ba6cb7e252f
+probe,results/probe/probe.json,记录,Qwen2.5-7B-Instruct,,,,,,a1617f11901c73bf1d920e8e4602aefd878aad65b965d870c0910660f7db2f01
+probe,results/probe/q05.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,a75f8666211d0795d0ada1e04f58f0f1282e0bdabd4a9f553ed7e8b1a7a83c5f
+probe,results/probe/smol.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,df6d325c9b831bccf13d3d7b61c3bbd29306f20201bbce03d8d8754c28e6d12b
+probe,results/probe/summary.json,汇总或元数据,,,,,,,761ddc1176fa2f960e70d17d924f3b209f1a0ee122ebc79dfbc6d7b894435566
+probes,results/probes/cross.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,6,,,258bb39a0d489d22ef13a161f6a96bd34e2ed432173d6d091f7d008a036f40cb
+probes,results/probes/environment.json,汇总或元数据,,,,,,,485675c539d336bb0b969561e1712d6f57f4d23b358ba5ad0c6cc44d708d3018
+probes,results/probes/inputs.json,记录,,,,56,,,0a548496557e0f917dd9eee072b7f4ab5d97b0059904cba8cdfd6f18dcba63a6
+probes,results/probes/live.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,20,,,ef0a4da4817a505afd7ddfb969b3c754b090d023352eabbb34de045e1b5ca0df
+probes,results/probes/repair.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,22,,,faa61750125b80f9c5c3a5e8b6400fd5bba9854a6369e3e712d97f922cf35177
+probes,results/probes/repair2.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,22,,,28c7734ea5483b80f121a512b04dea985bc50f85637c7bbeefdba7c68ec3a3d8
+probes,results/probes/screen.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,2c48a9a0764544fc10af3d360e0b32090a25b4d2af1002b7b08bb5d7c002cf43
+probes,results/probes/summary.json,汇总或元数据,,,,,,,9f6c298745f5d9c9e0d75b78a12e0f6853ed12fc417c21e72e966798508e896b
+probes,results/probes/timeline.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,bf9454b95b0280783816dbc535432368d77c153f74570b7dff16336cb6d5cad1
+risk,results/risk/7b-bi.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,596630f233f75651461f28f779647d942589981e55d0d438a009abcfdf565c6a
+risk,results/risk/7b-fit.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,0c913cff8d13d0585cb4bc8f6ab62bc65afc9db8a2f4c185f66589afbbc722bc
+risk,results/risk/7b-fresh.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,e0e1299dc219e5d3b48d0acae5df94aeb6a1928c49e00d4545ae3470660e40ee
+risk,results/risk/7b-normal.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,9e271bb30c9c870bd886ed289447c98d0ea01a59b9842ccde6cdf7adf280f361
+risk,results/risk/7b-sparse.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,,,,4920e793b3c840db853cfbd78c17f71f01c6ade8047749704505cd276b52f189
+risk,results/risk/q05-bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,8d86aed56e32861ba5b0b6d9d0c8cb5f2285f348301fc2d1e6e776dbc278eca5
+risk,results/risk/q05-fit.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,c9964c441072e99a2261f48107630ad155d666fef21dd76bf2bde52bf89a8997
+risk,results/risk/q05-fresh.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,64a821669cfdc0f58388f76a09442d81bd06deb45ba7fc34e0b0682341b3887c
+risk,results/risk/q05-normal.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,8a2f3c4e49ed7ab4fd785611a729671699b2a239d23f153eedd6de8a835fd79c
+risk,results/risk/q05-sparse.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,a0a503dd5d27c484f3daed96e1f9d01ee273473767ccd8944c561f28ccb75b39
+risk,results/risk/revisit.json,记录,Qwen2.5-7B-Instruct,,0.28.0,,,,a2f136cc0f3a4a3557e9fac1c45051a05b03c5caae664b835de9158d0a54fca7
+risk,results/risk/smol-bi.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,4c887efcb2ed289535d8f6c9566a22bc1bc20c9ce9e00d89b1b497c4248f7526
+risk,results/risk/smol-fit.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,99f51fb46abfe81b6ab3416cc3c7c7a39c9192061ba6428fcc2e4fa66331c963
+risk,results/risk/smol-fresh.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,27fd66d343a8b26e345d8d98ce5a6156d0d01cb468b0f55f2b48764d2f37be56
+risk,results/risk/smol-normal.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,14e1cdbb91ae7f10d80ce1f694e651223d767add97b8af1c79b2a05c7b6f04fb
+risk,results/risk/smol-sparse.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,51861a8190a68685125ab062811c9f1ca9f4e29722da1797e12930a524d3c8a7
+risk,results/risk/summary.json,汇总或元数据,,,,,,,3c5703f1abf610b7974140344cead3af009dc933430b515d60e710b1c0926784
+rowtest,results/rowtest/environment.json,汇总或元数据,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,,,,1b6a09c8bcb0f7d128031ff38955a1d62213136752b78833ba8e289a0c89e3eb
+rowtest,results/rowtest/history.json,记录,,,,,,,dc5bfdf788cf7a298504e8cd5bf99dfa097ed327ddbeaf6ff50f5988b42473db
+rowtest,results/rowtest/http.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,20,,,6422946ba58820041f9d4d81a8cd5d97a7c82be97e371307f3de04355c9e9b65
+rowtest,results/rowtest/packed.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,40,,,4baf1771db35c7eb40c54b04667e91ffa8ca3a2985b6adeb8aef1ef17d68ea51
+rowtest,results/rowtest/quality.json,记录,,,,,,,6a2c098b6ba71cfe8936db13caa41a637d0688bcaf883d6dce2f2a77275d0c2f
+rowtest,results/rowtest/rowqa.json,记录,,,,40,,,76b96e1097c9a0b59a9432375c64894057150c4b97218a820e27ede24a018604
+rowtest,results/rowtest/summary.json,汇总或元数据,,,,,,,7c68672a4d5f8a5f3750d9ea7a13e97f11039b596bd5d743e7f36fa7c3052706
+rowtest,results/rowtest/width.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,26,,,b46847ea334daad20f38878aaba5e11c9cbdc4ad5e5f56de9f5461937509f5f0
+base,results/sglang_demo.json,记录,,,,,,,7946ed72858fd17d8a285920edd054869f270b7a1f7257c2d9812aa8ef78651b
+shape,results/shape/fit.json,记录,Qwen2.5-7B-Instruct,,0.28.0,25,,,a72b4c70cf9e99e8d29e8266ec27038651a184f7b6096b72a8ddef7a30a03eaa
+shape,results/shape/large.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,25,,,70df47fffee947ca728d48a5b580b127b6cd2e3b06144a9ba513c3f713e5a233
+shape,results/shape/natural.json,记录,Qwen2.5-7B-Instruct,,0.28.0,,,,ebe787ae1e12e4878ec59acc9a361e041732a874a885c0523893300c5937be54
+shape,results/shape/Qwen2.5-0.5B-Instruct-queue.json,记录,Qwen2.5-0.5B-Instruct,,,27,,,dd8eeb7ee5e3e2305116794fb3e2eaab15c7dd2a1ab11f2c896b13f710e90050
+shape,results/shape/Qwen2.5-0.5B-Instruct-ready.json,记录,Qwen2.5-0.5B-Instruct,,,,,,84d4fd2eae65fda2af8a378ed415f60f2c00dd40f5d032ed0e127b456dfcc1f9
+shape,results/shape/Qwen2.5-0.5B-Instruct-sweep.json,记录,Qwen2.5-0.5B-Instruct,,,12,,,6a7ca943f08a07b0be441d47149ce463fbdb18295415f6711385ac710443f365
+shape,results/shape/Qwen2.5-0.5B-Instruct.json,记录,Qwen2.5-0.5B-Instruct,,,50,,,b6a9d7f3462f89775aae0be8db69a60ca411f0b717386b1ac799f82219d8c94d
+shape,results/shape/slim.json,记录,Qwen2.5-7B-Instruct,,0.28.0,25,,,b2943ebd1f7c012cf38c84d5664140730a03036330f4f0149a4eb20c57218d81
+shape,results/shape/SmolLM2-135M-Instruct-queue.json,记录,SmolLM2-135M-Instruct,,,30,,,72d7bdaf9c6fc1a177391256a00a9be7378421a57c788d001bd2636529d7a755
+shape,results/shape/SmolLM2-135M-Instruct-ready.json,记录,SmolLM2-135M-Instruct,,,,,,0744320f4f854d51925b8c46f9013a1f2434b51c496f7f6e2a35d1fa0f1c784d
+shape,results/shape/SmolLM2-135M-Instruct-sweep.json,记录,SmolLM2-135M-Instruct,,,12,,,8012991a392312fcb5e526018d0ffb95a0be04f5b57d745b64d1ef04f3a82f04
+shape,results/shape/SmolLM2-135M-Instruct.json,记录,SmolLM2-135M-Instruct,,,76,,,63210a03367c422dcf790ae2011bd9e951fd4a99cc6ff0fe24eb9c374471a87e
+shape,results/shape/summary.json,汇总或元数据,,,,,,,e4bdfb70a85d99eefb421b219780c709246c1958366ae3f02071e5c3b557e7a5
+slots,results/slots/clients.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,12,,,9848358d0250a03b3050a049b59bc7de9add30a137335d4b792cdba204588d71
+slots,results/slots/environment.json,汇总或元数据,Qwen/Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,,,,,32ddd848b93fdf033ea9be44de172e597581130433830dbdd8745bbb1cca18f8
+slots,results/slots/fresh.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,35,,,e0c92c218a82bc0d46fdd3c7950c68ec02bb92bfff3860e16dde88b089046846
+slots,results/slots/inputs.json,记录,,,,35,,,6b047fac32faead820b755e3a2200f8ee15bdde4a9aca38229ea950bca640fc8
+slots,results/slots/summary.json,汇总或元数据,,,,,,,d240c42cc7af155642fcc976b54e60500120bc87bd398ed533c65bbf6ebd70dc
+slots,results/slots/sweep.json,记录,,NVIDIA GeForce RTX 3090,0.28.0,,,,fb82b77961e7b167f11dde0892f90e0d51868fbefc9530f3ff6d8d6e9e80dcba
+slots,results/slots/weights.json,记录,,,,,,,e53898b75b8140f2f0d9ba62e4e7017ca557ad8f4da271ae1f0c8a352704d7e6
+stability,results/stability/adaptive.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},432,,,8d3ac820a3e4cbf7ff4f3ec84fe6782398d55b678ba197655e347042ee6f5575
+stability,results/stability/adaptive_inv.json,记录,Qwen2.5-0.5B-Instruct,,{'version': '0.30.0'},108,,,42e51800563cda9009180e888bb320369192156ab5bbe3a785f85049a73f08f5
+stability,results/stability/summary.json,汇总或元数据,,,,,,,25bb3538cbbd2cd22c53a9335f5c539d5234ac3d42081560a0cdae84f448f47f
+state,results/state/7b-bi.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,e36f621e9a7492db65e12c09c21b31c0c9d2e09cede53ae23138a7a315766c7d
+state,results/state/7b-cert.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,b48f0f5b7635fc0d56cd2a3f9aa7e9ab76bc7eb1bc416b2306e634a06b8ee731
+state,results/state/7b-share.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,30,,,cc499c4bed6ee5c66f3f18efd73c9d7b5a3ca723f5b39ca1c83abc7de1d7f8bf
+state,results/state/7b-std.json,记录,Qwen2.5-7B-Instruct,NVIDIA GeForce RTX 3090,0.28.0,60,,,81bb0b8db798b5a1b4c4edd82d29770f13fea24032893a3256d42f7a7237536d
+state,results/state/q05-bi.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,cb812ce2fab338f610d3fa8a4bc3d04179dd96b5a447d438593e7f8a72700f27
+state,results/state/q05-cert.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,9808d894952c642b3718b05fbc366f3d0870499ca40fcabfde6cd3fd525b9bfd
+state,results/state/q05-repeat.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,0c755746705516650c1e08a36819ee692fe58b9f72b9991c44d10ab8d45099b2
+state,results/state/q05-share.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,0705e641066faa945159bcb5ad60dfe49dc5581e9ebd0882e1a7752d9c5ff5f6
+state,results/state/q05-std.json,记录,Qwen2.5-0.5B-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,60,,,fb25514f9cfad7d8eb2cfe1765ae5b3749493f0840efe11b54520b4ca41ed965
+state,results/state/smol-bi.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,0371c0679076a042c16bfdcc30a650bb92024d81d861ba78aeb0f6356cf5d433
+state,results/state/smol-cert.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,481b8a6fb584e934a07317757eb9741ccd64054c13113b649789a93b3b1b07cf
+state,results/state/smol-share.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,30,,,034902b6649504bac8b80f2ef14c7eb367773759233f9f17611edff019b3c737
+state,results/state/smol-std.json,记录,SmolLM2-135M-Instruct,NVIDIA GeForce RTX 3070 Laptop GPU,0.30.0,60,,,c01306ed8e7a9291f7a9236e364560f3c91354b6d18c74c4fdf76cd69ae06c06
+state,results/state/summary.json,汇总或元数据,,,,,,,09de0488978dc1a0d90bc5a352b1fd167b52de6670d865b8a38be29e9e89107d
+turns,results/turns/environment.json,汇总或元数据,Qwen/Qwen2.5-14B-Instruct-AWQ,RTX 3090,,,,,0136e32093841c90f66f490d1c1360589e34b5ca46ff8051cd0ecbe8a362059c
+turns,results/turns/inputs.json,记录,,,,56,,,2210f22deebf91d2d50cac75a92b68a0e3f3784c2be71814381be1e64c66edf1
+turns,results/turns/service.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,24,,,c3b6dbb5e54990dd966d1cdf2ed5002791e2ff0260e28ac7f63390b6c1cbbcec
+turns,results/turns/summary.json,汇总或元数据,,,,,,,e9dc606e3833a56b7e7834d0f367f0421265b804c438a21791175fc883516675
+turns,results/turns/turns.json,记录,Qwen2.5-14B-Instruct-AWQ,NVIDIA GeForce RTX 3090,0.28.0,56,,,b01cf11a0f8aa3c230bfac035b1ffdb306bbe41f6aa41925267c9c104c601520
+turns,results/turns/weights09.json,完全相同副本,,,,,,results/slots/weights.json,e53898b75b8140f2f0d9ba62e4e7017ca557ad8f4da271ae1f0c8a352704d7e6
+base,results/vllm_service_results.json,记录,/mnt/c/Users/ASUS/operator_book_build/models/Qwen2.5-0.5B-Instruct,,,,,,c55442f2827d61e029488e5fa77d2213c211e83cd3ac19559e11bf7549bfa2ca
+base,results/vllm_service_results_run1.json,完全相同副本,/mnt/c/Users/ASUS/operator_book_build/models/Qwen2.5-0.5B-Instruct,,,,,results/vllm_service_results.json,c55442f2827d61e029488e5fa77d2213c211e83cd3ac19559e11bf7549bfa2ca
+base,results/vllm_service_results_run2.json,记录,/mnt/c/Users/ASUS/operator_book_build/models/Qwen2.5-0.5B-Instruct,,,,,,d4e9337d2a05a4112f140131628b0fb6b5789b656eaf89302904d281a2fe32fa

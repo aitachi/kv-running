@@ -303,9 +303,11 @@ def service(src, base=None, cohort="next"):
         for r in a["rows"]
         for k in r["keys"]
     ]
-    if cohort == "audit":
+    if cohort == "serve22":
+        old.extend(k for r in read("audit")["rows"] for k in r["keys"])
+    if cohort in ("audit", "serve22"):
         old.extend(k for r in read("hold")["rows"] for k in r["keys"])
-    if cohort in ("hold", "audit"):
+    if cohort in ("hold", "audit", "serve22"):
         old.extend(k for r in read("next")["rows"] for k in r["keys"])
     require(len(set(ids)) == 160 and not set(ids).intersection(old))
     blocks = src["blocks"]
@@ -367,7 +369,15 @@ def service(src, base=None, cohort="next"):
             for i in range(4):
                 a = 4 * j + i
                 ref = (cold if k == "cold" else ordinary)[b][a]
-                require(d["ids"][i] == ref[: len(d["ids"][i])])
+                if h and k in ("od", "down", "total"):
+                    expected = (30 if small else 24) * {
+                        "down": 1,
+                        "od": 2,
+                        "total": 4,
+                    }[k]
+                    require(d["visits"] == d["patches"] == expected)
+                else:
+                    require(d["ids"][i] == ref[: len(d["ids"][i])])
                 if (
                     h
                     and k.startswith(("p", "a", "l"))

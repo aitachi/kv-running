@@ -793,7 +793,9 @@ def queue_panels():
             subtitle,
             [formula],
             notes,
-            "results/dispatch/ablation21.json"
+            "results/dispatch/transfer22.json"
+            if key == "serve22"
+            else "results/dispatch/ablation21.json"
             if key.endswith("21")
             else "results/dispatch/frontier20.json"
             if key == "audit20"
@@ -1150,6 +1152,45 @@ def queue_panels():
             (
                 "权衡",
                 "星号表示限制连续重算。分进程测试，不能排除运行波动。超时行指每轮超过软等待目标的平均请求数。未证明任意到达条件下均能保护前缀。",
+            ),
+        ],
+    )
+
+    t = p.read("dispatch/transfer22")["service"]
+    panel(
+        "serve22",
+        "直接恢复投影能省去重算队列吗？",
+        "160 个新问题，同一题集两种架构。每列时延为四次客户端 P95 的均值，单位毫秒。",
+        ["策略", "Qwen 0.5B", "偏离", "Smol 135M", "偏离"],
+        [
+            [
+                label,
+                round(t["q"][k]["p95"]),
+                len(t["q"][k]["errors"]),
+                round(t["s"][k]["p95"]),
+                len(t["s"][k]["errors"]),
+            ]
+            for k, label in [
+                ("cold", "全冷"),
+                ("native", "普通复用"),
+                ("early", "早停"),
+                ("p700", "紧凑"),
+                ("l700", "原位"),
+                ("down", "下投影"),
+                ("od", "两类投影"),
+                ("total", "全投影"),
+            ]
+        ],
+        [27, 235, 463, 616, 865],
+        r"N=160\times 8\times 2\times 2=5120",
+        [
+            (
+                "反例",
+                "两类投影在 Qwen 上偏离清零，在 Smol 上仅修复一条并新增三条。两种队列均漏掉 Smol 第 134 号请求。该请求最小分差为 1/32。",
+            ),
+            (
+                "收益",
+                "全投影对两个模型均无偏离。相对普通复用，Qwen 慢 20.86%，Smol 快 4.34%，后者仅四次中的两次较快。各模型内峰值分配相同。",
             ),
         ],
     )

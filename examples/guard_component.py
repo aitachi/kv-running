@@ -38,8 +38,16 @@ def evaluate(data, call, save, layers, report):
         arms = {"native": False, "lanes": "lanes"}
         for key in ("qkv+up", "qkv+down", "o+up", "o+down", "down"):
             arms[key] = {"keys": key.split("+"), "lo": 0, "hi": depth}
+    if os.getenv("COMPONENT_OP") == "3":
+        assert report["token_budget"] == 4096 and depth == 28 and len(data) == 112
+        arms = {"native": False, "lanes": "lanes"}
+        for key in ("o", "down", "o+down"):
+            arms[key] = {"keys": key.split("+"), "lo": 0, "hi": depth}
+        arms["pad64"] = dict(arms["o+down"], extra=64)
     report["interventions"] = arms
     for j, x in enumerate(data):
+        if os.getenv("COMPONENT_OP") == "3" and j < 56:
+            continue
         if j % 4 == 0:
             continue
         tag = f"component-{j}"

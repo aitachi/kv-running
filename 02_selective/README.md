@@ -1,5 +1,13 @@
 # 研究二　批次形状感知的选择性重算
 
+## 跨模型迁移与成果总审查
+
+[审查 PDF](../RESEARCH_REVIEW.pdf) · [论文等级及证据边界](../RESEARCH_REVIEW.md) · [原始结果](../results/dispatch/transfer22.json)
+
+**第二篇**　新增 160 道问答，5120 次有效 HTTP 请求。O+D 在 Qwen 0.5B 上恢复全部 8 条，在 SmolLM2 上从 9 条增至 11 条。全投影两组均无偏离，P95 相对普通复用分别变化 +20.86% 和 −4.34%，模型内分配峰值均未下降。
+
+![服务迁移](../02_selective/figures/serve22.svg)
+
 ## 投影组合与缓存池保护
 
 [复现与反例](../results/dispatch/) · [增量汇总](../results/dispatch/ablation21.json)
