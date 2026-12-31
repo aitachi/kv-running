@@ -348,4 +348,4 @@ def summary():
 
 
 if __name__ == "__main__":
-    (D / "summary.json").write_text(json.dumps(summary(), indent=2) + "\n")
+    (D / "summary.json").write_bytes((json.dumps(summary(), indent=2) + "\n").encode())

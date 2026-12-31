@@ -273,7 +273,7 @@
 |[examples/online_gate.py](examples/online_gate.py)|7510|`3b6ff79aad11aea35e9279320634443819106c7bf3e6cf1b48343cb27b61d7e2`|
 |[examples/online_inputs.py](examples/online_inputs.py)|2393|`60462d447a1549c418e2bd40df7d509b25d5cbe795873173f398ee8195982510`|
 |[examples/prefix_policy_lab.py](examples/prefix_policy_lab.py)|4386|`b8ef8a71ab91d83f9a29a186110a7228ba5814523169ed397fde3ae8102349f4`|
-|[examples/probe_audit.py](examples/probe_audit.py)|12020|`c0806413f46ad262367c6b88bd172f76796486c17f1c2c69ec7c63397a2b8463`|
+|[examples/probe_audit.py](examples/probe_audit.py)|12032|`5dda52562bae7654595102114ec8db020995bab83946259a13aa0e33a0461fb8`|
 |[examples/probe_run.py](examples/probe_run.py)|8171|`41919fcb51a57ff84815652ff0879b35512925f86a6b0f3e0f592f53e4d49683`|
 |[examples/risk_analysis.py](examples/risk_analysis.py)|12159|`8268d60fde3c5a93e7aed72c66c814cca542a1882d86556ee30ea044e666a49e`|
 |[examples/risk_data.py](examples/risk_data.py)|2018|`6af5f259d3fe0294078def0257b46d87586d7952c933ebcec7697f6b734f5e75`|
@@ -484,7 +484,7 @@
 |文件|字节|SHA-256|
 |---|---:|---|
 |[results/probes/cross.json](results/probes/cross.json)|863898|`258bb39a0d489d22ef13a161f6a96bd34e2ed432173d6d091f7d008a036f40cb`|
-|[results/probes/environment.json](results/probes/environment.json)|1109|`4776c97f7092a19bfcac9af4669280a5f5b41e66a9b16034f8f91a87b371fcb5`|
+|[results/probes/environment.json](results/probes/environment.json)|1109|`485675c539d336bb0b969561e1712d6f57f4d23b358ba5ad0c6cc44d708d3018`|
 |[results/probes/inputs.json](results/probes/inputs.json)|9754|`0a548496557e0f917dd9eee072b7f4ab5d97b0059904cba8cdfd6f18dcba63a6`|
 |[results/probes/live.json](results/probes/live.json)|1419956|`ef0a4da4817a505afd7ddfb969b3c754b090d023352eabbb34de045e1b5ca0df`|
 |[results/probes/repair.json](results/probes/repair.json)|652064|`faa61750125b80f9c5c3a5e8b6400fd5bba9854a6369e3e712d97f922cf35177`|
@@ -611,7 +611,7 @@
 |[tests/test_lt.py](tests/test_lt.py)|4024|`4f5e5a96384d6c34b7209f824314f0df06b8700dd4c7db1e4096a9891c92ff0e`|
 |[tests/test_online.py](tests/test_online.py)|1739|`2429c5f51b49a2f12a03bce1209a1ae3921488920299fc9418704296125e92f3`|
 |[tests/test_placement.py](tests/test_placement.py)|3064|`8f853718cb0d3521b54df9f195c219b79ce52db9c8dd0cc0e0251c4df62d976a`|
-|[tests/test_probes.py](tests/test_probes.py)|2117|`e47aeeb3a46b992fee00e20d02bb2634228a5c390d80e82b798d1cb4d55a6b82`|
+|[tests/test_probes.py](tests/test_probes.py)|2402|`214227379af2e238b43d983e3c0bf5b68187c33ebbab3ae672a8eb878f26f5a6`|
 |[tests/test_report.py](tests/test_report.py)|1386|`f61d5db5cfd283d7f25eb97b9c544dfa9218a25398bfc5d0af8e32f4d538bebb`|
 |[tests/test_risk.py](tests/test_risk.py)|2612|`d7654445e56e3e03208e1d5069413669447bc2f0d4c2bde1ad1bbf8487e8e4a1`|
 |[tests/test_shape.py](tests/test_shape.py)|5290|`223a6c493ca38687d2a723d0bc31b6efad1b670d1e4eb2bb2766a7907fbe275e`|

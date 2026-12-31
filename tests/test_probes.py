@@ -14,6 +14,13 @@ class Probes(unittest.TestCase):
     def test_archive(self):
         self.assertEqual(summary(), load("summary"))
 
+    def test_checksums(self):
+        root = Path(__file__).resolve().parents[1] / "results/probes"
+        for f, digest in load("environment")["sha256"].items():
+            self.assertEqual(
+                hashlib.sha256((root / f).read_bytes()).hexdigest(), digest
+            )
+
     def test_inputs(self):
         path = Path("build/probe-input.gz")
         if not path.exists():
