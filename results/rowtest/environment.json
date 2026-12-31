@@ -1,0 +1,28 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "version": "0.30.0",
+  "model": "Qwen2.5-0.5B-Instruct",
+  "setup_ms": 0.08490600001209714,
+  "mode": "0",
+  "study": "guardrows",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "seed": 3761,
+  "input_sha256": "7d2d3103fb93dac03c67848d3cc9093b5a0de106499b06fdd9b0dbfedf363a70",
+  "base": "0cc970f68a002e2e836460c33a40166f5ccb78aa",
+  "system": "WSL Ubuntu-22.04",
+  "sha256": {
+    "results/rowtest/history.json": "dc5bfdf788cf7a298504e8cd5bf99dfa097ed327ddbeaf6ff50f5988b42473db",
+    "results/rowtest/http.json": "6422946ba58820041f9d4d81a8cd5d97a7c82be97e371307f3de04355c9e9b65",
+    "results/rowtest/packed.json": "4baf1771db35c7eb40c54b04667e91ffa8ca3a2985b6adeb8aef1ef17d68ea51",
+    "results/rowtest/quality.json": "6a2c098b6ba71cfe8936db13caa41a637d0688bcaf883d6dce2f2a77275d0c2f",
+    "results/rowtest/rowqa.json": "76b96e1097c9a0b59a9432375c64894057150c4b97218a820e27ede24a018604",
+    "results/rowtest/summary.json": "7c68672a4d5f8a5f3750d9ea7a13e97f11039b596bd5d743e7f36fa7c3052706",
+    "results/rowtest/width.json": "b46847ea334daad20f38878aaba5e11c9cbdc4ad5e5f56de9f5461937509f5f0",
+    "build/guard-rowqa.gz": "3a6fddec76e518dd2b547b052bc5d243108db20d106fd834a28786bfc33c518a",
+    "results/kernel/arrivals.json": "fb9ebee66bb2a7c4aef509fd3c2f1652d520603a70234c621762a2e53ec8e201",
+    "results/guard/diag-small.json": "80b5cf4b39c01db87fc3c74ba14bcde6de79ea767dbad39e0dcf801903188008",
+    "results/guard/diag-wide.json": "b7f60b0b0dfa6a30ee5382274dd23c3954bafa4f596a5d602e40a07d9bd876c2",
+    "results/guard/diag.json": "28e31517b237d3cd69cfc64d421f5aae3af559d99835d034d395abd9d8f032c0"
+  }
+}

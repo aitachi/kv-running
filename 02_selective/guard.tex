@@ -38,3 +38,27 @@ Masked gate & 0 & 6 & 0 & 1.850\\
 \end{center}
 
 Among 30 reuse batches, masking saves twenty retries and reduces mean retry time per visit from 2936 to 677 ms. Client P95 falls by 53.42\% compared with the gate but remains 61.87\% above native. All four masked visits exceed every native visit. Even perfectly targeted full retries leave substantial cost here. This is neither a universal lower bound nor an online detector. The schedule uses fixed groups, no live production traffic, and no new independent questions. We do not infer a memory benefit from this contrast.
+
+\subsection{A fresh cohort and a width intervention}
+We test whether selecting fewer requests actually reduces service latency. CacheBlend~\cite{blend} recomputes selected token states across text chunks. Here we choose whole requests after exact-prefix reuse and score identity to a specified four-row cold path. These granularities and endpoints differ. We fix the earlier $1/64$ threshold and take the next 40 passages in the seeded SQuAD permutation. The 160 question IDs are disjoint from the earlier 160. This is a within-corpus test, with the same model, GPU and offsets as the masked experiment.
+
+Five arms run in shuffled and reversed orders per block (1600 HTTP requests). For each of 30 reuse batches, a buffered detector observes 32 gaps per row. If any gap is at most the threshold, we either retry the full batch or compact the flagged rows in order and splice their new outputs into the draft. Both arms transfer the gap table to the host. The early arm aborts at the first alarm and retries all four rows. Each cold call has a fresh cache namespace. The primary timing includes the first visit. The reverse-only column retains just the second visit per block as a sensitivity check.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+Arm & Retried rows & Redundant & Errors & P95 (s) & Reverse (s)\\ \hline
+Cold & 0 & 0 & 0 & 1.937 & 1.556\\
+Native & 0 & 0 & 5 & 1.264 & 1.111\\
+Whole batch & 104 & 99 & 0 & 4.412 & 4.661\\
+Compact & 37 & 32 & 8 & 4.826 & 3.973\\
+Early & 104 & 99 & 0 & 3.047 & 3.216\\
+\end{tabular}
+\end{center}
+
+The three gates make 26 retry calls each. Compaction selects all five discrepant requests but restores only two and changes five previously compatible outputs. Its first visit has P95 of 7.374 s. The ordering against whole-batch retry reverses in the sensitivity check. With only two arrival blocks we cannot infer a stable latency advantage. Early retry beats late whole-batch retry but loses to cold execution. All arms reach the same mean per-visit maximum allocated tensor memory (1129.10 MiB). The fixed KV pool and initial four-row calls remain in place.
+
+We also compute the maximum normalized word-overlap F1 over annotated answers, averaged over questions. The first nonempty decoded line gives 19.78 points for all arms. Using the full 32-token continuation instead gives 13.485 for compact and 13.480 for the others. Only three compact scores change under the latter extraction. The low absolute scores and extraction sensitivity limit quality claims. Exact compatibility and answer quality are distinct outcomes.
+
+\textbf{Follow-up intervention.} In a separate process we cold-replay the 26 flagged batches in randomized treatment order within each batch. Restoring the original four rows, cyclically rotating them, or replacing only unselected peers with the group's first-turn prompts yields zero differences among the 37 selected outputs in each condition. Compaction reproduces all eight differences exactly. Two occur even though the selected request retains its row index. The result implicates the compact execution geometry in this configuration. It does not identify a unique kernel. Selection was conditioned on the earlier alerts.
+
+\textbf{Repacking across batches.} In a third process we place the same 37 selected requests into ten calls of width four, adding three filler rows at the end. We test arrival-index order, its reverse and two seeded shuffles. All 37 outputs agree with the four-row cold reference in each ordering. The four replay totals are 2.803, 2.665, 2.499 and 2.368 s. The number of calls falls from 26 to $\lceil37/4\rceil=10$. Each order uses the same requests. This is an offline test with advance access to the selected queue. No client latency can be inferred from these totals. A deployable test must wait for compatible requests or pad at a deadline, charge that delay to the first waiting client and include cold-only routing as a baseline. The \href{https://github.com/aitachi/kv-running/tree/main/results/rowtest}{artifact} provides all selections, per-visit timings and counterexamples.

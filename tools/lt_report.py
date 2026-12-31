@@ -1091,6 +1091,39 @@ page(
 )
 src = "results/kernel/summary.json"
 
+src = "results/rowtest/summary.json"
+ma = p.read("rowtest/summary")["matched"]
+page(
+    "matched",
+    "控制分差后，隐藏误差越大越容易偏离吗？",
+    "每个首次偏离等权。对照来自其他前缀组，模型、输入长度和热路径分差相同。",
+    ["模型", "匹配 / 偏离", "正间隔", "状态二范数", "状态最大值", "分数最大值"],
+    [
+        [
+            label,
+            f"{v['pooled']['matched']} / {v['flips']}",
+            v["positive_margin"],
+            *v["pooled"]["concordance"],
+        ]
+        for key, label in [
+            ("diag-small", "Smol 135M"),
+            ("diag-wide", "Qwen 0.5B"),
+            ("diag", "14B AWQ"),
+        ]
+        for v in [ma[key]]
+    ],
+    [23, 201, 356, 482, 654, 820],
+    r"R=\mathbb{E}_i[\Pr(s_i>s_j\mid i)+0.5\Pr(s_i=s_j\mid i)]",
+    (
+        "解读",
+        "各列比较冷热路径差值。0.5 表示与同分差对照打平。0.5B 在 26 个偏离点上的二范数得分 0.556，进一步匹配解码步后只有 9 例，得分 0.472。",
+    ),
+    (
+        "限制",
+        "同一对照可重复使用。14B 只有 4 个偏离能配对，Smol 只有 2 个。依赖冷状态的离线指标不能用作在线认证。",
+    ),
+)
+src = "results/kernel/summary.json"
 page(
     "ledger",
     "哪些成果值得合并为论文？",

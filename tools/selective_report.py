@@ -646,4 +646,135 @@ def retry_control():
 
 retry_control()
 
+
+def rowtest():
+    arms = p.read("rowtest/summary")["service"]
+    title = "只重算高风险行，输出和响应时间会怎样？"
+    subtitle = "另一组 160 道问答，四人一批。误报按行统计，计时包括排队和返回。"
+    cols = ["方法", "重算行", "误报行", "偏离", "新增", "P95 秒", "峰值 MiB"]
+    rows = [
+        [
+            label,
+            int(a["rows"]),
+            int(a["false_rows"]),
+            len(a["errors"]),
+            len(a["new"]),
+            round(a["p95"] / 1000, 3),
+            round(a["peak"], 2),
+        ]
+        for k, label in [
+            ("cold", "全部冷算"),
+            ("native", "普通复用"),
+            ("batch", "整批重算"),
+            ("rows", "逐行缩批"),
+            ("early", "整批早停"),
+        ]
+        for a in [arms[k]]
+    ]
+
+    def paint():
+        p.header(title, subtitle)
+        table(cols, rows, [25, 190, 325, 454, 555, 685, 825], h=54, fs=18)
+
+    notes = [
+        (
+            "成本",
+            "三个门控都重试 26 批。缩批节省 67 行，仍需 26 次调用。第一轮缩批 P95 为 7.374 秒。只看两次反序轮，缩批为 3.973 秒，整批为 4.661 秒。",
+        ),
+        (
+            "输出",
+            "缩批选中全部 5 个偏离，修复 2 个，留下 3 个并新增 5 个。首行答案的词元 F1 对五种方法均为 19.78 分。序列一致性与答案质量需分别衡量。",
+        ),
+    ]
+    chapter(
+        "rowtest",
+        paint,
+        title,
+        subtitle,
+        [r"N_{\rm final}=N_{\rm native}-N_{\rm fixed}+N_{\rm new}"],
+        notes,
+        "results/rowtest/summary.json",
+    )
+    lines.extend(
+        [
+            "",
+            "## " + title,
+            "",
+            subtitle,
+            "",
+            "|" + "|".join(cols) + "|",
+            "|" + "---|" * 7,
+        ]
+    )
+    lines.extend("|" + "|".join(map(str, r)) + "|" for r in rows)
+    lines.extend(["", *(b for a, b in notes), ""])
+
+
+rowtest()
+
+
+def repack():
+    result = p.read("rowtest/summary")
+    counts = result["width"]["counts"]
+    title = "四行执行能否恢复缩批后改变的输出？"
+    sub = "同一批 37 条已选请求。前四组重放原批次，末组离线跨批拼接。"
+    headers = ["冷算控制", "调用数", "比较行数", "偏离数"]
+    rows = [
+        [label, 26, 37, counts[key]]
+        for key, label in [
+            ("original", "保留原批"),
+            ("rotate", "循环移动所有行"),
+            ("replace", "替换未选同伴"),
+            ("compact", "仅保留选中行"),
+        ]
+    ]
+    rows.append(
+        [
+            "跨批拼接，每轮",
+            result["packed"][0]["calls"],
+            37,
+            max(len(x["wrong"]) for x in result["packed"]),
+        ]
+    )
+
+    def draw():
+        p.header(title, sub)
+        table(headers, rows, [32, 385, 603, 825], h=52, fs=18)
+
+    notes = [
+        (
+            "控制",
+            "缩批后 8 条偏离全部重现，其中 2 条保持原行号。保持批宽为四时，换位置和替换同伴均无偏离。此处不能单独识别底层算子。",
+        ),
+        (
+            "拼批",
+            "37 行另补 3 行，顺序、逆序与两次洗牌均无偏离。四轮重复同一组请求。假设任务已到齐，未计入凑批等待，不据此推断线上加速。",
+        ),
+    ]
+    chapter(
+        "repack",
+        draw,
+        title,
+        sub,
+        [r"C=\lceil 37/4\rceil=10"],
+        notes,
+        "results/rowtest/summary.json",
+    )
+    lines.extend(
+        [
+            "",
+            "## " + title,
+            "",
+            sub,
+            "",
+            "|" + "|".join(headers) + "|",
+            "|" + "---|" * 4,
+        ]
+    )
+    lines.extend("|" + "|".join(map(str, r)) + "|" for r in rows)
+    lines.extend(["", *(b for a, b in notes), ""])
+
+
+repack()
+
 finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)

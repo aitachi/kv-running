@@ -10,7 +10,7 @@ from pathlib import Path
 from tokenizers import Tokenizer
 
 
-def build(root):
+def build(root, fresh=False):
     tok = Tokenizer.from_file(str(root / "Qwen2.5-0.5B-Instruct/tokenizer.json"))
 
     def ids(s):
@@ -49,6 +49,9 @@ def build(root):
             pool.append((c, q[:4]))
             seen.add(p["context"])
     random.Random(14433).shuffle(pool)
+    if fresh:
+        pool = pool[40:80]
+    name = "rowqa" if fresh else "qa"
     rows = []
     # Left pad context, left pad question for fixed width.
     blank = ids(" ")[0]
@@ -65,8 +68,10 @@ def build(root):
                 {"ps": ps, "keys": keys, "turn": t, "group": g, "l": 320, "s": 64}
             )
     blob = json.dumps(rows).encode()
-    Path("build/guard-qa.gz").write_bytes(gzip.compress(blob, mtime=0))
-    Path("results/guard/qa.json").write_bytes(
+    Path(f"build/guard-{name}.gz").write_bytes(gzip.compress(blob, mtime=0))
+    Path(
+        "results/rowtest/rowqa.json" if fresh else "results/guard/qa.json"
+    ).write_bytes(
         (
             json.dumps(
                 {
@@ -81,4 +86,4 @@ def build(root):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]))
+    build(Path(sys.argv[1]), "fresh" in sys.argv[2:])

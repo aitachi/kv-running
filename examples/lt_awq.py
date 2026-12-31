@@ -305,6 +305,8 @@ def run(model, src, dest, mode):
             "patches": len(undo),
             "gap": gap,
         }
+        if watch == "rows":
+            out["row_gaps"] = torch.stack(gaps).T.tolist()
         if early:
             out.update(halted=halted, steps=len(fired))
         if record:

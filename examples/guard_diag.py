@@ -35,6 +35,18 @@ def mixed(native, placed, attn, count, component):
 
 
 def diagnostics(study, data, call, compare, save, layers, head, report):
+    if study == "guardpackrows":
+        from guard_width import pack
+
+        return pack(data, call, save, report)
+    if study == "guardwidth":
+        from guard_width import evaluate
+
+        return evaluate(data, call, save, report)
+    if study == "guardrows":
+        from guard_rows import replay
+
+        return replay(data, call, save)
     if study == "guardoracle":
         from guard_oracle import replay
 
