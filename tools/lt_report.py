@@ -1052,6 +1052,45 @@ page(
     ),
 )
 src = "results/kernel/summary.json"
+src = "results/frontier/summary.json"
+fr = p.read("frontier/summary")["frontier"]
+page(
+    "gapfloor",
+    "只看最小分差，误报最多能降到哪里？",
+    "表内均为覆盖所有阳性时至少需要的误报批数。仅复用既有记录，未新增题目。",
+    ["题组与模型", "阳性", "阴性", "单阈值", "任意规则", "分长度阈值", "长度与分差"],
+    [
+        [
+            label,
+            x["positive"],
+            x["negative"],
+            x["fp"],
+            x["collision"],
+            x["shape_fp"],
+            x["shape_collision"],
+        ]
+        for k, label in [
+            ("small", "A  Smol 135M"),
+            ("wide", "A  Qwen 0.5B"),
+            ("new", "A  14B AWQ"),
+            ("test-wide", "B  Qwen 0.5B"),
+            ("hold14", "B  14B AWQ"),
+        ]
+        for x in [fr[k]]
+    ],
+    [24, 232, 328, 431, 552, 681, 836],
+    r"F_{\min}=\sum_{i:Y_i=0}\mathbf{1}\{G_i\in\{G_j:Y_j=1\}\}",
+    (
+        "证明",
+        "只读整批最小分差的确定性规则必须对相同输入作相同决定。命中所有阳性时，每个阳性所占的分差值对应的阴性都将报警。按长度分组同理。",
+    ),
+    (
+        "迁移",
+        "14B 从 A 转到 B，按长度分别取阈值时误报 20 批，检出 3 批。只对校准中出现过的阳性分差报警则误报 11 批，但漏掉 1 批。表中最优值依赖事后标签。",
+    ),
+)
+src = "results/kernel/summary.json"
+
 page(
     "ledger",
     "哪些成果值得合并为论文？",

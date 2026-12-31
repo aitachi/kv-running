@@ -35,6 +35,10 @@ def mixed(native, placed, attn, count, component):
 
 
 def diagnostics(study, data, call, compare, save, layers, head, report):
+    if study == "guardoracle":
+        from guard_oracle import replay
+
+        return replay(data, call, save, report)
     if study == "guardbound":
         from guard_bound import evaluate
 

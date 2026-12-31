@@ -23,3 +23,18 @@ The 0.5B and 14B AWQ runs used a 3070 Laptop and 3090 respectively. Only within-
 For fixed width four and at most 352 tokens per row, $4\lceil352/64\rceil=24$ pages suffice for live sequences before implementation reserves. We test 26 pages with a 384-token limit against 134 pages with the original limit. This is static provisioning. It cannot serve the longer prompts in the companion experiment. In separate processes we compare native reuse, cold execution, tie stopping and a transferred threshold ($1/64$ on 0.5B, $1/32$ on 14B). On 0.5B the threshold removes the seven discrepancies but triggers on 26 of 30 reuse batches, with 20 false alarms. Peak allocation falls from 1129.10 to 1048.60 MiB while its P95 moves from 2.728 to 2.775 s. On 14B, peak allocation drops from 11485.48 to 10173.48 MiB. Native P95 changes from 9.384 to 9.365 s, too small to infer a speed improvement. The transferred threshold incurs 17 false alarms without a single true error, raising short-pool P95 to 15.423 s. In both models, cold, native and early IDs match across capacity settings.
 
 The standard-pool native 0.5B P95 differed substantially between the two experiments (2.739 versus 1.064 s). We therefore report both, restrict comparisons to the corresponding runs and avoid attributing between-process timing shifts to memory alone. The six replays across both models and protocols comprise 7680 calls but only 160 question IDs. Artifacts are available in the \href{https://github.com/aitachi/kv-running/tree/main/results/guard}{replay archive}.
+
+\subsection{Suppressing redundant retries}
+We replay the same 160 SQuAD targets on one RTX 3070 Laptop GPU with vLLM 0.30.0 and Qwen2.5-0.5B. Each of two 80-client blocks visits four arms in shuffled order and then in reverse (1280 loopback requests). Each visit uses the same compressed arrivals and a fresh prefix namespace. We average the four within-visit 76th order statistics of 80 client times per arm. Counts collapse repeats. The monitor records the minimum gap across the complete draft. The gate retries the entire batch after 32 steps if the minimum is at most $1/64$. The masked gate additionally requires a discrepancy in the archived native versus cold comparison. This intervention has privileged information. We check draft and retry IDs against the archive.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+Arm & Errors & Retries & Redundant & P95 (s)\\ \hline
+Native & 7 & 0 & 0 & 1.143\\
+Monitor & 7 & 0 & 0 & 1.202\\
+Gate & 0 & 26 & 20 & 3.971\\
+Masked gate & 0 & 6 & 0 & 1.850\\
+\end{tabular}
+\end{center}
+
+Among 30 reuse batches, masking saves twenty retries and reduces mean retry time per visit from 2936 to 677 ms. Client P95 falls by 53.42\% compared with the gate but remains 61.87\% above native. All four masked visits exceed every native visit. Even perfectly targeted full retries leave substantial cost here. This is neither a universal lower bound nor an online detector. The schedule uses fixed groups, no live production traffic, and no new independent questions. We do not infer a memory benefit from this contrast.

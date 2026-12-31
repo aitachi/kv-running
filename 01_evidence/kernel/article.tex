@@ -607,6 +607,17 @@ This is a different intervention from freezing the complement of the prefix duri
 \paragraph{Reference compatibility.}
 Using vLLM's batch-invariant setting on A reproduced all its own cold sequences for both small models. Relative to default cold, 31 Qwen and 17 SmolLM2 sequences changed. Relative to default native reuse, cumulative generation time increased by 109.96\% and 135.73\%, respectively. On 44 paired 14B AWQ targets spanning the four lengths, the same internal agreement coexisted with five changes against default cold. The batch-invariant reuse calls took 136.27 s, 5.92 times the default native time on this subset. On 32B AWQ we tested one four-use group's first and second batch per length with 2 GiB of CPU offload. None of 11 reuse targets changed under either ordinary or packed reuse. The 512-token batch triggered unnecessarily at step four. This small transfer check does not assess detection sensitivity or resident GPU performance.
 
+\subsection{What can the minimum gap distinguish?}
+We now fix the recorded ordinary drafts from A and B. This analysis adds no test targets. Let $G_i$ be the minimum top-two gap across all rows and all 32 steps of a reuse batch, and let $Y_i$ indicate any sequence disagreement with default cold. This buffered feature can include steps after the first divergence. It is not the gap at the first wrong step.
+
+\textbf{Finite-sample proposition.} For any deterministic classifier of $G$ alone that flags every positive on this finite set, the least possible number of false alarms equals
+\[
+ \sum_{i:Y_i=0}\mathbf{1}\{G_i\in\{G_j:Y_j=1\}\}.
+\]
+Indeed every feature value occupied by a positive must be accepted in its entirety. Flagging exactly those values attains the bound. For the monotone family $G\le t$, the smallest feasible threshold is the maximum positive gap. With no positives we permit never flagging. Conditioning on length applies the same proof within each stratum. These are retrospective minima, without a population guarantee. The result does not constrain a rule observing a vector of gaps, trajectories or hidden features.
+
+For 14B on A, 55 of 77 clean batches are indistinguishable from at least one of seven positives under this scalar. Adding length reduces this number to 22, while separate monotone thresholds still require 43 false alarms. We then freeze the rules fitted to all of A and apply them to B, retrospectively and without retuning. The global threshold finds all three positives with 24 false alarms. Length-specific thresholds retain all three with 20 false alarms. Exact positive support by length reduces false alarms to eleven but misses one positive. On 0.5B the latter rule finds all eleven positives with 40 false alarms versus 47 for a global threshold. B has no SmolLM2 positives. These contrasts quantify the risk of treating sample separability as evidence of deployment safety.
+
 \section{Conclusion}
 The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The companion scheduling study shares earlier source batches and examines a different recovery policy.
 

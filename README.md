@@ -1,5 +1,21 @@
 # kv-running
 
+## 最小分差的识别能力与重算成本
+
+**研究一**　14B 首套 84 个复用批次中，若只看全批 32 步最小分差，任何确定性规则要覆盖 7 个偏离批次，就至少误报 55 个正常批次。加入长度后下界为 22。次套 42 批中，全局阈值与分长度阈值均检出 3 批，分别误报 24、20 批。按长度精确匹配历史正例分差只误报 11 批，却漏掉 1 批。下界仅针对已记录样本与指定特征，无法认证未来输出。
+
+[研究一论文](01_evidence/kernel/article.pdf) · [中文报告](01_evidence/kernel/kernel_zh.pdf)
+
+![研究一对照](01_evidence/kernel/figures/gapfloor.svg)
+
+**研究二**　在相同 160 道 SQuAD 题上新增 1,280 次本机 HTTP 请求。普通复用、仅监测、完整草稿门控、历史标签过滤的客户端 P95 均值分别为 1.143、1.202、3.971、1.850 秒，偏离题数分别为 7、7、0、0。过滤掉 20 批误报后仍需重算 6 批，P95 比普通复用高 61.87%。过滤依赖事先知道冷路径结果，仅用于诊断。
+
+[研究二论文](02_selective/article.pdf) · [中文报告](02_selective/selective_zh.pdf)
+
+![研究二对照](02_selective/figures/oracle.svg)
+
+[原始数据、复现与限制](results/frontier/)
+
 ## 提前终止与隐藏状态认证 · 两项研究复核
 
 [研究一英文稿](01_evidence/kernel/article.pdf) · [中文报告](01_evidence/kernel/kernel_zh.pdf) · [研究二英文稿](02_selective/article.pdf) · [调度报告](02_selective/selective_zh.pdf) · [复现与原始数据](results/guard/) · [历史证据总账](RESEARCH_LEDGER.md)

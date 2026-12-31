@@ -582,4 +582,68 @@ qachart(
     ],
 )
 
+
+def retry_control():
+    arms = p.read("frontier/summary")["http"]["arms"]
+    title = "只消除误报，延迟能否回到普通复用水平？"
+    subtitle = "同一张 RTX 3070 Laptop，0.5B 问答回放。每组四轮，先随机排序再反序。"
+    cols = ["策略", "偏离题数", "重试批", "误报批", "P95 秒", "完成秒"]
+    rows = [
+        [
+            label,
+            len(a["errors"]),
+            a["triggers"],
+            a["false"],
+            round(a["p95"] / 1000, 3),
+            round(a["span"] / 1000, 3),
+        ]
+        for k, label in [
+            ("native", "普通复用"),
+            ("monitor", "仅监测"),
+            ("gate", "完整草稿门控"),
+            ("oracle", "已知标签过滤"),
+        ]
+        for a in [arms[k]]
+    ]
+
+    def paint():
+        p.header(title, subtitle)
+        table(cols, rows, [27, 240, 395, 527, 675, 832], h=55, fs=18)
+
+    notes = [
+        (
+            "口径",
+            "160 道旧题共 1280 次回环请求。30 个复用批次去重计数。P95 为每轮 80 人第 76 位耗时的四轮均值。完成秒为最后一人完成时刻的均值。",
+        ),
+        (
+            "限制",
+            "用历史标签排除 20 批误报后，P95 比完整门控低 53.42%，但仍比普通复用高 61.87%。此诊断依赖冷路径答案，不能直接部署。",
+        ),
+    ]
+    chapter(
+        "oracle",
+        paint,
+        title,
+        subtitle,
+        [r"G\leq 1/64\quad\wedge\quad Y_{\rm archived}=1"],
+        notes,
+        "results/frontier/summary.json",
+    )
+    lines.extend(
+        [
+            "",
+            "## " + title,
+            "",
+            subtitle,
+            "",
+            "|" + "|".join(cols) + "|",
+            "|" + "---|" * 6,
+        ]
+    )
+    lines.extend("|" + "|".join(map(str, r)) + "|" for r in rows)
+    lines.extend(["", *(b for a, b in notes), ""])
+
+
+retry_control()
+
 finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)
