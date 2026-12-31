@@ -9,11 +9,18 @@ from pathlib import Path
 
 def make(root):
     from guard_qa import build
-    from tokenizers import Tokenizer
 
     target = Path("results/dispatch")
     target.mkdir(exist_ok=True)
     build(root, True, True)
+    convert(root, "next")
+    build_pairs()
+
+
+def convert(root, split):
+    from tokenizers import Tokenizer
+
+    target = Path("results/dispatch")
     d = json.loads(Path("build/stability/squad.json").read_bytes())
     lookup = {
         q["id"]: (p["context"], q["question"])
@@ -22,7 +29,7 @@ def make(root):
         for q in p["qas"]
     }
     tok = Tokenizer.from_file(str(root / "SmolLM2-135M-Instruct/tokenizer.json"))
-    data = json.loads(gzip.decompress(Path("build/guard-next.gz").read_bytes()))
+    data = json.loads(gzip.decompress(Path(f"build/guard-{split}.gz").read_bytes()))
     blank = tok.encode(" ", add_special_tokens=False).ids[0]
     truncated = set()
     for r in data:
@@ -37,8 +44,8 @@ def make(root):
             assert len(b) <= 64
             r["ps"][i] = ([blank] * 256 + a)[-256:] + [blank] * (64 - len(b)) + b
     blob = json.dumps(data).encode()
-    Path("build/guard-next-smol.gz").write_bytes(gzip.compress(blob, mtime=0))
-    (target / "next-smol.json").write_bytes(
+    Path(f"build/guard-{split}-smol.gz").write_bytes(gzip.compress(blob, mtime=0))
+    (target / f"{split}-smol.json").write_bytes(
         (
             json.dumps(
                 {
@@ -50,6 +57,9 @@ def make(root):
             + "\n"
         ).encode()
     )
+
+
+def build_pairs():
     for name in ("wide", "small"):
         rows = []
         for key in (name, "fresh-" + name):

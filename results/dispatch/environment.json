@@ -61,6 +61,17 @@
       ],
       "reverse": false
     },
+    "components.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardcomponent",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "b4d1884eb5913841094115b4c618266c2c13efd5c7dd5861ef23c761ebb794e1"
+    },
     "dir-7.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
       "model": "Qwen2.5-7B-Instruct-AWQ",
@@ -180,6 +191,28 @@
       ],
       "reverse": false
     },
+    "operators21.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardcomponent",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "b4d1884eb5913841094115b4c618266c2c13efd5c7dd5861ef23c761ebb794e1"
+    },
+    "pairs21.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardcomponent",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "b4d1884eb5913841094115b4c618266c2c13efd5c7dd5861ef23c761ebb794e1"
+    },
     "post7.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
       "model": "Qwen2.5-7B-Instruct-AWQ",
@@ -201,6 +234,74 @@
       ],
       "reverse": false,
       "risk_threshold": 0.03125
+    },
+    "protect21.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125,
+      "protect": true
+    },
+    "q32.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1f7f13d5f25b85e029983d98331561f193043a19bc08e636e802ebdd1d8556ca",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125,
+      "protect": false
+    },
+    "q64.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1f7f13d5f25b85e029983d98331561f193043a19bc08e636e802ebdd1d8556ca",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.015625
     },
     "queue.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
@@ -269,6 +370,96 @@
         "a700"
       ],
       "reverse": false
+    },
+    "s32.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125
+    },
+    "s32b.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 134,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125,
+      "protect": false
+    },
+    "s64b.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 134,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.015625,
+      "protect": false
+    },
+    "scheck.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125
     },
     "short.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
@@ -345,15 +536,55 @@
       "torch": "2.13.0+cu130",
       "cuda": "13.0",
       "input_sha256": "b4d1884eb5913841094115b4c618266c2c13efd5c7dd5861ef23c761ebb794e1"
+    },
+    "verify21.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardcomponent",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "0fe7ad787174c4fc2a04d3152144321ac5b93a3b05147cb9e3f2058c66f2ac60"
+    },
+    "wide21.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "SmolLM2-135M-Instruct",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1187cb532cd3a7c2c1e40c91d26212b4c54a2a6cbf1c28f04e2c83b51f90737f",
+      "pool": 134,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p700",
+        "l700"
+      ],
+      "reverse": true,
+      "risk_threshold": 0.03125,
+      "protect": true
     }
   },
   "sha256": {
+    "build/guard-verify21.gz": "5d7a2d6538d2d87f8eac57ad20e970a110fc768ff45cfed913b72f05e02a2926",
+    "results/dispatch/fail21.txt": "70048cff1097d2a43c08c7af8fa31408dc17b68dfa1125777e41fcd9bf7ac1f2",
+    "build/guard-audit-smol.gz": "6deb94e5175e6dbc2f2ae4a70c286d5ee239f6ae397db985a7fa216ddff65748",
     "build/guard-audit.gz": "ec0ad8c6b41acba90b840625a54916fe8e6ccbb410d112fa59fee23320053cb2",
     "build/guard-hold.gz": "d8f9efa66ca6d923eb6328ebbbc959fbe7e795212711efb78bc0d8ea117cd753",
+    "results/dispatch/ablation21.json": "5af086b97c85313af0956d18c56e612c405a527e18b2dc4e0bf9a94b9b491236",
+    "results/dispatch/audit-smol.json": "ed7872a7d97baa985cba190f40ef95b7b71cab685483926ab038f2a7292eebdc",
     "results/dispatch/audit.json": "23673efd080dd393466b81d6b9736333d9681e167ae707b8d659fd6ebc00513d",
     "results/dispatch/audit7.json": "c3827beb63067a335ee85a19c351f34dfad11a6caa519f4f54b3abda467c4496",
     "results/dispatch/bi.json": "0ef4d41c622f0897f79d0150dddac197171597aa79dea90fb1483eae5162e4c8",
     "results/dispatch/bi7.json": "4456ac79a3d401dfad19d09e9a8495a4acced3e3e53f6883da57079de32ac0ce",
+    "results/dispatch/components.json": "6e3aeea25bef66ba681b816151fc9e880cd93d13c10e33e1c780f51429b28850",
     "results/dispatch/dir-7.json": "fd2c7e21907790ce400b79238911353b620718213a155ef41e57a6920d863d9c",
     "results/dispatch/dir-q.json": "a6bf1626db3ca7dfcc636832a61bfd3270184c56d45f2882f8eccaaa40fcc6af",
     "results/dispatch/dir-s.json": "523b742d2bdcecf8c6517d9c2c22b3f966c6b60a1462cfb35257b11674bb139a",
@@ -367,12 +598,21 @@
     "results/dispatch/lane7.json": "e692dddfe48f1d6223b19935df65712dd2e087c7774878c5e1500fdc037b071f",
     "results/dispatch/next-smol.json": "bc6724b07fc6fb0bc800a3d4df616e8236cede7802c21219cbacdcb11356e26e",
     "results/dispatch/next.json": "a6af829cb1cd29e408fde7d6b23e88cddf581c22417ed86dfc5899ec39f5c006",
+    "results/dispatch/operators21.json": "14636cfaa8a823262e19b9b8bccd25a44c9b520fe16fb2a539b504ba8e95db88",
+    "results/dispatch/pairs21.json": "3ea55f6db53480fe3b22864de2330acd6e830a078a2015a8ee0e5fc00275ac40",
     "results/dispatch/post7.json": "2ef588f96204aeebd7465b986d2de02ad206df4f03a61c0850b39cf4d9cbb6a1",
+    "results/dispatch/protect21.json": "96c3797f737e6b9d75d47468caeb7dcddda170b23c74a535ce0ea321d8e45d47",
+    "results/dispatch/q32.json": "1946875e9ce7402b14c91a57472e512de1a85b280d9ac5f4be0b6dcd28f44d91",
+    "results/dispatch/q64.json": "ee445d72ec64ee549f0e30db7ed1433b3a37c0dc31a62d9b95fbebe052561dcf",
     "results/dispatch/queue.json": "54c732fd3646c06a7d8231a4d463542312622959beadcf7c7a013bfae14dc5e0",
     "results/dispatch/queue7.json": "f960d09498894ef248783876c6a7de00add4c9be0559976e54d84271d539ffa1",
     "results/dispatch/reduced.json": "e1e2d615eb45ca4ff34b2d38dcb5f7642ddfcf0adf7a207c756a0ab343584683",
     "results/dispatch/reserve.json": "1dcc0b00bef4246e8e6471558df4f92851454da2d9872c6cd81efc0fdff32ac4",
+    "results/dispatch/s32.json": "e9c46f05a20b35bf51a6ae1d1686ebcf27328efde445dc2295809ce85adbc0aa",
+    "results/dispatch/s32b.json": "da674447fa56ff89dc4997e4f45626cff17d932148c0d08778259a88d7a120db",
+    "results/dispatch/s64b.json": "4532d117b76d086a5cc40ba6cb6c64d798b8aa586a7dfc965e734afc52eea086",
     "results/dispatch/scale.json": "1f172433d6f92df37570b514cf3364273dc183cd4356aca4baba81dd3dfc2539",
+    "results/dispatch/scheck.json": "e6b16f9333f14c94f61cf4b173b20ac962bdc8e5fc6dda252a5ee768c1a4e82d",
     "results/dispatch/short.json": "01c4d5c09f0006196f6c6ceb016b819886c47c4e4c223429911ec5d945b265ca",
     "results/dispatch/smol.json": "40ad4714da662f07437ab00d5b528ecac7fb0cf5e7230d16800fbf42301bc0de",
     "results/dispatch/stop7.json": "f6eae99df5686287d077652ebfbcbf6a0cd01c1779d701549d9a86834538d906",
@@ -381,6 +621,9 @@
     "results/dispatch/trial-small.json": "bc99157f7f97073d8284056d6dfe796990d90855f02dae6bcc628727f7e091e1",
     "results/dispatch/trial-wide.json": "1a59cd3637175e0c05f45779ed297a81d1606df1fc6d38532b473042c1518261",
     "results/dispatch/trial.json": "069d55404439a75b58d835474bde82127acf3276403dc8600dd98385f24b25a5",
+    "results/dispatch/verify-meta21.json": "af9029d4f3f5b2ab87b60c8833db142f44feee93a827fa0a192a48030dcb7265",
+    "results/dispatch/verify21.json": "1832f10387544d7f04fa4fa9286fffd108b7b11481baf0b954efa23620e7d353",
+    "results/dispatch/wide21.json": "a5f47a817abe15114a8a8324fa2b0a491ac7770c78986a08ed355635c46fae83",
     "results/guard/diag.json": "28e31517b237d3cd69cfc64d421f5aae3af559d99835d034d395abd9d8f032c0",
     "results/guard/test-wide.json": "1461fa6df4e81b830f9499870b88094d5504961c2b14bb86ef1bf0901975f575",
     "results/kernel/arrivals.json": "fb9ebee66bb2a7c4aef509fd3c2f1652d520603a70234c621762a2e53ec8e201",
@@ -405,9 +648,12 @@
     "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
   },
+  "ablation_base": "97cd106",
   "followup_base": "066e1b6",
   "scale_base": "0fbb554",
   "incomplete_excluded": [
-    "dir-7.json"
+    "dir-7.json",
+    "s32.json",
+    "scheck.json"
   ]
 }

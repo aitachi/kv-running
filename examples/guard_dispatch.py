@@ -290,7 +290,9 @@ def service(src, base=None, cohort="next"):
     meta = read(cohort)
     limit = src.get("risk_threshold", 1 / 64)
     small = "Smol" in src["model"]
-    require(src["input_sha256"] == (read("next-smol") if small else meta)["sha256"])
+    require(
+        src["input_sha256"] == (read(cohort + "-smol") if small else meta)["sha256"]
+    )
     ids = [k for r in meta["rows"] for k in r["keys"]]
     old = [
         k

@@ -169,10 +169,19 @@ def run(model, src, dest, mode):
         torch.cuda.reset_peak_memory_stats()
         t = time.perf_counter()
         undo = []
+        visits = []
         count = len(ps) * (len(ps[0]) - hit)
         if patch:
             tag_shape = f"{full}/{count}"
-            choices = plans[tag_shape]
+            if study == "guardcomponent":
+                choices = {}
+                if isinstance(patch, tuple):
+                    slot_ids = torch.tensor(
+                        layout(len(ps), full // len(ps), hit, count // len(ps)),
+                        device="cuda",
+                    )
+            else:
+                choices = plans[tag_shape]
             if patch == "shift":
                 b = len(ps)
                 slots = torch.tensor(
@@ -181,11 +190,19 @@ def run(model, src, dest, mode):
                 )
             for i, group in enumerate(groups):
                 for key, mod in group.items():
+                    if isinstance(patch, dict) and (
+                        key not in patch["keys"]
+                        or not patch["lo"] <= i < patch["hi"]
+                    ):
+                        continue
                     if isinstance(patch, tuple):
                         component, lo, hi = patch
                         if key != "qkv" or not lo <= i < hi:
                             continue
-                        target, slots, direct = maps[tag_shape, key]
+                        if study == "guardcomponent":
+                            target, slots, direct = full, slot_ids, False
+                        else:
+                            target, slots, direct = maps[tag_shape, key]
                         if direct:
                             continue
                         from guard_diag import mixed
@@ -197,6 +214,7 @@ def run(model, src, dest, mode):
                             layers[i].self_attn,
                             count,
                             component,
+                            visits if study == "guardcomponent" else None,
                         )
                         continue
                     if patch in ("pack", "shift"):
@@ -212,11 +230,13 @@ def run(model, src, dest, mode):
                     target = full if lanes else choices[key][i]
                     if target != count:
                         undo.append((mod, mod.forward))
-                        if patch == "lanes":
+                        if patch == "lanes" or isinstance(patch, dict):
 
                             def placed(x, fn=mod.forward):
                                 if x.shape[0] != count:
                                     return fn(x)
+                                if study == "guardcomponent":
+                                    visits.append("lanes")
                                 b = len(ps)
                                 length = full // b
                                 real = count // b
@@ -303,7 +323,7 @@ def run(model, src, dest, mode):
             ids = [list(o.outputs[0].token_ids) for o in outputs]
             hits = [o.num_cached_tokens for o in outputs]
             halted = early and bool(fired[-1])
-            assert all(t == hit for t in hits)
+            assert all(t == hit for t in hits), (tag, hit, hits)
             if halted:
                 assert all(len(q) == len(fired) and q[-1] == marker for q in ids)
                 ids = [q[:-1] for q in ids]
@@ -341,6 +361,8 @@ def run(model, src, dest, mode):
         }
         if features:
             out["features"] = vec
+        if study == "guardcomponent":
+            out["visits"] = len(visits)
         if watch == "rows":
             out["row_gaps"] = torch.stack(gaps).T.tolist()
         if early:

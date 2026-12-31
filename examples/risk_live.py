@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -34,6 +35,7 @@ now = time.perf_counter
 
 def serve(prompts, arrivals, b, execute, schedule=None):
     inbox = queue.Queue()
+    aborted = threading.Event()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -43,7 +45,17 @@ def serve(prompts, arrivals, b, execute, schedule=None):
             i, p = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             reply = queue.Queue()
             inbox.put((i, p, reply))
-            answer = json.dumps(reply.get(timeout=360)).encode()
+            until = now() + 360
+            while True:
+                if aborted.is_set():
+                    self.send_error(503)
+                    return
+                try:
+                    answer = json.dumps(reply.get(timeout=0.5)).encode()
+                    break
+                except queue.Empty:
+                    if now() >= until:
+                        raise
             self.send_response(200)
             self.send_header("Content-Length", str(len(answer)))
             self.end_headers()
@@ -52,11 +64,13 @@ def serve(prompts, arrivals, b, execute, schedule=None):
     class Server(ThreadingHTTPServer):
         request_queue_size = 128
 
-    with Server(("127.0.0.1", 0), Handler) as srv:
+    with Server(("127.0.0.1", 0), Handler) as srv, ExitStack() as cleanup:
         thread = threading.Thread(
             target=srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
         )
         thread.start()
+        cleanup.callback(thread.join)
+        cleanup.callback(srv.shutdown)
 
         def send(i):
             time.sleep(max(0, start + arrivals[i] / 1000 - now()))
@@ -98,7 +112,11 @@ def serve(prompts, arrivals, b, execute, schedule=None):
                 def reply(idx, ids):
                     pending.pop(idx)[1].put(ids)
 
-                rows = schedule((receive, reply, clock))
+                try:
+                    rows = schedule((receive, reply, clock))
+                except BaseException:
+                    aborted.set()
+                    raise
             else:
                 for j in range(0, len(prompts), b):
                     keys = range(j, j + b)
@@ -113,8 +131,7 @@ def serve(prompts, arrivals, b, execute, schedule=None):
                     for (_, q), ids in zip(group, row["final"]):
                         q.put(ids)
             clients = [f.result() for f in futures]
-        srv.shutdown()
-        thread.join()
+
     if schedule is not None:
         return rows, [x[:2] for x in clients], [x[2] for x in clients]
     assert [c[2] for c in clients] == [x for r in rows for x in r["final"]]

@@ -77,6 +77,7 @@ def evaluate(data, call, save, report):
     report["pool"] = int(os.getenv("DISPATCH_POOL", "134"))
     limit = float(os.getenv("DISPATCH_LIMIT", "0.015625"))
     report["risk_threshold"] = limit
+    protect = report["protect"] = os.getenv("DISPATCH_PROTECT") == "1"
     report["arms"] = arms
     report["blocks"] = int(os.getenv("DISPATCH_BLOCKS", "2"))
     report["reverse"] = bool(int(os.getenv("DISPATCH_REVERSE", "1")))
@@ -107,6 +108,7 @@ def evaluate(data, call, save, report):
                 tag = None
                 j = 0
                 drafts = []
+                since_draft = 0
                 while j < 20 or pending:
                     # Deadline tested only at dispatch boundaries. Running calls cannot be preempted.
                     wait = deadline - (clock() - pending[0][1]) if pending else None
@@ -118,13 +120,17 @@ def evaluate(data, call, save, report):
                         if k.startswith("l")
                         else len(pending) >= 4
                     )
-                    if j < 20 and not full and (wait is None or wait > 0):
+                    if protect and j % 4 and since_draft:
+                        # Touch the active prefix before another full-width retry.
+                        ready = receive(4 * j, None)
+                    elif j < 20 and not full and (wait is None or wait > 0):
                         ready = receive(4 * j, wait)
                     if ready is None:
                         assert pending
                         batch, slots, ps = place(pending, k.startswith("l"))
                         when = clock()
                         retry = call(ps, f"{label}-retry-{len(retries)}", 32, 0, 1280)
+                        since_draft += 1
                         retries.append(
                             {
                                 "jobs": [x[0] for x in batch],
@@ -137,6 +143,7 @@ def evaluate(data, call, save, report):
                         for i, item in enumerate(batch):
                             reply(item[0], retry["ids"][slots[i]])
                         continue
+                    since_draft = 0
                     x = data[start + j]
                     assert ready == x["ps"]
                     hit = 256 if j % 4 and k != "cold" else 0

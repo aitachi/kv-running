@@ -1,5 +1,15 @@
 # 研究二　批次形状感知的选择性重算
 
+## 投影组合与缓存池保护
+
+[复现与反例](../results/dispatch/) · [增量汇总](../results/dispatch/ablation21.json)
+
+**研究二**　复用上轮 160 道问答，新增 9600 次有效回环 HTTP 调用。1/64 已检出 Qwen 0.5B 的 7 条和 SmolLM2 的 5 条偏离。提高到 1/32 只增加 15 和 22 条冗余报警。Smol 的 78 页无保护运行两次中断。限制相邻复用草稿之间最多插入一次重算后，78 页通过全部命中检查，原位重算偏离为零。相比同样保护的 134 页，峰值从 492.56 降至 413.81 MiB。78 页原位 P95 1.729 秒，高于普通复用 0.481 秒。两次失败不计入时延。
+
+![跨模型阈值](../02_selective/figures/cross21.svg)
+
+![小池保护](../02_selective/figures/protect21.svg)
+
 ## 首警停止与固定阈值迁移
 
 [复现步骤](../results/dispatch/) · [增量汇总](../results/dispatch/frontier20.json)

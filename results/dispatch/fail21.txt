@@ -1,0 +1,3 @@
+SmolLM2-135M-Instruct, 78 blocks, threshold 1/32. Both attempts stopped after three visits. Neither contributes timings.
+s32 [rank0]: AssertionError
+scheck [rank0]: AssertionError: ('pool-0-3-draft-4', 256, [0, 128, 128, 128])

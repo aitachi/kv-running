@@ -179,3 +179,24 @@ Lane & 6.5 & 5.5 & 19.990 & 0\\
 \end{tabular}
 \end{center}
 The two blocks have position counts $(1,5,1,2)$ and $(2,3,3,4)$. With unrestricted waiting, position preservation requires at least $5+4=9$ calls versus $3+3=6$ for compaction. We observe 13 and eight. Thus three calls of the five-call difference derive from the offline capacity constraint. The other two reflect the difference in excess calls over these lower bounds. No causal decomposition of latency follows. At equal peak allocation (5936.39 MiB), lane P95 is 50.05\% above native. These two visits do not support production tail estimates. No new backend or model is counted as replication. The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{archive} includes the 800 HTTP calls and an independent event audit.
+
+\subsection{Cross-model transfer and interference from retries}
+We repeat the 160 audit questions on Qwen2.5-0.5B and SmolLM2-135M. Retokenizing the passages for SmolLM2 requires no truncation. We keep 320 input tokens, 32 greedy steps, a 700 ms dispatch target and four-row grouping. Each process runs five policies in shuffled then reversed order on each of two 80-client blocks. We compare the mean of four client P95 values. The same question is counted only once per model. Cold and native outputs are checked across thresholds. Runs use separate processes and the thresholds are tested in opposite orders across models.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model and trigger & Selected & False & Cold & Native & Compact & Lane\\
+\midrule
+Qwen $1/64$ & 27 & 20 & 1.652 & 1.127 & 1.966 & 2.413\\
+Qwen $1/32$ & 42 & 35 & 1.468 & 1.073 & 2.395 & 2.614\\
+Smol $1/64$ & 40 & 35 & 0.472 & 0.449 & 1.107 & 1.460\\
+Smol $1/32$ & 62 & 57 & 0.432 & 0.472 & 1.251 & 1.635\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last four columns give seconds. Of 120 reused rows, native changes seven and five respectively. Both compact and lane recovery remove all observed differences at both thresholds. The 37 additional model--request alarms from raising the threshold are all redundant. The same IDs yielded no differences on 7B. Thus the observed value of preserving positions depends on model and workload. Qwen uses 78 pages, Smol uses 134 in this table.
+
+\textbf{Failure retained.} Two initial Smol runs at $1/32$ and 78 pages stop on a cache-hit assertion after three completed visits. The instrumented repeat expects 256 cached tokens per row and obtains $(0,128,128,128)$ during the lane policy. We exclude both incomplete files from latency estimates. We now propagate scheduler failures to waiting clients instead of waiting for their normal timeout.
+
+\textbf{Intervention.} Permit at most one recovery call between adjacent drafts of the same four-turn group. This prioritizes touching the prefix even if a retry is due. At 134 pages the mean lane P95 changes from 1.635 to 1.765 s, with 7.0 versus 8.5 late rows per visit. With protection at 78 pages the run completes, preserves all expected hits and output IDs, and peaks at 413.81 versus 492.56 MiB. Lane P95 is 1.729 s with 9.5 late rows. Compact P95 is 1.308 s and native is 0.481 s. The capacity saving applies to native as well. Timing variation affects queue composition. These observations support interference as a hypothesis but do not establish the eviction mechanism or a general residency guarantee. The six complete configurations add 9600 HTTP calls and no new target IDs.

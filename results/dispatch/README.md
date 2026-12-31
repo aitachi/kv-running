@@ -106,3 +106,31 @@ python -m unittest discover -s tests
 ~~~
 
 [首警停止](stop7.json) · [新题元数据](audit.json) · [客户端回放](audit7.json) · [逐组结果](frontier20.json)
+
+## 分量、算子及跨模型队列复验
+
+同一张 RTX 3070 Laptop，vLLM 0.30.0，PyTorch / CUDA 版本和原始文件摘要在 [环境记录](environment.json)。按 97cd106 的方法生成 trial-wide、dir-wide、audit 后，沿用前述 ROOT、Q、S、R 和 run_queue。先在 C 组检查 K/V 和算子，再补齐缺少的四个双算子组合。B 组使用归档问题的子集。两组不是本轮新采集的数据。以下命令在独立副本执行，避免覆盖归档。
+
+~~~bash
+python -c 'from examples.guard_cohort import convert;from pathlib import Path;import sys;convert(Path(sys.argv[1]),"audit")' "$ROOT"
+python -c 'from pathlib import Path;import gzip,json;d=json.loads(gzip.decompress(Path("build/guard-dir-wide.gz").read_bytes()))[56:];Path("build/guard-verify21.gz").write_bytes(gzip.compress(json.dumps(d).encode(),mtime=0))'
+KV_ROWS=guardcomponent python examples/lt_awq.py "$Q" build/guard-trial-wide.gz "$R/components.json" 0
+KV_ROWS=guardcomponent COMPONENT_OP=1 python examples/lt_awq.py "$Q" build/guard-trial-wide.gz "$R/operators21.json" 0
+KV_ROWS=guardcomponent COMPONENT_OP=2 python examples/lt_awq.py "$Q" build/guard-trial-wide.gz "$R/pairs21.json" 0
+KV_ROWS=guardcomponent COMPONENT_OP=2 python examples/lt_awq.py "$Q" build/guard-verify21.gz "$R/verify21.json" 0
+arms=cold,native,early,p700,l700
+DISPATCH_LIMIT=0.015625 run_queue "$Q" audit q64 78 1 "$arms" 0
+DISPATCH_LIMIT=0.03125 run_queue "$S" audit-smol s32b 134 1 "$arms" 0
+DISPATCH_LIMIT=0.015625 run_queue "$S" audit-smol s64b 134 1 "$arms" 0
+DISPATCH_LIMIT=0.03125 run_queue "$Q" audit q32 78 1 "$arms" 0
+DISPATCH_PROTECT=1 DISPATCH_LIMIT=0.03125 run_queue "$S" audit-smol protect21 78 1 "$arms" 0
+DISPATCH_PROTECT=1 DISPATCH_LIMIT=0.03125 run_queue "$S" audit-smol wide21 134 1 "$arms" 0
+python -m examples.guard_ablation21
+python -m unittest discover -s tests
+~~~
+
+**失败复核**　SmolLM2、78 页、1/32、关闭保护，其他参数同 protect21。首次运行及带详细断言的重试均只完成三次访问，见 [首次记录](s32.json)、[重试](scheck.json)、[报错](fail21.txt)。后者观测到预期 256 个命中变为 0/128/128/128。原始 HTTP 处理在调度抛错后可能等待 360 秒，已加入中止通知和服务线程清理。保护规则在同一前缀组相邻草稿之间最多允许插入一次重算。不同进程的延迟会受到负载波动影响。失败组不计入 9600 次完整 HTTP 请求。
+
+**口径**　每一档服务配置为两块 80 个客户端、5 个策略、正反顺序各一次。复用 120 行，每组使用相同 160 个题号。Smol 重新分词，无文段截断。固定槽位与紧凑排布的选择集合相同。延迟采用四次访问各自客户端 P95 的均值。原始运行没有额外题目。第一篇的时长仅计 42 次后缀生成调用，不含已建立的前缀。通过实际执行次数检查干预钩子，逐项核对普通及冷输出、命中长度与历史结果。
+
+[分量](components.json) · [算子](operators21.json) · [双算子](pairs21.json) · [B 组复验](verify21.json) · [保护组](protect21.json) · [大池控制](wide21.json) · [全部汇总](ablation21.json)

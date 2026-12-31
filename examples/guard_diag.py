@@ -7,13 +7,15 @@ from pathlib import Path
 from guard_run import cap_prefix, run_one
 
 
-def mixed(native, placed, attn, count, component):
+def mixed(native, placed, attn, count, component, visits=None):
     q, v = attn.q_size, attn.kv_size
 
     def forward(x):
         y, b = native(x)
         if x.shape[0] != count:
             return y, b
+        if visits is not None:
+            visits.append(component)
         z, _ = placed(x)
         assert y.shape == z.shape and y.shape[1] == q + 2 * v
         if component == "adaptive":
@@ -35,6 +37,10 @@ def mixed(native, placed, attn, count, component):
 
 
 def diagnostics(study, data, call, compare, save, layers, head, report):
+    if study == "guardcomponent":
+        from guard_component import evaluate
+
+        return evaluate(data, call, save, layers, report)
     if study == "guarddirection":
         from guard_direction import evaluate
 

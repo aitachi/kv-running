@@ -1369,6 +1369,114 @@ page(
     ),
 )
 
+src = "results/dispatch/ablation21.json"
+ablation = p.read("dispatch/ablation21")
+for code, key, title, legend, labels in [
+    (
+        "kv21",
+        "component",
+        "恢复 K 或 V 能修复首个偏离吗？",
+        "同一数学题 C 组，138 条复用请求，42 次后缀调用。时长不含预先建立缓存、冷标签与调度。",
+        [
+            ("native", "普通复用"),
+            ("k", "只换 K"),
+            ("v", "只换 V"),
+            ("kv", "K 与 V"),
+            ("front", "前十二层 KV"),
+            ("back", "后十二层 KV"),
+            ("adaptive", "逐位置择一"),
+            ("lanes", "全部投影"),
+        ],
+    ),
+    (
+        "op21",
+        "operators",
+        "哪些线性投影改变了最终输出？",
+        "Qwen2.5-0.5B，原有 9 条偏离。列出全部单项、模块和逐项去除。峰值为框架分配量。",
+        [
+            (k, k)
+            for k in [
+                "native",
+                "qkv",
+                "o",
+                "up",
+                "down",
+                "qkv+o",
+                "up+down",
+                "qkv+up+down",
+                "o+up+down",
+                "qkv+o+up",
+                "qkv+o+down",
+                "lanes",
+            ]
+        ],
+    ),
+]:
+    page(
+        code,
+        title,
+        legend,
+        ["干预", "恢复", "新增", "剩余偏离", "后缀秒", "峰值 MiB"],
+        [
+            [
+                label,
+                len(x["fixed"]),
+                len(x["introduced"]),
+                len(x["errors"]),
+                x["suffix_s"],
+                round(x["peak"], 2),
+            ]
+            for k, label in labels
+            for x in [ablation[key][k]]
+        ],
+        [26, 286, 405, 521, 709, 848],
+        r"E_{\rm final}=9-N_{\rm fixed}+N_{\rm new}",
+        (
+            "方法",
+            "按原行号将后缀投影输入放回原矩阵，前缀缓存保持普通路径。逐位置规则选择最大绝对变化更大的 K 或 V。完整投影另含查询、注意力输出及前馈层。",
+        ),
+        (
+            "范围",
+            "两轮使用相同题号。逐次核对钩子实际执行数、前缀命中和冷、热基线。仅报告输出序列，不能从输出一致推断内部张量相同。",
+        ),
+    )
+
+page(
+    "pairs21",
+    "两类投影能否替代全投影恢复？",
+    "Qwen2.5-0.5B 两组历史数学题，每组 138 条复用。后缀耗时不包含建缓存和请求排队。",
+    ["组别", "恢复内容", "修复", "新增", "偏离", "后缀秒", "峰值 MiB"],
+    [
+        [
+            g,
+            label,
+            len(x["fixed"]),
+            len(x["introduced"]),
+            len(x["errors"]),
+            x["suffix_s"],
+            round(x["peak"], 2),
+        ]
+        for g, key in [("C", "pairs"), ("B", "verify")]
+        for k, label in [
+            ("native", "普通复用"),
+            ("down", "前馈下投影"),
+            ("o+down", "注意力输出与下投影"),
+            ("lanes", "全投影"),
+        ]
+        for x in [ablation[key][k]]
+    ],
+    [25, 121, 395, 512, 620, 743, 862],
+    r"S=\{W_O,W_{\rm down}\}",
+    (
+        "组合",
+        "C 组枚举四类投影的 16 种子集。全部无偏离的四种组合都同时含注意力输出和前馈下投影。仅恢复下投影会新增 math-6865 偏离。",
+    ),
+    (
+        "限制",
+        "只在当前批宽、GPU、后端与模型上干预。两组均为历史题，不具备新题盲测的独立性。后缀时间下降只相对全投影成立。",
+    ),
+)
+
 page(
     "ledger",
     "哪些成果值得合并为论文？",

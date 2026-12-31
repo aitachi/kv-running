@@ -793,7 +793,9 @@ def queue_panels():
             subtitle,
             [formula],
             notes,
-            "results/dispatch/frontier20.json"
+            "results/dispatch/ablation21.json"
+            if key.endswith("21")
+            else "results/dispatch/frontier20.json"
             if key == "audit20"
             else "results/dispatch/scale.json"
             if key.endswith("19")
@@ -1076,6 +1078,78 @@ def queue_panels():
             (
                 "分解",
                 "原位与紧凑策略累计调用 13 次和 8 次。其中 3 次差距由离线最少调用数决定，另 2 次来自两种策略超出各自下限的差值。不能据此分解延迟或推断召回率。",
+            ),
+        ],
+    )
+
+    ab = p.read("dispatch/ablation21")
+    panel(
+        "cross21",
+        "提高阈值能否跨模型改善检出？",
+        "同 160 题，每组 120 条复用，两个到达块各正反执行一次。P95 取四次访问均值，单位为秒。",
+        ["模型", "阈值", "选中", "冗余", "漏检", "普通", "紧凑", "原位"],
+        [
+            [
+                label,
+                "1/" + d,
+                len(v["selected"]),
+                len(v["redundant"]),
+                len(v["missed"]),
+                *[
+                    round(v["arms"][k]["p95"] / 1000, 3)
+                    for k in ("native", "p700", "l700")
+                ],
+            ]
+            for model, label in [("q", "Qwen 0.5B"), ("s", "Smol 135M")]
+            for d in ("64", "32")
+            for v in [ab["service"][model][d]]
+        ],
+        [25, 205, 322, 423, 531, 644, 763, 882],
+        r"F_{1/64}\subseteq F_{1/32}",
+        [
+            (
+                "结论",
+                "普通复用在两个模型各有 7 条和 5 条偏离。两种调度都恢复全部。提高阈值只新增 15 和 22 条冗余报警。本组使用固定 700 毫秒目标。",
+            ),
+            (
+                "边界",
+                "Qwen 用 78 页，Smol 用 134 页。同一模型逐题核对普通和冷输出。跨模型分词不同，未截断文段。相同题号曾用于 7B，不能视作独立新问题。",
+            ),
+        ],
+    )
+    panel(
+        "protect21",
+        "小缓存池如何保留下一批的可复用前缀？",
+        "SmolLM2，1/32。重算占用新页。每个四轮组内，下一次复用前最多允许插入一次重算。",
+        ["规则", "页数", "重算次", "超时行", "P95 秒", "峰值 MiB", "偏离"],
+        [
+            [
+                label,
+                pages,
+                x["calls"],
+                x["over"],
+                round(x["p95"] / 1000, 3),
+                round(x["peak"], 2),
+                len(x["errors"]),
+            ]
+            for pages, data in [
+                (134, ab["service"]["s"]["32"]["arms"]),
+                ("134*", ab["wide"]),
+                ("78*", ab["protect"]),
+            ]
+            for k, label in [("native", "普通复用"), ("p700", "紧凑"), ("l700", "原位")]
+            for x in [data[k]]
+        ],
+        [26, 201, 316, 458, 589, 720, 910],
+        r"N_{\rm retry}(D_i,D_{i+1})\leq 1",
+        [
+            (
+                "反例",
+                "无保护的 78 页原位运行两次中断。复测中本应各命中 256 词元，实际为 0、128、128、128。两次失败均保留，不计算完整延迟。",
+            ),
+            (
+                "权衡",
+                "星号表示限制连续重算。分进程测试，不能排除运行波动。超时行指每轮超过软等待目标的平均请求数。未证明任意到达条件下均能保护前缀。",
             ),
         ],
     )
