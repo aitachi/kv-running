@@ -44,6 +44,10 @@ def evaluate(data, call, save, head, report):
     import torch
 
     assert len(data) in (112, 56)
+    if os.getenv("DIR_STOP") == "1":
+        from guard_stop import evaluate as run_stop
+
+        return run_stop(data, call, save, report)
     if os.getenv("DIR_FROZEN"):
         base = json.loads(Path(os.environ["DIR_FROZEN"]).read_bytes())
         assert all(base[k] == report[k] for k in ("model", "torch", "gpu", "version"))

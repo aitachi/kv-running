@@ -1301,6 +1301,74 @@ page(
     ),
 )
 
+src = "results/dispatch/frontier20.json"
+follow = p.read("dispatch/frontier20")
+stop = follow["stop"]
+page(
+    "stop20",
+    "出现首个报警就停止，能节省多少？",
+    "7B AWQ 复测原 B 组，按组打乱执行顺序。计入建缓存、生成、检测和实际重试。复用 42 批。",
+    ["策略", "草稿步数", "重算批", "冗余批", "偏离", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            v["steps"],
+            v["calls"],
+            v["redundant"],
+            v["errors"],
+            v["total_s"],
+            round(v["peak"], 2),
+        ]
+        for k, label in [
+            ("native", "普通复用"),
+            ("full", "完整草稿"),
+            ("early", "首警停止"),
+        ]
+        for v in [stop[k]]
+    ],
+    [27, 192, 346, 475, 602, 712, 858],
+    r"\tau=\min(\{t:\min_i g_{i,t}\leq 1/64\}\cup\{32\})",
+    (
+        "干预",
+        "同一模型使用相同阈值。首警停止丢弃终止标记并重新执行整批。将实际输出前缀、首次报警步和冷参考逐一核对。步数按批内同步解码步计，包含触发步。",
+    ),
+    (
+        "解读",
+        f"首警停止相对完整草稿耗时变化 {stop['early']['vs_full'][0]:+.2f}%，相对普通复用 {stop['early']['vs_native'][0]:+.2f}%。同一进程内只有 14 个前缀组，不能推断跨设备收益。",
+    ),
+)
+page(
+    "mono20",
+    "方向信息能把重算压到多少批？",
+    "每行均为相同草稿的离线审计。数字依次为只用分差、再加方向归一化分差、再加第三名间隔。",
+    ["测试集", "首次偏离", "校准后报警批", "三维漏批", "事后下限"],
+    [
+        [
+            label,
+            v["calibrated1"]["flips"],
+            " / ".join(str(v[f"calibrated{i}"]["triggered"]) for i in (1, 2, 3)),
+            v["calibrated3"]["missed_batches"],
+            " / ".join(str(v[f"retrospective{i}"]["triggered"]) for i in (1, 2, 3)),
+        ]
+        for k, label in [
+            ("dir-q", "Qwen 0.5B B"),
+            ("trial", "Qwen 0.5B C"),
+            ("dir7", "Qwen 7B B"),
+        ]
+        for v in [follow["frontier"][k]]
+    ],
+    [27, 234, 417, 650, 817],
+    r"D(F)=\bigcup_{f\in F}\{x:x_i\leq f_i,\ \forall i\}",
+    (
+        "条件",
+        "只考虑逐步无记忆、间隔变小不会取消报警、要求在首次分歧点报警的规则。所有可行集合都包含各首次分歧点向下延伸的区域，取并集可达下限。",
+    ),
+    (
+        "边界",
+        "下限使用测试标签，不能作为部署结果。冻结三维规则在 7B 和 0.5B C 组各漏一批。Smol 无正例，无法验证检出率。",
+    ),
+)
+
 page(
     "ledger",
     "哪些成果值得合并为论文？",

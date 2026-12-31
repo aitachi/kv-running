@@ -3,6 +3,28 @@
   "platform": "WSL Ubuntu-22.04",
   "OMP_NUM_THREADS": 2,
   "runs": {
+    "audit7.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-7B-Instruct-AWQ",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guardshort",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "1f7f13d5f25b85e029983d98331561f193043a19bc08e636e802ebdd1d8556ca",
+      "pool": 78,
+      "blocks": 2,
+      "arms": [
+        "cold",
+        "native",
+        "early",
+        "p2500",
+        "l2500"
+      ],
+      "reverse": false,
+      "risk_threshold": 0.03125
+    },
     "bi.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
       "model": "Qwen2.5-0.5B-Instruct",
@@ -290,6 +312,18 @@
       ],
       "reverse": false
     },
+    "stop7.json": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "model": "Qwen2.5-7B-Instruct-AWQ",
+      "version": "0.30.0",
+      "mode": "0",
+      "study": "guarddirection",
+      "seed": 3761,
+      "torch": "2.13.0+cu130",
+      "cuda": "13.0",
+      "input_sha256": "42bfba39dfd2f62975783d87bef38104878508fee974bf63acea25327e5d3023",
+      "risk_threshold": 0.015625
+    },
     "tail.json": {
       "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
       "model": "Qwen2.5-0.5B-Instruct",
@@ -314,13 +348,17 @@
     }
   },
   "sha256": {
+    "build/guard-audit.gz": "ec0ad8c6b41acba90b840625a54916fe8e6ccbb410d112fa59fee23320053cb2",
     "build/guard-hold.gz": "d8f9efa66ca6d923eb6328ebbbc959fbe7e795212711efb78bc0d8ea117cd753",
+    "results/dispatch/audit.json": "23673efd080dd393466b81d6b9736333d9681e167ae707b8d659fd6ebc00513d",
+    "results/dispatch/audit7.json": "c3827beb63067a335ee85a19c351f34dfad11a6caa519f4f54b3abda467c4496",
     "results/dispatch/bi.json": "0ef4d41c622f0897f79d0150dddac197171597aa79dea90fb1483eae5162e4c8",
     "results/dispatch/bi7.json": "4456ac79a3d401dfad19d09e9a8495a4acced3e3e53f6883da57079de32ac0ce",
     "results/dispatch/dir-7.json": "fd2c7e21907790ce400b79238911353b620718213a155ef41e57a6920d863d9c",
     "results/dispatch/dir-q.json": "a6bf1626db3ca7dfcc636832a61bfd3270184c56d45f2882f8eccaaa40fcc6af",
     "results/dispatch/dir-s.json": "523b742d2bdcecf8c6517d9c2c22b3f966c6b60a1462cfb35257b11674bb139a",
     "results/dispatch/dir7.json": "2c45ce1752f15df3065cb6712c1f17bf4c9d31c1a692bb29fddb2760899818da",
+    "results/dispatch/frontier20.json": "451e2dea5143c88999bbc61816519871383dfa58f8d54505b3ae9d0680df8dad",
     "results/dispatch/full7.json": "ceff66c3bf7c7065d85e8255c45559ae7306afbccc7e534a3cc56ff2cc8d3b8e",
     "results/dispatch/geometry7.json": "1a3d493b7c5a3633371f442643d556de089c159511a10bf81c3f4e8d0da64101",
     "results/dispatch/head14.json": "58078b00332d7ea43079da1ea69f7f4f385395d2c39f4cd47769f4998acff365",
@@ -337,6 +375,7 @@
     "results/dispatch/scale.json": "1f172433d6f92df37570b514cf3364273dc183cd4356aca4baba81dd3dfc2539",
     "results/dispatch/short.json": "01c4d5c09f0006196f6c6ceb016b819886c47c4e4c223429911ec5d945b265ca",
     "results/dispatch/smol.json": "40ad4714da662f07437ab00d5b528ecac7fb0cf5e7230d16800fbf42301bc0de",
+    "results/dispatch/stop7.json": "f6eae99df5686287d077652ebfbcbf6a0cd01c1779d701549d9a86834538d906",
     "results/dispatch/summary.json": "b45d1b97f273c09786b1a891916ec83d6b81872b61d51a2987f3ee04cbf35191",
     "results/dispatch/tail.json": "b46397289cea2dee7595be39ba4ab77cca3b12ada61f15dd2c07c138e2bd954b",
     "results/dispatch/trial-small.json": "bc99157f7f97073d8284056d6dfe796990d90855f02dae6bcc628727f7e091e1",
@@ -366,6 +405,7 @@
     "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
   },
+  "followup_base": "066e1b6",
   "scale_base": "0fbb554",
   "incomplete_excluded": [
     "dir-7.json"

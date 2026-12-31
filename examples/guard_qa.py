@@ -51,14 +51,18 @@ def build(root, fresh=False, next_set=False):
     random.Random(14433).shuffle(pool)
     if fresh:
         pool = (
-            pool[120:160]
+            pool[160:200]
+            if next_set == "audit"
+            else pool[120:160]
             if next_set == "hold"
             else pool[80:120]
             if next_set
             else pool[40:80]
         )
     name = (
-        "hold"
+        "audit"
+        if next_set == "audit"
+        else "hold"
         if next_set == "hold"
         else "next"
         if next_set
@@ -107,5 +111,9 @@ if __name__ == "__main__":
     build(
         Path(sys.argv[1]),
         "fresh" in sys.argv[2:],
-        "hold" if "hold" in sys.argv[2:] else False,
+        "audit"
+        if "audit" in sys.argv[2:]
+        else "hold"
+        if "hold" in sys.argv[2:]
+        else False,
     )

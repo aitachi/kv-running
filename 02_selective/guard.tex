@@ -161,3 +161,21 @@ Lane 2500 & 5.5 & 18.696 & 0 & 0\\
 All 4320 client calls on 7B reuse just 320 question IDs. Deployment under continuous batching, long prompts and unmodified production arrivals remains untested in this experiment.
 
 Increasing the threshold selects 18 rows instead of 11. Compact retries correct the original error but introduce two others. Lane dispatch avoids both, at a P95 premium of 41.29\% over native. Its 0.119 s advantage over early whole-batch retry is too small to establish a reliable speed difference with only two visits.
+
+\subsection{Prospective cost of the revised trigger on further questions}
+Before running a further cohort we fixed $1/32$, a 2500 ms target, the same five arms, 78 pages and the same block order generator. The next 40 eligible shuffled passages supply 160 question IDs excluded from the four earlier QA splits. This is a new target set with the same tokenizer, arrival profile and fixed four-row grouping. No arm differs from the frozen cohort's own cold outputs, including native. The result tests false-positive cost, without information about recall. There are 120 reused rows, so the 21 false alarms correspond to 17.5\% of eligible rows and 100\% of selected rows.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Calls per block & Late rows & P95 (s) & Errors\\
+\midrule
+Cold & 0 & -- & 20.648 & 0\\
+Native & 0 & -- & 13.323 & 0\\
+Whole batch early & 7.5 & -- & 19.580 & 0\\
+Compact & 4.0 & 3.0 & 17.407 & 0\\
+Lane & 6.5 & 5.5 & 19.990 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two blocks have position counts $(1,5,1,2)$ and $(2,3,3,4)$. With unrestricted waiting, position preservation requires at least $5+4=9$ calls versus $3+3=6$ for compaction. We observe 13 and eight. Thus three calls of the five-call difference derive from the offline capacity constraint. The other two reflect the difference in excess calls over these lower bounds. No causal decomposition of latency follows. At equal peak allocation (5936.39 MiB), lane P95 is 50.05\% above native. These two visits do not support production tail estimates. No new backend or model is counted as replication. The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{archive} includes the 800 HTTP calls and an independent event audit.

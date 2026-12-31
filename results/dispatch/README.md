@@ -92,3 +92,17 @@ python -m unittest discover -s tests
 **事后探索**　看到第 87 号漏检后，将阈值提高到 1/32，再跑同一批新题。普通复用 P95 13.232 秒、偏离 1 条；整批早停 P95 18.814 秒、偏离 0 条；紧凑 2500 ms P95 17.398 秒、偏离 2 条；原位 2500 ms P95 18.696 秒、偏离 0 条。这组结果不能代替独立盲测。
 
 [事后复测](post7.json) · [第一篇逐步消融与界的推导](../../01_evidence/kernel/article.pdf)
+
+## 后续复核 · 固定阈值和首警停止
+
+沿用上面的模型、环境和 run_queue。先生成相同的 reduced 输入及 dir7 参考。新问题选择种子 14433 打乱后下标 160 至 199 的合格段落。服务端到达和分组不变。first_alarm 中 33 表示未报警。单调规则使用固定草稿检测，不提供实测服务时间。第一篇计时按四轮前缀组配对，第二篇分别取两块的 P95 再平均。
+
+~~~bash
+python examples/guard_qa.py "$ROOT" fresh audit
+DISPATCH_LIMIT=0.03125 run_queue "$M" audit audit7 78 0 cold,native,early,p2500,l2500 0
+KV_ROWS=guarddirection DIR_REDUCED=1 DIR_STOP=1 python examples/lt_awq.py "$M" build/guard-dir-reduced.gz "$R/stop7.json" 0
+python -m examples.guard_followup
+python -m unittest discover -s tests
+~~~
+
+[首警停止](stop7.json) · [新题元数据](audit.json) · [客户端回放](audit7.json) · [逐组结果](frontier20.json)

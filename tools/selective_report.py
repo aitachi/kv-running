@@ -793,7 +793,9 @@ def queue_panels():
             subtitle,
             [formula],
             notes,
-            "results/dispatch/scale.json"
+            "results/dispatch/frontier20.json"
+            if key == "audit20"
+            else "results/dispatch/scale.json"
             if key.endswith("19")
             else "results/dispatch/summary.json",
         )
@@ -1036,6 +1038,44 @@ def queue_panels():
             (
                 "限制",
                 "提高阈值后复用同一题集。全冷和普通复用的词元序列均已与前轮逐一核对。不同进程的耗时有波动。阈值是否可以迁移到其他请求，仍需新数据验证。",
+            ),
+        ],
+    )
+
+    other = p.read("dispatch/frontier20")["queue"]
+    panel(
+        "audit20",
+        "新题没有偏离，误报的代价有多大？",
+        "另 160 道新题，冻结 1/32。每块 80 个客户端，四行预分组，共 800 次回环 HTTP。",
+        ["策略", "重算次数", "响应 P95 秒", "偏离", "超时行", "峰值 MiB"],
+        [
+            [
+                name,
+                a["calls"],
+                round(a["p95"] / 1000, 3),
+                len(a["errors"]),
+                a["over"] if k.startswith(("p", "l")) else "—",
+                round(a["peak"], 2),
+            ]
+            for k, name in [
+                ("cold", "全冷"),
+                ("native", "普通复用"),
+                ("early", "整批早停"),
+                ("p2500", "紧凑 2500 ms"),
+                ("l2500", "原位 2500 ms"),
+            ]
+            for a in [other[k]]
+        ],
+        [26, 242, 420, 629, 728, 836],
+        r"13-8=(9-6)+(4-2)",
+        [
+            (
+                "误报",
+                "普通复用本已一致。选中 21/120 条复用请求，全部冗余。原位调度的 P95 高出 50.05%。重算与超时按每块均值，超时仅指超过软等待目标。",
+            ),
+            (
+                "分解",
+                "原位与紧凑策略累计调用 13 次和 8 次。其中 3 次差距由离线最少调用数决定，另 2 次来自两种策略超出各自下限的差值。不能据此分解延迟或推断召回率。",
             ),
         ],
     )

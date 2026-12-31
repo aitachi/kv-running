@@ -301,7 +301,9 @@ def service(src, base=None, cohort="next"):
         for r in a["rows"]
         for k in r["keys"]
     ]
-    if cohort == "hold":
+    if cohort == "audit":
+        old.extend(k for r in read("hold")["rows"] for k in r["keys"])
+    if cohort in ("hold", "audit"):
         old.extend(k for r in read("next")["rows"] for k in r["keys"])
     require(len(set(ids)) == 160 and not set(ids).intersection(old))
     blocks = src["blocks"]

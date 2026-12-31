@@ -312,7 +312,7 @@ def run(model, src, dest, mode):
             if early:
                 assert all(marker not in q for q in ids)
 
-            if reduced and len(ps) == 1:
+            if reduced and len(ps) == 1 and not early:
                 # A long single request can have discarded samples at prefill chunk boundaries.
                 # The returned tokens must agree with the retained 32 sample logits below.
                 for log in (trace, scores, gaps, features):

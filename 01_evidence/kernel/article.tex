@@ -758,8 +758,44 @@ The two native differences have identical positive gaps of $1/64$. They first oc
 
 \textbf{Where the loss occurs.} Among 94 compatible rows and 40 entirely compatible reuse batches, exact step-specific norm information rejects 67 rows and all 40 batches. Substituting only the signed pair loss reduces this to nine rows and seven batches. Substituting only the relative tail loss leaves 67 and 40. Substituting both gives nine and seven. These are retrospective decisions. Freezing $(P,E,L)=(0.19253,0.04080,0.14258)$ instead gives 72 and 37. Eight of 96 rows exceed at least one fitted component. All are in rejected batches. The calibration constants are therefore empirically invalid as universal bounds even though this policy returns all observed reference IDs. Two events do not establish a population guarantee. Predicting the signed loss tightly without cold activations remains the open problem.
 
+\subsection{A restricted lower bound and a first-alarm intervention}
+Can we avoid the observed retry cost by changing the shape of the alarm region? We use the first $k$ coordinates of
+\[
+ x=(g,\ g/\max(d,10^{-12}),\ u),\qquad
+ D(F)=\bigcup_{f\in F}\{x:x_i\le f_i\text{ for every }i\}.
+\]
+Here $F$ consists of points at first token differences on the corresponding model. We consider a stateless alarm that must fire at each such point and continues to fire if any coordinate decreases. Every admissible alarm region contains $D(F)$ by monotonicity. The union itself is admissible. Consequently counting batches that intersect this union gives the exact minimum number of triggered batches on these fixed drafts under these restrictions. It does not bound history-dependent algorithms, detectors allowed to fire only at other steps, or expected cost on new data. The proof holds for every finite trace, while the minimum below uses test labels and cannot select a deployment policy.
+
+\begin{center}\small
+\begin{tabular}{lrrlr}
+\toprule
+Target & Flips & A-fit $k=1,2,3$ & Missed ($k=3$) & Test-fit $k=1,2,3$\\
+\midrule
+Qwen 0.5B B & 4 & 30,30,26 & 0 & 15,15,9\\
+Qwen 0.5B C & 9 & 33,33,30 & 1 & 33,33,33\\
+Qwen 7B B & 2 & 18,15,9 & 1 & 18,18,5\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry counts alarms on 42 reuse batches. The miss column counts batches with changed IDs but no alarm. We use all draft positions and separately record first-point coverage. On 7B the three-coordinate retrospective minimum is five, yet the calibration-only version misses one of two changes. On C all three minima are 33. More coordinates do not uniformly lower required work. SmolLM2 has no calibration or test differences, hence its empty fitted region provides no sensitivity evidence. These are reanalyses of the preceding traces, without new targets.
+
+\textbf{Stopping time.} Holding the 7B gap rule at its A-fit value $1/64$, rerun B on the same GPU in a fresh process. Randomize native, full draft and stop-on-first-alarm within each four-turn group. Use a GPU predicate and a reserved termination token to end the draft for all active rows, discard that token and retry with an isolated prefix. Compare retained IDs and the exact stopping step against archived drafts. Charge the alarm step, cache creation, measurement hook, decision and retry. The cold IDs are frozen from the prior diagnostic run. The paired bootstrap resamples 14 groups within one session and does not capture between-session uncertainty.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+7B B & Draft steps & Retries & Redundant & Errors & Seconds\\
+\midrule
+Native & 1344 & 0 & 0 & 2 & 79.860\\
+Complete draft & 1344 & 18 & 16 & 0 & 129.535\\
+Stop on alarm & 989 & 18 & 16 & 0 & 123.215\\
+\bottomrule
+\end{tabular}
+\end{center}
+Stopping saves 355 synchronized draft steps (26.41\%) and 4.88\% of total generation time relative to completing the draft (95\% paired percentile interval for savings, 3.08--6.67\%). It still adds 54.29\% over native. All arms peak at 6487.03 MiB. The early predicate and complete-draft hook differ, so the measured saving includes their implementation costs. Both interventions retain 16 unnecessary retries. The two observed corrections include a nonzero-margin 8192-token example, with no population guarantee.
+
 \section{Conclusion}
-The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The directional test requires separate assumptions for numerical safety and marginal risk. Neither yielded simultaneous gains in time, allocation and agreement. On 7B the raw gap is cheaper than both calibrated envelopes at the same observed agreement. The companion scheduling study shares earlier source batches and examines a different recovery policy.
+The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The directional test requires separate assumptions for numerical safety and marginal risk. Neither yielded simultaneous gains in time, allocation and agreement. Stopping on alarm reduces generation cost modestly while preserving the same unnecessary retries. On 7B the raw gap is cheaper than both calibrated envelopes at the same observed agreement. The companion scheduling study shares earlier source batches and examines a different recovery policy.
 
 \section*{Research transparency}
 \textbf{Availability.} The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{directional audit} includes calibrated bounds and group-level measurements. The \href{https://github.com/aitachi/kv-running/tree/main/results/rowtest}{matched and width controls} include the full history index and the replication protocol. The \href{https://github.com/aitachi/kv-running/tree/main/results/guard}{early stopping archive} contains the two additional splits, capacity tests and per-arm diagnostics. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/kernel}{actual-row experiments} include the calibration and transfer records. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/state}{two-stage study} includes the new protocol, data and checks. Earlier calibration material is available at \href{https://github.com/aitachi/kv-running/tree/12bd1a1830}{kv-running, revision 12bd1a1830}. Model weights and source corpora remain subject to their upstream terms. The new traces and audit are linked from \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/operator}{the operator study} and \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/online}{the batch risk study}. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/local}{local verification study} includes public math questions, reading passages and repository source fragments. No private prompts were used. The timing trace contains offsets derived from a public service trace.
