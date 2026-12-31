@@ -1,0 +1,84 @@
+"""Build a separate repeated-document SQuAD service workload for study two."""
+
+import gzip
+import hashlib
+import json
+import random
+import sys
+from pathlib import Path
+
+from tokenizers import Tokenizer
+
+
+def build(root):
+    tok = Tokenizer.from_file(str(root / "Qwen2.5-0.5B-Instruct/tokenizer.json"))
+
+    def ids(s):
+        return tok.encode(s, add_special_tokens=False).ids
+
+    skip = {
+        k
+        for name in ("dec-q05", "state-q05")
+        for row in json.loads(
+            gzip.decompress(Path("build/" + name + ".gz").read_bytes())
+        )
+        for k in row["keys"]
+    }
+    data = json.loads(Path("build/stability/squad.json").read_text(encoding="utf8"))[
+        "data"
+    ]
+    pool = []
+    seen = set()
+    for doc in data:
+        for p in doc["paragraphs"]:
+            c = ids(p["context"])
+            q = [
+                (x["id"], ids("\nQuestion: " + x["question"] + "\nAnswer:"))
+                for x in p["qas"]
+            ]
+            if (
+                len(q) < 4
+                or len(c) > 256
+                or len(c) < 96
+                or any(i in skip or len(v) > 64 for i, v in q[:4])
+                or p["context"] in seen
+            ):
+                continue
+            if len({tuple(v) for i, v in q[:4]}) < 4:
+                continue
+            pool.append((c, q[:4]))
+            seen.add(p["context"])
+    random.Random(14433).shuffle(pool)
+    rows = []
+    # Left pad context, left pad question for fixed width.
+    blank = ids(" ")[0]
+    for g in range(10):
+        for t in range(4):
+            ps = []
+            keys = []
+            for c, items in pool[4 * g : 4 * g + 4]:
+                key, q = items[t]
+                ps.append([blank] * (256 - len(c)) + c + [blank] * (64 - len(q)) + q)
+                keys.append(key)
+            assert len(ps) == 4
+            rows.append(
+                {"ps": ps, "keys": keys, "turn": t, "group": g, "l": 320, "s": 64}
+            )
+    blob = json.dumps(rows).encode()
+    Path("build/guard-qa.gz").write_bytes(gzip.compress(blob, mtime=0))
+    Path("results/guard/qa.json").write_bytes(
+        (
+            json.dumps(
+                {
+                    "sha256": hashlib.sha256(blob).hexdigest(),
+                    "rows": [{k: v for k, v in r.items() if k != "ps"} for r in rows],
+                },
+                indent=2,
+            )
+            + "\n"
+        ).encode()
+    )
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]))

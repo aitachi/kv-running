@@ -1,0 +1,135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype,fancyhdr}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{163550}
+\definecolor{sea}{HTML}{006A66}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.7em}{}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea} KV CACHE RECOVERY \quad / \quad SCHEDULING}
+\fancyhead[R]{\small\color{ink} Manuscript for author review}
+\fancyfoot[R]{\small\thepage}
+\fancyfoot[L]{\footnotesize\color{ink}RESEARCH DRAFT \quad / \quad Data revision 12bd1a1830}
+\newcommand{\articleTitle}{Selective Replay for KV Cache Recovery: Calibrating Risk under Batch and Memory Constraints}
+\hypersetup{pdftitle={\articleTitle},pdfauthor={}}
+\begin{document}
+{\raggedright\noindent\color{ink}\LARGE\bfseries\articleTitle\par}
+\input{authors.tex}
+\noindent\textbf{\color{sea}Abstract.} A small logit margin can warn that prefix reuse might change a greedy token, yet most warnings can be unnecessary. A previous 120-prompt workload generated 30 warnings for two deviations. On replay, two thresholds reduce false alarms from 28 to eight but miss one of the two deviations, leaving a 20.06\% time premium over ordinary reuse. We evaluate two ways to reduce the cost of selective recovery. First, compatible retries from different batches occupy the same full-width call. Second, a segmented detector learns which decoding intervals to inspect. In a controlled 7B experiment, grouping reduced 336.43 seconds of recovery work to 86.68 seconds without a mismatch on 104 selected outputs. Under concurrent HTTP arrivals, a two-segment detector reduced incorrect warnings from 15 to three on 72 additional 7B request positions but missed two deviations. We tested a four-segment search on two further cohorts and compared execution against native vLLM batch invariance on the same hardware. Savings in replay work did not reliably translate to faster responses than ordinary prefix reuse. We give exact call-count bounds, calibration constraints and a decision procedure that separates a smaller memory reservation from numerical correctness. A separate 160-question replay shows that early stopping saves time relative to late retry while a smaller pool reduces peak allocation only under a shorter context contract.
+
+\medskip\noindent\textbf{Keywords.} selective replay, key--value cache, inference scheduling, numerical stability, risk calibration
+
+\section{Question and prior work}
+Can a system pay for recovery only where the risk justifies it? Paged attention reduces storage fragmentation \cite{paged}, and phase-aware scheduling exploits differences between prefill and decode \cite{split}. Neither objective, in isolation, requires that a cached answer agree with a particular cold execution. This paper assumes a stricter service objective. A greedy result is acceptable only if all its output IDs match a versioned cold reference. Semantic equivalence and mathematical correctness are outside this contract.
+
+There are several ways to seek stability. Batch-invariant execution \cite{bi} changes numerical kernels. LLM-42 \cite{verify} verifies speculative progress. CoRun \cite{corun} constrains execution shapes, while Vosti \cite{vosti} defines an even stronger logit-level objective. We borrow the distinction between a fast attempt and a reference path, and test how preserving width affects the cost of replay. We compare directly with the released vLLM mode. We make no throughput comparison to the three research systems.
+
+The experimental problem has two parts. A detector might identify too many harmless requests. Even a correct warning can lead to an expensive retry that discards useful work or evicts cached pages. A scheduler therefore needs separate counters for false alarms, replay calls, cache exposure and delivered outputs. We use three disjoint sets of new test prompts and report counterexamples to the assumption that optimizing any one counter improves all of them.
+
+\section{Method}
+\subsection{Full-width grouping}
+A ticket $(i,j)$ names row $j$ of source batch $i$. Within a compatible window, we collect flagged rows in FIFO order, put up to $B$ in a job, and fill spare positions with prompts from the first source. Independent salts force zero-hit recomputation. We map only selected results back to the interrupted requests. Eligibility requires the same model, numerical mode, decoding parameters and isolation domain. Our experiments use a single tenant. The controlled runs additionally match exact input and output length, while the short replay tests match width alone.
+
+For $K>0$ tickets in a window, let $n_j$ count requests originally in column $j$. With arbitrary placement or with a required column, respectively, the fewest full-width jobs are
+\begin{equation}
+N_{\mathrm{free}}=\lceil K/B\rceil,\quad
+N_{\mathrm{col}}=\max_j n_j,\quad P=BN-K.
+\end{equation}
+Each job has $B$ slots and at most one slot in each column. Sequential packing attains the first lower bound. Filling each column from its first available row attains the second. The unused capacity $P$ consumes real work. Exhaustive tests cover all 511 nonempty subsets of a three-by-three ticket grid. This result assumes all jobs in the window are ready and fully compatible. It does not bound queueing time. For example, when waiting for a second source would violate a deadline, an immediate original-batch retry can be preferable.
+
+Identical greedy outputs would follow inductively if each step used the same per-row function, state and tie rule, independently of the other prompts. Width alone does not establish these conditions. Padding may change prefill tiling and the execution schedule. We therefore count deviations after recovery, even for calls meeting the width constraint.
+
+\subsection{Segmented detection}
+Let $g_{it}$ be the difference between the two largest post-processing scores at step $t$ in hot attempt $i$. With $J$ equal decoding segments and thresholds $\theta_j$, define
+\begin{equation}
+A_i(\theta)=\mathbf{1}\{\exists j:\theta_j\geq0,\quad
+\min_{t\in I_j}g_{it}\leq\theta_j\}.
+\end{equation}
+Negative thresholds disable a segment. For calibration only, $Y_i=1$ if the full draft differs from its cold reference. The fixed rule uses $1/64$ throughout. A first policy partitions the sequence in halves. For each half it takes the maximum margin observed at a first divergent step in that half, capped at $1/64$. An empty half is disabled. When there are no deviations anywhere, this two-segment rule checks ties in both halves.
+
+We designed a second policy after examining cohort A. We did not use cohort B to select thresholds. For four segments, enumerate all vectors in $\{-1,0,1/128,1/64\}^{4}$ using the original calibration records. Minimize the following tuple in lexicographic order:
+\begin{equation}
+\left(FN,FP,\sum_b\mathbf{1}[\exists i\in b:A_i=1],
+\|\mathbf{1}_{\theta\geq0}\|_1,\sum_j\theta_j,\theta\right).
+\end{equation}
+Here $FN$ counts different drafts accepted and $FP$ counts identical drafts rejected. The third term penalizes a new full-width recovery call. The fixed detector is a feasible vector and contains every candidate's flagged set on a common draft. Consequently, the optimum has exactly the fixed rule's calibration misses and no more calibration false alarms. This is an empirical constraint. Even a detector that disables every segment can satisfy it when calibration has no positive event. Such a setting cannot support a safety claim.
+
+At runtime we instrument vLLM's greedy sampler in an isolated process, retain the native selected ID and skip top-two reduction in disabled intervals of the four-segment arm. The instrumented draft must match the tracked step order. The server waits for the whole draft before deciding. It never uses the reference in the decision and does not release a partial answer to the client. The method incurs monitoring and synchronization cost. An online system with variable stopping times would need a different segmentation rule.
+
+\section{Evaluation}
+\subsection{Workloads and hardware}
+We use Qwen2.5-7B-Instruct on an RTX 3090 with vLLM 0.28.0, and Qwen2.5-0.5B-Instruct and SmolLM2-135M-Instruct on an RTX 3070 Laptop with vLLM 0.30.0. All runs use FP16, greedy selection and a single GPU. We compare policies within a device and model. A companion measurement study examines the reference contract and reports the shared source-batch controls and cohort A invariance measurements. Our scheduling interventions, calibration search and cohorts B and C serve different questions. The two papers do not represent independent replications.
+
+We first isolate the cost of retrying a frozen list, then restore actual detection and response timing. In a previous 120-position 7B study, recovery with packed retries took 74.20 seconds versus 41.63 seconds for ordinary reuse, a 78.22\% premium. There were 28 false alarms in 30 selections. This fraction conditions on selection. It differs from the false-positive rate among all negative cases, $28/118$. We re-execute these prompts with the new two-segment calibration, preserving the historical cold reference and the exact prefix lengths. Each policy pays the measured common draft plus its real replay work. The original cohort motivated the design and is a diagnostic revisit.
+
+For the new test, we exclude the earlier 512-question 7B candidate pool from GSM8K \cite{gsm}, and allocate 56 calibration questions and three cohorts with 72 request positions each. An index reset reused the first questions and arrival offsets at every length in A and B, leaving 32 distinct questions in each. We retain the repeated measurements and correct the generator for cohort C, which contains 72 distinct additional questions. All sets of identifiers are disjoint within each model. The models can share question identifiers. We use truncated demonstration prefixes and fixed generation lengths. Four windows per cohort contain 16, 32, 16 and eight requests, with 512, 2048, 4096 and 8192 input tokens respectively (6144 for the last Smol window). The first window generates 32 tokens per request and the others 64. Width is four except for the final window, where it is two.
+
+\subsection{Concurrent service and controls}
+From the first 879 records of the public Azure conversation trace \cite{azure}, we extract the most densely spaced 128 consecutive arrivals and use four separately rebased bursts. A and B restart from offset zero each time. C consumes the first 72 offsets consecutively. Clients send actual loopback HTTP POSTs carrying token IDs and receive full integer sequences. The server waits for a fixed cohort in original order and services one model call at a time. This retains the reference shape under different queue lengths. To avoid waiting for another batch, each flagged cohort replays its original width immediately and replaces only flagged rows. Thus the HTTP results isolate detection and do not assume the high fill rate of offline packing.
+
+For each request we measure response receipt minus actual client send time. We also record scheduled-to-actual send lag, empirical nearest-rank P95, window completion, hit counts and peak PyTorch allocation. The principal latency excludes one prefix prime per burst. Supplementary tables itemize this cost and total completion including it. There is no token streaming. We vary policy order within length. Each cell is one trajectory. Queue coupling invalidates treating the 72 latencies as independent replications.
+
+The standard pool contains 304 pages of 64 tokens. A second process uses 261 pages for the same two-segment rule. For C, we refit the same four-segment search using the original calibration records and the fixed-arm drafts and cold labels from A. C tests the expanded rule on unseen questions. All B and C policies use 261 pages, including ordinary reuse. Our comparison with batch invariance uses 304 pages on the same model and GPU, generating an additional cold reference within the invariant mode. We report both references because switching kernels can change the original answer.
+
+\section{Findings}
+\subsection{Fewer calls on a ready queue}
+On previously flagged small-model rows, eight-source windows reduce full calls from 25 to nine for Qwen and from 38 to ten for Smol. Three repeated runs average 14.33 versus 5.14 seconds and 12.24 versus 3.29 seconds, respectively. All 77 target sequences match across runs. The first model still spends 1.52 times the time of direct subset retry. These are selected rows, not the full service. Under a separate arrival simulation with one batch every 250 ms, ready-only grouping takes 751 versus 140 ms per flagged Qwen request compared with subset retry. A saving in aggregate work need not shorten the response.
+
+In the 7B equal-length control each of $B$ source batches contributes one target. Across 25 windows and 104 targets, the grouped arm takes 86.68 seconds versus 336.43 for the original batches. The reduction is 74.23\%, with a stratified paired window bootstrap interval of [74.22,74.25]\% using 4000 draws. This narrow interval reflects nearly deterministic call counts at high fill. It does not include demand uncertainty. Under a page model with one reserved block, the full-width budget is
+\begin{equation}
+N_{\min}=1+\max_{w} B_w\left\lceil(\ell_w+n_w-1)/64\right\rceil .
+\end{equation}
+For this grid the bound gives 273 pages. Peak allocated memory falls from 18054.18 to 17946.02 MiB with zero observed changes. Forcing 144 pages splits seven windows and changes four sequences. These measurements concern a known, serialized workload.
+
+\subsection{False alarms versus missed deviations}
+On revisiting all 120 prompts, the monitored drafts reproduced their archived IDs. Ordinary warm execution took 41.53 seconds and differed on two sequences. Fixed detection selected both and 28 exact matches, spent 74.08 seconds and recovered both differences. Two segments reduced false alarms to eight and replay calls from eight to three. Total time dropped to 49.86 seconds, still 20.06\% above ordinary reuse, and one deviation remained. The tie-only control incurred 11 false alarms and missed one. With two positives the extra miss halves observed recall. A reduction of 71.4\% in false alarms does not preserve the original recovery behavior.
+
+In cohort C, 7B false alarms fall from seven to one with no final mismatch, but only one discrepant draft is present. Mean completion is 4.15 seconds versus 7.39 for the fixed gate and 3.09 for ordinary reuse. P95 remains 12.34 seconds against 6.13 for reuse. The refit uses tie checks in the first three quarters only. On the shared fixed drafts, a simple all-step tie rule yields the same one false alarm and zero misses. These data do not establish superiority over that rule. For 0.5B the refit leaves one changed sequence, and Smol has no positive draft in the C comparison. The latter observation cannot estimate sensitivity.
+
+\input{observations.tex}
+\begin{figure}[htbp]\centering\includegraphics[width=.99\linewidth]{figure.pdf}
+\caption{Cohort C. Mean complete HTTP response time and final sequence differences against the same-pool cold reference. Policies were executed separately.}\end{figure}
+
+\subsection{How to interpret a fast detector}
+A counterfactual ablation scores every detector on the same fixed-gate drafts, without executing a new recovery. For 7B cohort A this yields 15 false alarms and zero misses for the fixed rule, six and two for the two-segment rule, and one and two for the four-segment search. In live execution the two-segment detector instead incurs three false alarms and two misses. Replaying requests affects future cache occupancy. In the 4096-token window, eight requests in the fixed arm read zero cached tokens, compared with none in the two-segment arm. The observations motivate a cache-isolation experiment. They do not establish the exact eviction mechanism.
+
+Performance is sensitive to order and system load. The 0.5B two-segment detector learned the fixed thresholds in both halves. Despite the same 14 replay calls and the same selections, the two nominally identical arms had different response times. This negative control rules out attributing all observed timing differences to the detector. Smol had no deviations in calibration, so the four-segment search disabled all intervals. A zero false-alarm count for that configuration is a bypass result.
+
+\input{guard.tex}
+\section{Limitations and deployment decision}
+The calibration constraint is not a guarantee under a distribution shift. Even under an independent Bernoulli model, zero failures in 72 observations would allow a one-sided 95\% upper bound of $1-0.05^{1/72}$, approximately 4.08\%. The actual grouped requests violate that independence assumption. An operator requiring exact compatibility should use the versioned reference path until a tested deterministic implementation satisfies the intended contract. A different numerical baseline requires explicit migration of expected answers.
+
+The arrival sequence is a public production extract, but the workload is a controlled loopback replay with a fixed dispatch order. It omits external networks, mixed prompt lengths within a batch, natural termination, multi-tenant interference and day-to-day variability. The measured allocation excludes driver and other non-framework memory. Offline calibration cost is not amortized into HTTP time. A definitive serving study should randomize repeated traces across days and devices, freeze an operating point before evaluation, and compare against the intended reference under an explicit tail-latency budget.
+
+\section{Conclusion}
+Across the three models in C the fixed rule produced 48 false alarms and the refit produced 14. Both left one final discrepancy. This descriptive sum counts model--request positions. It cannot support an independence assumption or a claim that all detected risks were resolved. In each model ordinary reuse remained faster on average and used less peak allocation.
+
+The opportunity for cheap recovery depends on how many compatible retries are simultaneously available. The opportunity for safe detection depends on which rare deviations the calibration data cover. The two conditions need separate tests. Our evidence supports a reduction in controlled replay cost and exposes concrete cases where suppressing warnings sacrifices output identity. It does not establish a general three-way gain in response time, memory and consistency.
+
+\section*{Research transparency}
+\textbf{Availability.} Code, token IDs, configuration, arrivals and audit tools accompany this paper at \href{https://github.com/aitachi/kv-running/tree/12bd1a1830}{kv-running, revision 12bd1a1830}. Model weights and source corpora remain subject to their upstream terms. The release describes all derived inputs. Requests use public math problems and SQuAD reading passages, with no personal prompt logs. The timing trace contains offsets derived from a public service trace.
+
+\textbf{AI assistance.} OpenAI Codex assisted with designing and running experiments, implementing checks and plots, literature searches, analysis and drafting. The submitting authors must independently verify the results, references and interpretation before submission. Authorship, contributions, funding and competing interests await confirmation on the title page.
+
+\clearpage
+\begingroup\normalsize
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}
+\bibitem{paged} W. Kwon et al. Efficient memory management for large language model serving with PagedAttention. SOSP, 2023. \href{https://arxiv.org/abs/2309.06180}{arXiv:2309.06180}.
+\bibitem{split} P. Patel et al. Splitwise: Efficient generative LLM inference using phase splitting. ISCA, 2024. \href{https://arxiv.org/abs/2311.18677}{arXiv:2311.18677}.
+\bibitem{azure} Microsoft Azure. \href{https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2023.md}{Azure LLM inference trace 2023}. Conversation workload.
+\bibitem{gsm} K. Cobbe et al. Training verifiers to solve math word problems. 2021. \href{https://arxiv.org/abs/2110.14168}{arXiv:2110.14168}.
+\bibitem{bi} vLLM contributors. \href{https://docs.vllm.ai/en/latest/features/batch_invariance/}{Batch invariance}. vLLM documentation. Tested releases 0.28.0 and 0.30.0.
+\bibitem{verify} R. Gond, A. K. Kamath, R. Ramjee and A. Panwar. LLM-42: Enabling determinism in LLM inference with verified speculation. Preprint, 2026. \href{https://arxiv.org/abs/2601.17768}{arXiv:2601.17768}.
+\bibitem{corun} S. Zhao et al. CoRun: Padding is simple and efficient for deterministic LLM inference. Preprint, 2026. \href{https://arxiv.org/abs/2608.14376}{arXiv:2608.14376}.
+\bibitem{vosti} J. Qin, A. Du, D. Zhang, M. Lentz and D. Zhuo. Vosti: Specifying, implementing, and verifying deterministic LLM inference. Preprint, 2026. \href{https://arxiv.org/abs/2609.38981}{arXiv:2609.38981}.
+\bibitem{squad15} P. Rajpurkar et al. SQuAD: 100,000+ Questions for Machine Comprehension of Text. EMNLP, 2016. \href{https://aclanthology.org/D16-1264/}{D16-1264}.
+\end{thebibliography}
+\endgroup
+\end{document}

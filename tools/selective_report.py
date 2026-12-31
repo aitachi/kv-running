@@ -484,4 +484,102 @@ for point in d["gate_curve"]:
     )
     lines.append("|" + "|".join(vals) + "|")
 risk_report.selective()
+sv15 = p.read("guard/summary")["service"]
+
+
+def qachart(stem, title, subtitle, records, notes):
+    cols = ["模型", "策略", "偏离", "触发 / 误报", "P95 秒", "峰值 MiB"]
+    rows = [
+        [
+            label,
+            kname,
+            len(v["errors"]),
+            f"{v['triggers']} / {v['fp']}",
+            round(v["p95"] / 1000, 3),
+            round(v["peak"], 2),
+        ]
+        for n, label, k, kname in records
+        for v in [sv15[n][k]]
+    ]
+
+    def paint():
+        p.header(title, subtitle)
+        table(cols, rows, [27, 199, 440, 557, 732, 856], h=40, fs=18)
+
+    chapter(
+        stem,
+        paint,
+        title,
+        subtitle,
+        [r"\overline{Q}_{.95}=\frac{1}{4}\sum_{i=1}^{4}L_{i,(76:80)}"],
+        notes,
+        "results/guard/summary.json",
+    )
+    lines.extend(
+        [
+            "",
+            "## " + title,
+            "",
+            subtitle,
+            "",
+            "|" + "|".join(cols) + "|",
+            "|" + "---|" * len(cols),
+        ]
+    )
+    lines.extend("|" + "|".join(map(str, r)) + "|" for r in rows)
+    for a, b in notes:
+        lines.extend(["", a + "。" + b])
+
+
+qachart(
+    "earlyqa",
+    "提前停止能降低排队代价吗？",
+    "独立 SQuAD 回放，40 篇文段每篇四问，每策略四轮，每轮 80 个客户端。",
+    [
+        (n, label, k, lbl)
+        for n, label in [("qa05", "0.5B"), ("qa14", "14B AWQ")]
+        for k, lbl in [
+            ("cold", "全冷"),
+            ("native", "普通复用"),
+            ("late", "并列全程"),
+            ("early", "并列早停"),
+        ]
+    ],
+    [
+        (
+            "任务",
+            "每批四人，输入 320、输出 32。复用 256 个前缀词元。首次并列时整批中止草稿，冷重试后再提交。两模型分别在各自 GPU 上配对比较。",
+        ),
+        (
+            "失败",
+            "0.5B 提前停止和完整草稿均留下 5 条偏离。14B 普通复用本身无偏离，不能估计门控召回率。客户端 P95 不能当成服务端吞吐量。",
+        ),
+    ],
+)
+qachart(
+    "fitqa",
+    "缩小缓存池能否换来全面收益？",
+    "同一问答子集，标准池 134 块，短请求池 26 块。缩池也把最大上下文改为 384。",
+    [
+        (n, label, k, lbl)
+        for n, label in [
+            ("full", "0.5B 标准"),
+            ("fit", "0.5B 短池"),
+            ("full14", "14B 标准"),
+            ("fit14", "14B 短池"),
+        ]
+        for k, lbl in [("native", "普通复用"), ("adaptive", "校准早停")]
+    ],
+    [
+        (
+            "定容",
+            "四行每行最多需要六个 64 词元页，额外留两页。使用其他数据集校准的首次分歧间隔。数字按 PyTorch 峰值分配统计，未测整卡总占用。",
+        ),
+        (
+            "边界",
+            "同一策略的四轮平均。池配置分进程串行测试，启动次序和负载可能影响计时。短池无法接受长请求。这里测量静态定容，未实现动态迁移。",
+        ),
+    ],
+)
+
 finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)

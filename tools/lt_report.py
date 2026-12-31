@@ -860,6 +860,198 @@ page(
 )
 src = "results/kernel/summary.json"
 
+src = "results/guard/summary.json"
+g15 = p.read("guard/summary")
+s15 = g15["screen"]
+labels15 = {
+    "native": "普通复用",
+    "late": "生成后重试",
+    "early": "提前冷重试",
+    "reuse": "提前压缩重试",
+    "lane": "按位置筛选",
+    "pack": "始终压缩",
+    "cold": "全冷",
+    "select": "校准后压缩",
+    "adaptive": "校准后冷重试",
+}
+for name, title, desc, note in [
+    (
+        "old",
+        "提前停止与复用前缀各节省多少？",
+        "历史 184 题，42 个复用批次，参与过规则设计。",
+        "短输入仅监控第二行。3 个偏离均恢复，误报仍有 5 批。该结果需要新题验证。",
+    ),
+    (
+        "new",
+        "提前停止能否迁移到新题？",
+        "首套新题 368 道，实际复用 276 条，长度从 512 到 8192。",
+        "7 条偏离中 5 条首次分歧间隔大于零，按并列触发全部漏掉。只改善恢复算子无法解决漏检。",
+    ),
+    (
+        "hold14",
+        "位置与分差联合筛选表现如何？",
+        "第二套前 184 题，阈值与检测位置由首套前半部分校准。",
+        "位置掩码根据历史匹配跳过部分行。没有逐请求安全保证。阈值与位置一致时比较冷重试和只重算后缀。",
+    ),
+]:
+    a = s15[name]
+    page(
+        "stop" + name,
+        title,
+        desc,
+        ["策略", "偏离", "真报 / 误报 / 漏报", "生成秒", "相对普通", "峰值 MiB"],
+        [
+            [
+                labels15[k],
+                len(v["errors"]),
+                " / ".join(str(v["confusion"][key]) for key in ("tp", "fp", "fn"))
+                if v["confusion"]
+                else "—",
+                round(v["ms"] / 1000, 2),
+                pct(v["vs_native"][0]),
+                round(v["peak"], 1),
+            ]
+            for k in labels15
+            if k in a
+            for v in [a[k]]
+        ],
+        [26, 213, 306, 575, 711, 871],
+        r"s=\min\{t:\exists i,\ \gamma_{it}\leq\tau_i\}",
+        (
+            "方法",
+            "首请求建缓存。后续按批停止，整段暂存。压缩重试限制缓存命中上限，只复用原前缀，重新执行全部后缀。",
+        ),
+        ("解读", note),
+    )
+models15 = [("small", "Smol 135M"), ("wide", "Qwen 0.5B"), ("new", "14B AWQ")]
+page(
+    "radius",
+    "隐藏状态联合界是否足够紧？",
+    "首套前 14 组校准，后 14 组测试。每模型 42 个复用批。越界按组统计。",
+    ["模型", "联合半径", "越界组", "联合重试", "决策阈值", "决策重试", "偏离"],
+    [
+        [
+            label,
+            round(x["limits"]["joint"], 4),
+            len(x["groups_outside"]),
+            x["runtime"]["joint"]["retries"],
+            round(x["limits"]["decision"], 6),
+            x["runtime"]["decision"]["retries"],
+            len(x["runtime"]["decision"]["errors"]),
+        ]
+        for m, label in models15
+        for x in [g15["bounds"][m]]
+    ],
+    [27, 210, 357, 478, 616, 762, 914],
+    r"R=\max_{g,i,t}\max(\|\Delta h\|_\infty,2\|\Delta z\|_\infty)",
+    (
+        "理论",
+        "策略事先固定且组可交换时，新组成为 15 组中唯一严格最大者的概率不超过 1/15。固定长度试验不自动满足可交换性。",
+    ),
+    (
+        "代价",
+        "联合半径取隐藏状态和分数误差的共同数值上限。末列为决策阈值策略的偏离数。该策略改用首次分歧间隔，不提供隐藏状态上界。",
+    ),
+)
+page(
+    "bifresh",
+    "模式内部稳定能否保持默认输出？",
+    "原生 vLLM 批次不变模式。每个模型 368 个目标，比较模式内冷执行和默认冷执行。",
+    ["模型", "自身冷偏离", "默认冷偏离", "普通复用秒", "不变复用秒", "变化"],
+    [
+        [
+            label,
+            len(x["errors"]),
+            len(x["original_errors"]),
+            round(s15[m]["native"]["ms"] / 1000, 2),
+            round(x["ms"] / 1000, 2),
+            pct(x["vs_default"]),
+        ]
+        for m, label in models15[:2]
+        for x in [g15["bi"][m]["native"]]
+    ],
+    [28, 208, 380, 544, 710, 878],
+    r"y^h_B=y^c_B,\quad y^h_B\ne y^c_A",
+    (
+        "基线",
+        "两种模式分别重启进程。各模型内硬件、四次复用顺序、题目与生成长度相同。模式切换本身会改变数值参考。",
+    ),
+    (
+        "范围",
+        "以上是本机 vLLM 0.30.0 实测。研究论文提出的各系统并未逐一部署，不以不同硬件的论文数值作直接排名。",
+    ),
+)
+page(
+    "transfer15",
+    "按位置跳过检测能否泛化？",
+    "第二套新题，每模型 368 个目标。检测位置与阈值在生成该题集之前冻结。",
+    ["模型", "策略", "偏离", "触发", "误报", "漏检", "相对普通"],
+    [
+        [
+            label,
+            labels15[k],
+            len(z["errors"]),
+            len(z["triggered"]),
+            z["confusion"]["fp"],
+            z["confusion"]["fn"],
+            pct(z["vs_native"][0]),
+        ]
+        for m, label in models15[:2]
+        for k in ["early", "adaptive"]
+        for z in [s15["test-" + m][k]]
+    ],
+    [28, 220, 455, 559, 674, 777, 878],
+    r"A_{\ell,i}=\mathbf{1}\{\max_{\rm cal}(\|\Delta h\|_\infty+\|\Delta z\|_\infty)>0\}",
+    (
+        "分母",
+        "84 个复用批次。SmolLM2 仅 8128 词元保留检测。Qwen 全部位置均保留检测，阈值为 1/64。",
+    ),
+    (
+        "限制",
+        "SmolLM2 本轮普通复用没有错误，无法估计召回。Qwen 触发次数增加，检测覆盖与成本必须同时报告。",
+    ),
+)
+page(
+    "mix15",
+    "只替换后缀投影的 K 或 V 是否有效？",
+    "首套新题，分别核对主动触发和事后定位的漏检。两组互斥。",
+    ["干预", "触发偏离", "修复 / 新增", "漏检组偏离", "修复 / 新增"],
+    [
+        [
+            label,
+            *[
+                v
+                for grp in ("layer2", "miss")
+                for r in [g15["layers"][grp]["results"][k]]
+                for v in (
+                    len(r["errors"]),
+                    f"{len(r['fixed'])} / {len(r['introduced'])}",
+                )
+            ],
+        ]
+        for k, label in [
+            ("native", "普通"),
+            ("k", "仅 K"),
+            ("v", "仅 V"),
+            ("kv", "K 与 V"),
+            ("front", "前 24 层"),
+            ("back", "末 12 层"),
+            ("adaptive", "按漂移选择"),
+            ("pack", "全投影压缩"),
+        ]
+    ],
+    [27, 260, 456, 657, 850],
+    r"c_{l,t}=\arg\max_{c\in\{K,V\}}\|c^{\rm pack}_{l,t}-c^{\rm hot}_{l,t}\|_\infty",
+    (
+        "机制",
+        "每层每个后缀位置比较 K 与 V 的最大坐标差，选择较大的一侧替换，并列选 V。后续层自由传播。不使用冷激活。",
+    ),
+    (
+        "区别",
+        "此前的冻结替换研究前缀写入。这里研究后缀重试，漏检组依赖冷标签筛选，不能当作在线可恢复的数量。",
+    ),
+)
+src = "results/kernel/summary.json"
 page(
     "ledger",
     "哪些成果值得合并为论文？",

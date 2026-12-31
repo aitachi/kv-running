@@ -258,8 +258,8 @@ section(
 )
 section(
     "kernel",
-    "前缀双向替换、并列重试与并发代价",
-    "分别核对三域复测、独立校准、并发到达及大模型反例。",
+    "误差认证、提前终止与非对称恢复",
+    "先看两套新题、跨架构漏检和分层替换，再核对历史结果。",
     doc("01_evidence/kernel/README.md")+detail("分组统计与误差证据",doc("01_evidence/kernel/measurements.md")),
 )
 section(
@@ -329,7 +329,7 @@ section(
 )
 section(
     "schedule",
-    "研究二 · 消除不必要的重算",
+    "研究二 · 问答回放、提前停止与定容",
     "比较原批恢复、占位、合批与选择性执行。两项研究共享部分对照，不能视作独立重复。",
     doc("02_selective/README.md")
     + detail("原始研究二测量附表", doc("02_selective/measurements.md")),

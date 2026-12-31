@@ -1,0 +1,64 @@
+{
+  "base": "ebae845",
+  "date": "2026-12-31",
+  "timezone": "Asia/Shanghai",
+  "omp_threads": 2,
+  "placement": {
+    "wen01": "RTX 3090 driver 595.112.07, Python 3.12.16. old new layer layer2 miss big bi14 hold14",
+    "wen03": "RTX 3090 driver 580.196.07, Python 3.12.16. diag bound14 http qa14 fit14 full14",
+    "local": "RTX 3070 Laptop, WSL Ubuntu 22.04. engine-*, diag-*, bound-*, bi-*, test-*, qa05 fit full",
+    "wen02": "Unrelated job active. No inference."
+  },
+  "paused_services": [],
+  "weights14_verified_on_both": [
+    "4e874dc3b1febb5b22fe74a8793066ae430d90cdbc51765d0a4eb44a82a1fbbd",
+    "b3b25da74cc854cdc726956f8152f1dda8519c7bb7d4724ac12c1312463e61c8",
+    "25b97bf28033ed4560387293ce76bd3dc55a22882fea005a10c137b6478dae85"
+  ],
+  "weights32": [
+    "548f5c7078e297088c74bec4443bfe9e3b4183ee7457f328107c37a5eb861ea1",
+    "735d1b5aa8ef01420f2079b355d84cfa7a4b37571d44715276b3b903c06d65d8",
+    "f158db037c405677ea6ca21a5cb67a800ddc256217c722c0dee0eb31f3f75fb8",
+    "ece82d2cd5ecc9691572aae55cf2d66fa52edd2c199d5a6dccb8182145bae59c",
+    "1af3bf12ce80cf2f85bacb57a7d2fd584712a945f481cf394f0c7b17983269e5"
+  ],
+  "failures": [
+    "SmolLM2 length 8256 refused by 8192 configuration. Changed longest prompt to 8128.",
+    "SmolLM2 interleaved cold controls evicted cache, caught at index 5. Partial results and dependent calibration rejected. Reran in reference-first order."
+  ],
+  "sha256": {
+    "bi-small.json": "b2196df7733cf5f162ddd6e592fc393ccd642d763e341ef85d93e2d1e934fc1d",
+    "bi-wide.json": "f319941e12acb65034d8e19a7e5ef74c8d06c6be83f3c7a4239c906d240e8f4b",
+    "bi14.json": "fa13f5968bf90d616cd7bf61555ed658a615542ebe464c2f5e88901b214aa698",
+    "big.json": "0ae33d7467d6aeade96df448e5534c451b6f705db126f215309a4562b19ee346",
+    "bound-small.json": "9f1b8cf654f518e85d1391151375c8ed60d36fc0fbec9cf07ba7ea679f3998c6",
+    "bound-wide.json": "818f10923918645f252fa30e3524e50baf50b63305acbaa07272504209a96e4e",
+    "bound14.json": "e5977aaf94b6bf300603bf7ab7e91543977f8eddabe783d57563bf673f22351e",
+    "diag-small.json": "80b5cf4b39c01db87fc3c74ba14bcde6de79ea767dbad39e0dcf801903188008",
+    "diag-wide.json": "b7f60b0b0dfa6a30ee5382274dd23c3954bafa4f596a5d602e40a07d9bd876c2",
+    "diag.json": "28e31517b237d3cd69cfc64d421f5aae3af559d99835d034d395abd9d8f032c0",
+    "engine-small.json": "4536083de706e82a3497ae7c16c48af10f237d33df5a90a92f603d9d80e7e653",
+    "engine-wide.json": "19555dd0d63cce2ebd2d728848c82a1b27dcd610e76f8bd28c18ef2c192115ed",
+    "fit.json": "0c07f53713856fc015b800fdef7110bb8fb0de2fe2577b9e9804be858881b8ea",
+    "fit14.json": "779a8fc4b1e7ef6956be31793f1688c08bee412b2e9fb3dc66942411de6b2976",
+    "fresh-small.json": "f849b7048523938733bee54ba8373474ad4d138424019bf49b4c6a259290cecf",
+    "fresh-wide.json": "fd023d303e79824c0ec775276a26d914cd64b3ced78220739ea850531436ff24",
+    "full.json": "21a44f5f51421ba7ed24e05c7a45a7df69a96b4ad0e2adec27494dba34be65db",
+    "full14.json": "80245c8bb0a0b666ca7018b791e1eadd48f5028e78919cbb4138a25d10284200",
+    "hold14.json": "40e02426141d88dfef2845a72161a5c99bb4cc833ca90a6640be42d22fc88f43",
+    "http.json": "a7a8a292d436712d736de4075f467d7049ff5f344f186613e1390147b3b0b953",
+    "layer.json": "05ac0481a2ed8d7bfd26d0617b523c7f92d603e113722e3a3a70ffe2dbe701f4",
+    "layer2.json": "9025688b623f15478e0313ce1ef3c39f3f95cefe0796971e09cec8bbeef0a85e",
+    "miss.json": "0b5918e8e052894fcf286a3fee954f9b1c7e81dd480b950a23829e2eb7f2375b",
+    "new.json": "c7329f236f97833742abed6b2a504bcf76c5c54c059156d701206ac76e225281",
+    "old.json": "409a9923a65ef1346976c2f431f76b8e84af74c25c7df9e2fa54594c99046be1",
+    "qa.json": "98c5b70d95bc888983fa7895cc0a0ebd7c37b161918a62c75b2303ca02311236",
+    "qa05.json": "da879606e99e4a539268f2a956f5d57d517492e590ac025bcd471fd8ea8977ea",
+    "qa14.json": "fb172864f7e4889ee5411156793a47f8872c8a7173aa2dfdcd2e0dabdac15faa",
+    "small.json": "a73c371129e2e282cd8696594324f627339c4a357181b03c15c75171a70a5404",
+    "summary.json": "fd9650227d9a0ba2793d4b27a72e99aaa0c0c9945a3bd79ebcea7c860461b347",
+    "test-small.json": "11e479bb130abb9bba77892a07c13f53ec93cf3ab0eca06d5459385ff698746e",
+    "test-wide.json": "1461fa6df4e81b830f9499870b88094d5504961c2b14bb86ef1bf0901975f575",
+    "wide.json": "201b43648e29ad32af20ff87e452576f52eb5ea0164e8e6162f9ba1e65e64ed8"
+  }
+}

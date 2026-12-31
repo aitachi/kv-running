@@ -1,5 +1,23 @@
 # kv-running
 
+## 提前终止与隐藏状态认证 · 两项研究复核
+
+[研究一英文稿](01_evidence/kernel/article.pdf) · [中文报告](01_evidence/kernel/kernel_zh.pdf) · [研究二英文稿](02_selective/article.pdf) · [调度报告](02_selective/selective_zh.pdf) · [复现与原始数据](results/guard/) · [历史证据总账](RESEARCH_LEDGER.md)
+
+**第一篇**　14B AWQ 新题 368 道。位置筛选与前缀重试把额外耗时从 31.88% 降至 11.48%，仍漏 5 条非并列偏离。始终压缩零偏离，仍慢 34.85%。 两套共 736 个不同数学目标题号，模型之间共用题目。另有 184 题历史复测。第二套 14B 子集的校准重试虽恢复 3 条偏离，23 次触发却有 20 次多余，耗时高于始终压缩。隐藏状态经验界在三个模型上都触发了所有留出批次，尚无通用低成本无损保证。
+
+![逐项消融](01_evidence/kernel/figures/stopnew.svg)
+
+[分层干预](01_evidence/kernel/README.md) 在真实报警批次修复 2 条却新增 3 条。用冷标签找出的 5 个漏检批次里，同一方法反而修复 4 条。必须同时报告报警、漏检与新增损害。
+
+![分层对照](01_evidence/kernel/figures/mix15.svg)
+
+**第二篇**　[独立 SQuAD 回放](02_selective/README.md) 使用 40 篇文段、160 道题。限制最大上下文至 384 后，14B 的短请求缓存池将峰值分配从 11485.48 降至 10173.48 MiB。普通复用在此负载没有偏离。未证明长序列也能同时提速、节省显存并保持输出。
+
+![短池对照](02_selective/figures/fitqa.svg)
+
+下文保留各历史轮次及其当时的结论。
+
 ## 读写交互与并列重试 · 14B AWQ
 
 [论文](01_evidence/kernel/article.pdf) · [中文报告](01_evidence/kernel/kernel_zh.pdf) · [实验设计](01_evidence/kernel/README.md) · [数据](results/probes/) · [历史总账](RESEARCH_LEDGER.md)

@@ -24,13 +24,14 @@ from vllm.v1.sample.sampler import Sampler
 
 
 def run(model, src, dest, mode):
-    offload = float(mode)
+    offload = 0.0 if mode == "bi" else float(mode)
     study = os.getenv("KV_ROWS")
     wide = os.getenv("KV_LANES") == "all"
     lanes = wide or os.getenv("KV_LANES") == "1"
     with gzip.open(src, "rt") as f:
         data = json.load(f)
-    repeat = study in (
+    guarded = study.startswith("guard")
+    repeat = guarded or study in (
         "turns",
         "service",
         "cross",
@@ -41,7 +42,9 @@ def run(model, src, dest, mode):
         "live",
     )
     fresh = repeat or study in ("fresh", "clients")
-    assert len(data) == (56 if repeat else 35 if fresh else 30)
+    assert (guarded and len(data) in (112, 56, 40)) or len(data) == (
+        56 if repeat else 35 if fresh else 30
+    )
     if study:
         from row_pack import indexed, layout, prepare
 
@@ -59,11 +62,15 @@ def run(model, src, dest, mode):
     llm = LLM(
         model=model,
         dtype="float16",
-        max_model_len=long + 64,
+        max_model_len=384
+        if study == "guardfit"
+        else 8192
+        if "SmolLM2" in model and guarded
+        else long + 64,
         max_num_seqs=4,
         max_num_batched_tokens=8192,
         block_size=64,
-        num_gpu_blocks_override=134,
+        num_gpu_blocks_override=26 if study == "guardfit" else 134,
         cpu_offload_gb=offload,
         gpu_memory_utilization=0.85 if "32B" in model else 0.70,
         enable_prefix_caching=True,
@@ -169,6 +176,24 @@ def run(model, src, dest, mode):
                 )
             for i, group in enumerate(groups):
                 for key, mod in group.items():
+                    if isinstance(patch, tuple):
+                        component, lo, hi = patch
+                        if key != "qkv" or not lo <= i < hi:
+                            continue
+                        target, slots, direct = maps[tag_shape, key]
+                        if direct:
+                            continue
+                        from guard_diag import mixed
+
+                        undo.append((mod, mod.forward))
+                        mod.forward = mixed(
+                            mod.forward,
+                            indexed(mod.forward, count, target, slots),
+                            layers[i].self_attn,
+                            count,
+                            component,
+                        )
+                        continue
                     if patch in ("pack", "shift"):
                         if patch == "pack":
                             target, slots, direct = maps[tag_shape, key]
@@ -203,11 +228,28 @@ def run(model, src, dest, mode):
                         else:
                             mod.forward = padded(mod.forward, count, target)
         gaps = []
+        early = isinstance(watch, (tuple, dict))
+        marker = engine.lm_head.org_vocab_size - 1 if early else None
+        if early:
+            limit = watch["limit"] if isinstance(watch, dict) else 0.0
+            mask = torch.tensor(
+                watch.get("mask", (True,) * len(ps))
+                if isinstance(watch, dict)
+                else watch,
+                dtype=torch.bool,
+                device="cuda",
+            )
+            assert len(mask) == len(ps)
+            fired = []
 
         def monitor(z):
             y = native(z)
             top = z.topk(2, dim=1).values
             gaps.append(top[:, 0] - top[:, 1])
+            if early:
+                signal = ((gaps[-1] <= limit) & mask).any()
+                fired.append(signal)
+                y = torch.where(signal, marker, y)
             return y
 
         if record:
@@ -225,13 +267,26 @@ def run(model, src, dest, mode):
                     for i, p in enumerate(ps)
                 ],
                 SamplingParams(
-                    temperature=0, max_tokens=n, ignore_eos=True, detokenize=False
+                    temperature=0,
+                    max_tokens=n,
+                    ignore_eos=True,
+                    detokenize=False,
+                    stop_token_ids=[marker] if early else None,
                 ),
                 use_tqdm=False,
             )
             ids = [list(o.outputs[0].token_ids) for o in outputs]
             hits = [o.num_cached_tokens for o in outputs]
-            assert all(t == hit for t in hits) and all(len(q) == n for q in ids)
+            halted = early and bool(fired[-1])
+            assert all(t == hit for t in hits)
+            if halted:
+                assert all(len(q) == len(fired) and q[-1] == marker for q in ids)
+                ids = [q[:-1] for q in ids]
+            else:
+                assert all(len(q) == n for q in ids)
+            if early:
+                assert all(marker not in q for q in ids)
+
             gap = float(torch.stack(gaps).min()) if watch else None
         finally:
             for mod, f in undo:
@@ -250,6 +305,8 @@ def run(model, src, dest, mode):
             "patches": len(undo),
             "gap": gap,
         }
+        if early:
+            out.update(halted=halted, steps=len(fired))
         if record:
             h, z = torch.stack(trace), torch.stack(scores)
             assert z.argmax(-1).T.tolist() == ids and h.shape[:2] == z.shape[:2]
@@ -282,7 +339,9 @@ def run(model, src, dest, mode):
     for b in (1, 2, 4):
         call([[17] * 128] * b, f"warm{b}", 3, 0, 0)
     t = time.perf_counter()
-    if study:
+    if guarded and "AWQ" not in model:
+        plans, maps = {}, {}
+    elif study:
         with torch.inference_mode():
             plans, maps = prepare(groups, data)
     else:
@@ -308,6 +367,13 @@ def run(model, src, dest, mode):
         import hashlib
 
         report["input_sha256"] = hashlib.sha256(json.dumps(data).encode()).hexdigest()
+        if guarded:
+            from guard_run import execute
+
+            execute(
+                study, data, call, compare, report, dest, layers, engine.lm_head, runner
+            )
+            return
         if study in ("cross", "repair", "repair2", "screen", "timeline", "live"):
             from probe_run import execute as run_probe
 
