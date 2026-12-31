@@ -1,0 +1,22 @@
+{
+  "base": "059f7c5",
+  "date": "2026-12-31",
+  "timezone": "Asia/Shanghai",
+  "host": "wen03",
+  "driver": "580.196.07",
+  "python": "3.12.16",
+  "weights": "results/slots/weights.json",
+  "weights_verified": true,
+  "omp_num_threads": 2,
+  "service": "prl-wen restored after first three jobs. Last call at 13:00:28 outside 22:45-13:00 schedule. Timers active. Temporary weights released.",
+  "sha256": {
+    "cross.json": "258bb39a0d489d22ef13a161f6a96bd34e2ed432173d6d091f7d008a036f40cb",
+    "inputs.json": "0a548496557e0f917dd9eee072b7f4ab5d97b0059904cba8cdfd6f18dcba63a6",
+    "live.json": "ef0a4da4817a505afd7ddfb969b3c754b090d023352eabbb34de045e1b5ca0df",
+    "repair.json": "faa61750125b80f9c5c3a5e8b6400fd5bba9854a6369e3e712d97f922cf35177",
+    "repair2.json": "28c7734ea5483b80f121a512b04dea985bc50f85637c7bbeefdba7c68ec3a3d8",
+    "screen.json": "2c48a9a0764544fc10af3d360e0b32090a25b4d2af1002b7b08bb5d7c002cf43",
+    "summary.json": "671649e3f298dd152b559fd097dab988382f0423f8d7d4a05c54590369179509",
+    "timeline.json": "bf9454b95b0280783816dbc535432368d77c153f74570b7dff16336cb6d5cad1"
+  }
+}

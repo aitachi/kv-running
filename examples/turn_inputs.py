@@ -10,7 +10,7 @@ from pathlib import Path
 from slot_inputs import prior_pool
 
 
-def create(root):
+def create(root, followup=False):
     tok, pool, _ = prior_pool(root)
     old = json.loads(Path("results/slots/inputs.json").read_text())
     assert [f"math-{j}" for j, _ in pool[:104]] == [
@@ -19,6 +19,8 @@ def create(root):
     pool = pool[540:]
     rng = random.Random(21094)
     rng.shuffle(pool)
+    if followup:
+        pool = pool[800:]
     bg = [v for _, ids in pool[350:800] for v in ids]
     assert len(bg) > 16000
     rows = []
@@ -72,14 +74,17 @@ def create(root):
             assert len({tuple(p[:h]) for p in seq}) == 1
             assert len({tuple(p[h : h + 64]) for p in seq}) == 4
     raw = json.dumps(rows).encode()
-    Path("build/turn-input.gz").write_bytes(gzip.compress(raw, mtime=0))
+    stem = "probe" if followup else "turn"
+    Path(f"build/{stem}-input.gz").write_bytes(gzip.compress(raw, mtime=0))
     manifest = {
         "sha256": hashlib.sha256(raw).hexdigest(),
         "rows": [{k: v for k, v in r.items() if k != "ps"} for r in rows],
     }
-    Path("results/turns/inputs.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    Path(f"results/{stem}s/inputs.json").write_text(
+        json.dumps(manifest, indent=2) + "\n"
+    )
     print(off, manifest["sha256"])
 
 
 if __name__ == "__main__":
-    create(sys.argv[1])
+    create(sys.argv[1], sys.argv[2:] == ["probe"])

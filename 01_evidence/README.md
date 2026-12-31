@@ -1,5 +1,19 @@
 # 研究一　缩小重算批次为何会改变输出
 
+## 读写交互与并列重试 · 14B AWQ
+
+[论文](kernel/article.pdf) · [中文报告](kernel/kernel_zh.pdf) · [实验设计](kernel/README.md) · [数据](../results/probes/) · [历史总账](../RESEARCH_LEDGER.md)
+
+14B AWQ 新增 184 题，普通复用偏离 3 条，并列重试全部恢复，但 10 次触发有 7 次多余。HTTP 平均轮内 P95 为 37.91 秒，压缩排布为 35.91 秒，普通复用为 24.90 秒。峰值分配相同。 并列重试相对全冷 P95 低 26.71%，相对普通高 52.26%。160 题并发子集与 24 题长输入的策略排名不同。当前不建议默认开启整批重试。
+
+![新题对照](kernel/figures/screen.svg)
+
+math-277 的前 24 层互换能双向转移首词元，单换 K 或 V 仅能解除真实写入的并列，反向不能复现。math-3611 单换 V 或互换最后 12 层 K、V 均双向转移，单换 K 无效。用冷候选减偏离候选的分数差计算，K 与 V 的二因素交互项分别为 −0.03125 与 0。两例不足以支持固定层段恢复。
+
+![张量替换](kernel/figures/swaps.svg)
+
+下文按历史轮次保留原始结论。
+
 ## 每个前缀接四条不同后缀 · 14B AWQ
 
 [英文论文](kernel/article.pdf) · [中文报告](kernel/kernel_zh.pdf) · [实验设计与反例](kernel/README.md) · [历史证据](../RESEARCH_LEDGER.md)

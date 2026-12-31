@@ -1,5 +1,7 @@
 # 研究二　批次形状感知的选择性重算
 
+本轮复用[第一篇的门控对照](../results/probes/summary.json)。并列重试 7 次误报耗费 16.81 秒。160 题并发回放仅作共享基线，不重复计为第二篇的独立结果。
+
 ## 与第一篇的证据边界
 
 [成果总账及投稿判断](../RESEARCH_LEDGER.md) · [最新并发对照](../01_evidence/kernel/README.md) · [逐文件校验](../EVIDENCE_FILES.md)

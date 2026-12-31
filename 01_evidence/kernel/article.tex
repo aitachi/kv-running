@@ -21,7 +21,7 @@
 \begin{document}
 {\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
 \input{authors.tex}
-\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse. We reproduce the recovery on 104 further targets and establish a response-capacity bound for a short-input layout. With four requests per prefix, using the first real request to populate the cache reduces client P95 by 30.56\% versus cold execution but remains slower than native reuse.
+\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse. We reproduce the recovery on 104 further targets and establish a response-capacity bound for a short-input layout. With four requests per prefix, using the first real request to populate the cache reduces client P95 by 30.56\% versus cold execution but remains slower than native reuse. Reciprocal prefix substitutions reveal different layer effects in two cases. A tie rule catches three further divergences at the cost of seven unnecessary batch retries.
 
 \medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
 
@@ -536,6 +536,37 @@ Cold then packed reduces mean P95 by 30.56\% against always cold and by 13.34\% 
 \paragraph{Changing the write path moves failures.}
 Of seven native prewrite discrepancies, three occur on first requests that the first-call policy processes cold. On the 120 remaining targets with actual reuse in both arms, two discrepancies persist, two disappear and one emerges. The new case, math-277, diverges at the first token of its second request. A net error count alone hides this regression. Both packed policies reproduce the cold IDs. These results belong to the numerical compatibility study. A separate evaluation of scheduling needs independent traffic and targets.
 
+
+\section{Separating writes, reads and retry costs}
+\paragraph{Targeted replay.}
+We select six historical batches containing 21 requests, preserving the batch and cold reference. We cross three writes with two reads. A short write appends token 100 to the prefix and generates one token. A corrected write additionally packs its projection rows. A real write generates 32 tokens for the first full batch. We proceed directly to the target batch. With native reads these writes yield 5, 4 and 4 divergent sequences. With packed reads they yield 1, 0 and 0. Both successful combinations match all 672 recorded hidden vectors and score vectors. Correcting only the read leaves math-3611 divergent. Correcting only the write removes math-3611 and math-5889 but introduces math-277. This enriched sample cannot estimate prevalence.
+
+\paragraph{Reciprocal substitution.}
+For the two opposing first-token cases, we keep batch size four, length 2048, 1728 cached positions and native reads. We capture the target lane's prefix keys and values before rotary embedding at every layer for the real ($R$) and short ($S$) writes. During a new write we overwrite both components at every layer, using donor tensors only for the selected coordinates and restoring the recipient elsewhere. Each call generates one token. Self-replay and full reciprocal transfer reproduce their respective first-step hidden and full score vectors exactly.
+
+Let $m_{ab}$ be the score of the cold token minus that of the divergent token when keys come from $a$ and values from $b$. On math-277 the ordered contrasts $(m_{RR},m_{RS},m_{SR},m_{SS})$ in units of $1/64$ are $(0,3,2,3)$. Their interaction $m_{RR}-m_{RS}-m_{SR}+m_{SS}$ is $-2/64$. Either individual substitution breaks the real-write tie in favor of token 10061, yet neither recreates it in reverse. Exchanging both components at layers $[0,24)$ transfers the decision in both directions. On math-3611 the contrasts are $(1,0,1,0)$. Values alone transfer the decision, as does swapping both components at $[36,48)$. In both examples ties select the smaller ID. These frozen-complement effects do not identify a minimal repair under unconstrained propagation.
+
+\paragraph{Prospective screen.}
+Four earlier native failures had ties at divergence. We test exact ties and a wider threshold of $1/32$ on 184 disjoint targets in 14 groups with the previous four-use geometry. All arms start cold. On each of 42 reuse batches (138 requests), the two detectors take the minimum top-two gap across requests and all 32 steps. At or below threshold, the full batch runs cold under a new namespace retained for the next use. All drafts match native IDs. A separate token trace matches all draft IDs. The first ties within math-501, math-2340 and math-5028 coincide with first divergence at steps 17, 3 and 4, respectively. Eight other tied requests remain correct against the reference, one in the same batch as math-501.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\hline
+Policy & Errors & Retries & False alarms & Engine (s) & HTTP P95 (s)\\
+\hline
+Cold & 0 & -- & -- & 181.86 & 51.73\\
+Native & 3 & -- & -- & 82.41 & 24.90\\
+Packed & 0 & -- & -- & 111.18 & 35.91\\
+Tie & 0 & 10 & 7 & 108.44 & 37.91\\
+Gap $\leq 1/32$ & 0 & 27 & 24 & 159.67 & 56.79\\
+\hline
+\end{tabular}
+\end{center}
+
+Engine totals include first calls, monitoring and retries but exclude search and between-call scheduling. Of 39 clean batches, 7 and 24 trigger unnecessarily. Tie monitoring yields 82.51 s of drafts plus 25.93 s of retries, including 16.81 s on clean batches. Its overhead versus native is 31.58\% (descriptive paired 95\% interval 8.72 to 57.01\%, 4000 group resamples). Peak allocated memory is 12302.51 MiB throughout with a fixed pool. Three positive batches provide little evidence on future misses.
+
+Loopback HTTP uses the 160 shorter requests in two blocks of 80, fixed groups of four and the same compressed arrival offsets. Each block uses random policy order followed by its reverse. We average the four within-run 76th order statistics per policy. All 1600 calls reproduce the corresponding IDs. On this same subset tie retry already takes 83.53 engine seconds versus 81.17 for packing. The other 24 longer requests take 24.91 versus 30.01 seconds with no tie retries. Workload composition alone reverses the aggregate ranking. We cannot attribute the reversal to queueing, infer production latency or certify equivalence from a tie test.
 
 \section{Conclusion}
 The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The companion scheduling study shares earlier source batches and examines a different recovery policy.
