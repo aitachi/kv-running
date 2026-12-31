@@ -63,5 +63,22 @@ def make(root):
         )
 
 
+def reduce_width():
+    data = json.loads(gzip.decompress(Path("build/guard-dir-wide.gz").read_bytes()))
+    for r in data:
+        width = max(1, 4096 // r["l"])
+        r["ps"] = r["ps"][:width]
+        r["keys"] = r["keys"][:width]
+    blob = json.dumps(data).encode()
+    Path("build/guard-dir-reduced.gz").write_bytes(gzip.compress(blob, mtime=0))
+    meta = {
+        "sha256": hashlib.sha256(blob).hexdigest(),
+        "rows": [{k: v for k, v in r.items() if k != "ps"} for r in data],
+    }
+    Path("results/dispatch/reduced.json").write_bytes(
+        (json.dumps(meta, indent=2) + "\n").encode()
+    )
+
+
 if __name__ == "__main__":
     make(Path(sys.argv[1]))

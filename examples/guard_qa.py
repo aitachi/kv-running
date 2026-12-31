@@ -50,8 +50,22 @@ def build(root, fresh=False, next_set=False):
             seen.add(p["context"])
     random.Random(14433).shuffle(pool)
     if fresh:
-        pool = pool[80:120] if next_set else pool[40:80]
-    name = "next" if next_set else "rowqa" if fresh else "qa"
+        pool = (
+            pool[120:160]
+            if next_set == "hold"
+            else pool[80:120]
+            if next_set
+            else pool[40:80]
+        )
+    name = (
+        "hold"
+        if next_set == "hold"
+        else "next"
+        if next_set
+        else "rowqa"
+        if fresh
+        else "qa"
+    )
     rows = []
     # Left pad context, left pad question for fixed width.
     blank = ids(" ")[0]
@@ -70,7 +84,7 @@ def build(root, fresh=False, next_set=False):
     blob = json.dumps(rows).encode()
     Path(f"build/guard-{name}.gz").write_bytes(gzip.compress(blob, mtime=0))
     Path(
-        "results/dispatch/next.json"
+        f"results/dispatch/{name}.json"
         if next_set
         else "results/rowtest/rowqa.json"
         if fresh
@@ -90,4 +104,8 @@ def build(root, fresh=False, next_set=False):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), "fresh" in sys.argv[2:])
+    build(
+        Path(sys.argv[1]),
+        "fresh" in sys.argv[2:],
+        "hold" if "hold" in sys.argv[2:] else False,
+    )

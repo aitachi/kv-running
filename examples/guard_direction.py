@@ -124,6 +124,8 @@ def evaluate(data, call, save, head, report):
     report.update(bound=bound, norm_ms=(time.perf_counter() - t) * 1000)
     thresholds = [0.0, 0.0, 0.0]
     env = [0.0, 0.0, 0.0]
+    reduced = report.get("token_budget") == 4096
+    projection = [0.0] * 3
     for start in range(0, 112, 4):
         x = data[start]
         h = x["l"] - x["s"]
@@ -139,10 +141,18 @@ def evaluate(data, call, save, head, report):
         for j in range(start + 1, start + 4):
             cold, hc, zc = refs.pop(0)
             hot, (hw, zw) = call(data[j]["ps"], tag, 32, h, total, False, True, "dir")
-            dh = hc.cuda().double() - hw.double()
-            dz = zc.cuda().double() - zw.double()
-            ab = zw.topk(2, dim=-1).indices
-            w = head.weight[ab].double()
+            if report.get("token_budget") == 4096:
+                # Only label building is moved to CPU. Timed inference still runs on the GPU.
+                ix = zw.topk(3, dim=-1).indices[:, :, :2]
+                w = head.weight[ix].cpu().double()
+                ab = ix.cpu()
+                dh = hc.double() - hw.cpu().double()
+                dz = zc.double() - zw.cpu().double()
+            else:
+                dh = hc.cuda().double() - hw.double()
+                dz = zc.cuda().double() - zw.double()
+                ab = zw.topk(2, dim=-1).indices
+                w = head.weight[ab].double()
             pair = (w[:, :, 0] - w[:, :, 1]) * dh
             loss = dz.gather(-1, ab)
             residual = (loss[:, :, 0] - loss[:, :, 1] - pair.sum(-1)).abs()
@@ -151,6 +161,14 @@ def evaluate(data, call, save, head, report):
                 .transpose(0, 1)
                 .tolist()
             )
+            if reduced:
+                # A signed pair loss and a tail-only logit shift, never accessed by timed inference.
+                signed = -pair.sum(-1)
+                dz.scatter_(-1, ab, -torch.inf)
+                tail_loss = dz.amax(-1) - loss[:, :, 0]
+                details = (
+                    torch.stack((signed, tail_loss), dim=-1).transpose(0, 1).tolist()
+                )
             del dh, dz, hw, zw, w, loss, pair, ab
             cases = []
             for a, b, f, err in zip(
@@ -172,11 +190,33 @@ def evaluate(data, call, save, head, report):
                             map(max, thresholds, scores(f[end - 1], bound))
                         )
                 cases.append({"end": end, "maxima": maxima, "last": err[end - 1]})
+                if reduced:
+                    extra = details[len(cases) - 1][:end]
+                    cases[-1]["steps"] = [
+                        v + w for v, w in zip(err[:end], extra, strict=True)
+                    ]
+                    if j < 56:
+                        for (_, _, d), (_, e, _, signed_loss, tail_loss) in zip(
+                            f[:end], cases[-1]["steps"], strict=True
+                        ):
+                            if not d:
+                                assert signed_loss == 0
+                            projection = list(
+                                map(
+                                    max,
+                                    projection,
+                                    [signed_loss / d if d else 0, e, tail_loss],
+                                )
+                            )
             save({"idx": j, "cold": cold, "hot": hot, "cases": cases})
         if start == 52:
             report.update(thresholds=thresholds, envelope=env)
+            if reduced:
+                report["projection"] = projection
         if start >= 56:
             arms = ["native", "gap", "direction", "envelope"]
+            if reduced:
+                arms.append("projection")
             random.Random(start + 149).shuffle(arms)
             for k in arms:
                 tag = f"test-{k}-{start}"
@@ -203,9 +243,10 @@ def evaluate(data, call, save, head, report):
                             for row in d["features"]
                             for f in row
                         )
-                    if k == "envelope":
+                    if k in ("envelope", "projection"):
+                        limit = env if k == "envelope" else projection
                         fire = any(
-                            g <= n * env[0] + env[1] or tail <= env[2]
+                            g <= n * limit[0] + limit[1] or tail <= limit[2]
                             for row in d["features"]
                             for g, tail, n in row
                         )

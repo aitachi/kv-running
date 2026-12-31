@@ -59,6 +59,7 @@ def run(model, src, dest, mode):
         data = [x for i, x in enumerate(data) if i in keep]
         lanes = True
     long = 8192
+    reduced = study == "guarddirection" and os.getenv("DIR_REDUCED") == "1"
     llm = LLM(
         model=model,
         dtype="float16",
@@ -68,7 +69,7 @@ def run(model, src, dest, mode):
         if "SmolLM2" in model and guarded
         else long + 64,
         max_num_seqs=4,
-        max_num_batched_tokens=8192,
+        max_num_batched_tokens=4096 if reduced else 8192,
         block_size=64,
         num_gpu_blocks_override=26
         if study == "guardfit"
@@ -311,6 +312,13 @@ def run(model, src, dest, mode):
             if early:
                 assert all(marker not in q for q in ids)
 
+            if reduced and len(ps) == 1:
+                # A long single request can have discarded samples at prefill chunk boundaries.
+                # The returned tokens must agree with the retained 32 sample logits below.
+                for log in (trace, scores, gaps, features):
+                    if log:
+                        assert len(log) >= n
+                        del log[:-n]
             gap = float(torch.stack(gaps).min()) if watch else None
             if features:
                 vec = torch.stack(features).transpose(0, 1).tolist()
@@ -399,6 +407,8 @@ def run(model, src, dest, mode):
         import hashlib
 
         report["input_sha256"] = hashlib.sha256(json.dumps(data).encode()).hexdigest()
+        if reduced:
+            report["token_budget"] = 4096
         if guarded:
             from guard_run import execute
 

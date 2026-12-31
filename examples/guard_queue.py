@@ -14,7 +14,57 @@ def slack(remaining, history, factor=1.15):
     return remaining - factor * max(x["ready"] - x["start"] for x in history[-4:])
 
 
+def place(pending, preserve):
+    """In position mode admit at most the oldest eligible job for each lane."""
+    batch = []
+    slots = []
+    if preserve:
+        for job in list(pending):
+            slot = job[0] % 4
+            if slot in slots:
+                continue
+            slots.append(slot)
+            batch.append(job)
+            pending.remove(job)
+    else:
+        batch = [pending.popleft() for _ in range(min(4, len(pending)))]
+        slots = list(range(len(batch)))
+    ps = [batch[0][2]] * 4
+    for slot, job in zip(slots, batch, strict=True):
+        ps[slot] = job[2]
+    return batch, slots, ps
+
+
+def geometry(data, call, save, report):
+    ref = json.loads(Path(os.environ["POSITION_TRACE"]).read_bytes())
+    assert all(
+        ref[k] == report[k]
+        for k in ("gpu", "version", "model", "torch", "input_sha256")
+    )
+    selected = sorted(
+        {
+            r["block"] * 80 + i
+            for r in ref["rows"]
+            if r["arm"] == "p0"
+            for x in r["retries"]
+            for i in x["jobs"]
+        }
+    )
+    assert selected
+    for idx in selected:
+        orig = data[idx // 4]["ps"]
+        perms = [0, 1, 2, 3, 4]
+        random.Random(988 + idx).shuffle(perms)
+        cases = {}
+        for a in perms:
+            prompts = orig[a:] + orig[:a] if a < 4 else [orig[idx % 4]] * 4
+            cases[str(a)] = call(prompts, f"perm-{idx}-{a}", 32, 0, 1280)
+        save({"idx": idx, "cases": cases})
+
+
 def evaluate(data, call, save, report):
+    if os.getenv("POSITION_TRACE"):
+        return geometry(data, call, save, report)
     from risk_live import serve
 
     offsets = [
@@ -25,6 +75,8 @@ def evaluate(data, call, save, report):
         "DISPATCH_ARMS", "cold,native,early,p0,p5,p20,p50,p300,p700"
     ).split(",")
     report["pool"] = int(os.getenv("DISPATCH_POOL", "134"))
+    limit = float(os.getenv("DISPATCH_LIMIT", "0.015625"))
+    report["risk_threshold"] = limit
     report["arms"] = arms
     report["blocks"] = int(os.getenv("DISPATCH_BLOCKS", "2"))
     report["reverse"] = bool(int(os.getenv("DISPATCH_REVERSE", "1")))
@@ -39,7 +91,7 @@ def evaluate(data, call, save, report):
             label = f"pool-{block}-{n}"
             pending = deque()
             retries = []
-            deadline = float(k[1:]) if k.startswith(("p", "a")) else 0
+            deadline = float(k[1:]) if k.startswith(("p", "a", "l")) else 0
 
             def schedule(
                 state,
@@ -61,26 +113,29 @@ def evaluate(data, call, save, report):
                     if k.startswith("a"):
                         wait = slack(wait, drafts)
                     ready = None
-                    if j < 20 and len(pending) < 4 and (wait is None or wait > 0):
+                    full = (
+                        len({item[0] % 4 for item in pending}) >= 4
+                        if k.startswith("l")
+                        else len(pending) >= 4
+                    )
+                    if j < 20 and not full and (wait is None or wait > 0):
                         ready = receive(4 * j, wait)
                     if ready is None:
                         assert pending
-                        batch = [pending.popleft() for _ in range(min(4, len(pending)))]
-                        ps = [job[2] for job in batch]
-                        # Pad only with an already arrived selected prompt, never a future job.
-                        ps += [ps[0]] * (4 - len(ps))
+                        batch, slots, ps = place(pending, k.startswith("l"))
                         when = clock()
                         retry = call(ps, f"{label}-retry-{len(retries)}", 32, 0, 1280)
                         retries.append(
                             {
                                 "jobs": [x[0] for x in batch],
+                                "slots": slots,
                                 "wait": [when - x[1] for x in batch],
                                 "start": when,
                                 "call": retry,
                             }
                         )
                         for i, item in enumerate(batch):
-                            reply(item[0], retry["ids"][i])
+                            reply(item[0], retry["ids"][slots[i]])
                         continue
                     x = data[start + j]
                     assert ready == x["ps"]
@@ -88,10 +143,10 @@ def evaluate(data, call, save, report):
                     if not hit:
                         tag = f"{label}-draft-{j}"
                     watch = False
-                    if hit and k.startswith(("p", "a")):
+                    if hit and k.startswith(("p", "a", "l")):
                         watch = "rows"
                     if hit and k == "early":
-                        watch = {"limit": 1 / 64}
+                        watch = {"limit": limit}
                     when = clock()
                     draft = call(ready, tag, 32, hit, 1280, False, False, watch)
                     d = {
@@ -105,7 +160,7 @@ def evaluate(data, call, save, report):
                         d["retry"] = call(ready, tag, 32, 0, 1280)
                     for i, p in enumerate(ready):
                         idx = j * 4 + i
-                        if watch == "rows" and min(draft["row_gaps"][i]) <= 1 / 64:
+                        if watch == "rows" and min(draft["row_gaps"][i]) <= limit:
                             pending.append((idx, d["ready"], p))
                         else:
                             reply(idx, d.get("retry", draft)["ids"][i])

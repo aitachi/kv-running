@@ -1236,6 +1236,71 @@ page(
     ),
 )
 src = "results/kernel/summary.json"
+src = "results/dispatch/scale.json"
+large = p.read("dispatch/scale")
+largearms = large["direction"]["arms"]
+page(
+    "projection19",
+    "7B 上的单侧投影界能否减少重算？",
+    "Qwen2.5-7B AWQ，512 至 8192 词元。测试 128 题，含 32 条建缓存请求，42 批复用。",
+    ["策略", "重试批", "冗余批", "偏离", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            v["triggers"],
+            v["false"],
+            len(v["errors"]),
+            v["total_s"],
+            round(v["peak"], 2),
+        ]
+        for k, label in [
+            ("native", "普通复用"),
+            ("gap", "原始分差"),
+            ("direction", "经验方向分数"),
+            ("envelope", "范数条件界"),
+            ("projection", "单侧投影条件界"),
+        ]
+        for v in [largearms[k]]
+    ],
+    [28, 285, 421, 554, 674, 831],
+    r"g>dP+E,\quad u>L,\quad (W_b-W_a)^\top\Delta h\leq dP",
+    (
+        "判据",
+        "用单侧投影限制第二名追赶第一名的幅度。E 覆盖两者的线性投影残差，L 限制第三名及以后相对第一名的最大增量。校准最大值不能保证在新样本上成立。",
+    ),
+    (
+        "条件",
+        "首轮全宽测试因显存紧张停滞，未计入结果。改用 4、2、1、1 行，单次调度上限 4096。计时包含建缓存、检测和重算，不含离线标签。",
+    ),
+)
+pr = large["projection"]
+page(
+    "oracle19",
+    "已知每一步真实误差，仍会误报多少？",
+    "仅对普通复用与冷路径一致的 7B 请求计数。前四行使用冷路径诊断，最后一行使用冻结估计。",
+    ["候选对", "其他候选", "误报行", "误报批"],
+    [
+        [a, b, pr["rows"].get(k, 0), pr["batches"].get(k, 0)]
+        for k, a, b in [
+            ("norm", "实际范数", "两倍最大扰动"),
+            ("signed_only", "有符号投影", "两倍最大扰动"),
+            ("tail_only", "实际范数", "相对赢家增量"),
+            ("both", "有符号投影", "相对赢家增量"),
+            ("estimated", "校准投影上限", "校准增量上限"),
+        ]
+    ],
+    [27, 294, 630, 818],
+    r"l=\max_{j\notin\{a,b\}}(\Delta z_j-\Delta z_a)",
+    (
+        "消融",
+        f"分母为 {large['oracle']['dir7']['rows']['compatible']} 条一致请求和 {large['oracle']['dir7']['batches']['compatible']} 个全批一致的批次。测试中有 {pr['rows']['beyond']} 条请求超出至少一项校准值。离线使用真实误差不能算作在线收益。",
+    ),
+    (
+        "历史复算",
+        "小模型旧记录仅保留最大值和末步。即使精确给出每步误差，范数判据也至少误报 Qwen 的 16/38 和 Smol 的 17/42 个一致批次。该下限不适用于其他判据。",
+    ),
+)
+
 page(
     "ledger",
     "哪些成果值得合并为论文？",

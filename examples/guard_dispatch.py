@@ -96,9 +96,16 @@ def direction(src, name):
     import gzip
     import hashlib
 
-    meta = [x for key in (name, "fresh-" + name) for x in load(key)["rows"][:56]]
+    if name == "reduced":
+        meta = read("reduced")["rows"]
+        require(
+            src["input_sha256"] == read("reduced")["sha256"]
+            and src["token_budget"] == 4096
+        )
+    else:
+        meta = [x for key in (name, "fresh-" + name) for x in load(key)["rows"][:56]]
     keys = [k for x in meta for k in x["keys"]]
-    require(len(set(keys)) == len(keys) == 368)
+    require(len(set(keys)) == len(keys) == (256 if name == "reduced" else 368))
     path = D.parents[1] / "build" / f"guard-dir-{name}.gz"
     if path.exists():
         require(
@@ -159,7 +166,12 @@ def direction(src, name):
                     )
     require(t == src["thresholds"] and e == src["envelope"])
     stats = {}
-    for k in ("native", "gap", "pair", "direction", "envelope"):
+    rules = ["native", "gap", "pair", "direction", "envelope"]
+    if name == "reduced":
+        rules.append("projection")
+    for k in rules:
+        criterion = "envelope" if k == "projection" else k
+        limit = src["projection"] if k == "projection" else e
         arms = [x for x in src["rows"] if x.get("arm") == k]
         if k != "pair":
             require([x["idx"] for x in arms] == list(range(56, 112, 4)))
@@ -187,7 +199,7 @@ def direction(src, name):
                 cold = r["cold"]["ids"]
                 hot = r["hot"]["ids"]
                 fire = any(
-                    alarm(k, f, t, e, b)
+                    alarm(criterion, f, t, limit, b)
                     for group in r["hot"]["features"]
                     for f in group
                 )
@@ -202,6 +214,18 @@ def direction(src, name):
                     )
                 ):
                     unsafe.append(j)
+                if (
+                    not fire
+                    and k == "projection"
+                    and any(
+                        signed > d * limit[0] or residual > limit[1] or tail > limit[2]
+                        for c, f in zip(r["cases"], r["hot"]["features"], strict=True)
+                        for (_, residual, _, signed, tail), (_, _, d) in zip(
+                            c["steps"], f[: c["end"]], strict=True
+                        )
+                    )
+                ):
+                    unsafe.append(j)
                 final = cold if fire else hot
                 if arms:
                     item = arms[g]["batch"][lane]
@@ -209,7 +233,7 @@ def direction(src, name):
                     v = item["retry"]
                     verify(d, len(hot), meta[j]["l"] - meta[j]["s"])
                     require(d["ids"] == hot and bool(v) == fire)
-                    if k in ("direction", "envelope"):
+                    if k in ("direction", "envelope", "projection"):
                         require(d["features"] == r["hot"]["features"])
                     if k == "gap":
                         require(d["gap"] == r["hot"]["gap"])
@@ -230,7 +254,7 @@ def direction(src, name):
             if arms:
                 times.append(round(ms, 4))
         rejected_rows = sum(
-            any(alarm(k, f, t, e, b) for f in line)
+            any(alarm(criterion, f, t, limit, b) for f in line)
             for r in rows[56:]
             if "hot" in r
             for line in r["hot"]["features"]
@@ -247,7 +271,9 @@ def direction(src, name):
             "total_s": round(sum(times) / 1000, 3) if times else None,
             "peak": round(max(peaks), 3) if peaks else None,
         }
-    for arm in ("gap", "direction", "envelope"):
+    for arm in rules[1:]:
+        if arm == "pair":
+            continue
         stats[arm]["overhead_interval_pct"] = paired(
             stats[arm]["group_ms"], stats["native"]["group_ms"]
         )
@@ -260,8 +286,9 @@ def direction(src, name):
     }
 
 
-def service(src, base=None):
-    meta = read("next")
+def service(src, base=None, cohort="next"):
+    meta = read(cohort)
+    limit = src.get("risk_threshold", 1 / 64)
     small = "Smol" in src["model"]
     require(src["input_sha256"] == (read("next-smol") if small else meta)["sha256"])
     ids = [k for r in meta["rows"] for k in r["keys"]]
@@ -274,6 +301,8 @@ def service(src, base=None):
         for r in a["rows"]
         for k in r["keys"]
     ]
+    if cohort == "hold":
+        old.extend(k for r in read("next")["rows"] for k in r["keys"])
     require(len(set(ids)) == 160 and not set(ids).intersection(old))
     blocks = src["blocks"]
     reps = 1 + int(src["reverse"])
@@ -324,7 +353,7 @@ def service(src, base=None):
             verify(d, 4, h, d["steps"] - 1 if d.get("halted") else 32)
             peak.append(d["peak"])
             if h and k == "early":
-                require(bool(ret) == d["halted"] == (d["gap"] <= 1 / 64))
+                require(bool(ret) == d["halted"] == (d["gap"] <= limit))
             else:
                 require(not ret)
             if ret:
@@ -335,7 +364,11 @@ def service(src, base=None):
                 a = 4 * j + i
                 ref = (cold if k == "cold" else ordinary)[b][a]
                 require(d["ids"][i] == ref[: len(d["ids"][i])])
-                if h and k.startswith(("p", "a")) and min(d["row_gaps"][i]) <= 1 / 64:
+                if (
+                    h
+                    and k.startswith(("p", "a", "l"))
+                    and min(d["row_gaps"][i]) <= limit
+                ):
                     selected.append(a)
                     ready[a] = x["ready"]
                 else:
@@ -348,6 +381,15 @@ def service(src, base=None):
             verify(retry, 4, 0)
             peak.append(retry["peak"])
             require(1 <= len(v["jobs"]) <= 4)
+            slots = (
+                [a % 4 for a in v["jobs"]]
+                if k.startswith("l")
+                else list(range(len(v["jobs"])))
+            )
+            require(
+                len(set(slots)) == len(slots)
+                and v.get("slots", list(range(len(v["jobs"])))) == slots
+            )
             for i, (a, w) in enumerate(zip(v["jobs"], v["wait"], strict=True)):
                 require(
                     w >= 0
@@ -355,10 +397,19 @@ def service(src, base=None):
                     and v["start"] <= r["clients"][a][1]
                 )
                 pending.append(a)
-                final[a] = retry["ids"][i]
+                final[a] = retry["ids"][slots[i]]
                 wait.append(w)
-        require(pending == selected and [final[a] for a in range(80)] == r["final"])
-        budget = int(k[1:]) if k.startswith(("p", "a")) else 0
+        if k.startswith("l"):
+            require(sorted(pending) == selected)
+            for lane in range(4):
+                require(
+                    [a for a in pending if a % 4 == lane]
+                    == [a for a in selected if a % 4 == lane]
+                )
+        else:
+            require(pending == selected)
+        require([final[a] for a in range(80)] == r["final"])
+        budget = int(k[1:]) if k.startswith(("p", "a", "l")) else 0
         out[k].append(
             {
                 "p95": quant(lat),

@@ -107,3 +107,57 @@ Reserve run & 700 ms guarded & 5.0 & 2.425 & 1087.10 & 0/0\\
 \end{tabular}
 \end{center}
 The last column gives unique differences against the same mode's cold output and against that model's default cold output. The reserve experiment runs in a separate process with 78 pages. At 50 ms the reserved-time rule changes the mean number of late rows from 8.5 to 0 per visit, while P95 changes from 3.104 to 3.697 s. At 700 ms the reserved-time rule changes the mean number of late rows from 2.5 to 0 per visit, while P95 changes from 2.325 to 2.425 s. These conditions share only two arrival blocks. Different process launches confound capacity with runtime variation. Pool size is static. The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{dispatch archive} includes visit-level values and checks every returned token.
+
+\subsection{When preserving the batch width is insufficient}
+We transfer the queue to Qwen2.5-7B-Instruct-AWQ with an FP16 output head on the same laptop GPU. We keep the 160 requests, a maximum length of 384, four rows, 32 greedy steps and the unchanged $1/64$ threshold. The tokenizer file is byte-identical to that of the smaller Qwen model. This test uses new model executions of the same questions. One visit per block and arm limits the precision of any timing comparison.
+
+\textbf{Failure and hypothesis.} In the first 78-page run, native reuse changes two outputs. Both requests are selected. The 700 ms policy leaves one discrepancy. The request at zero-based index 11 occupies lane three of its original four-row batch, but the ordinary retry reads lane zero. On immediate retry the very same prompt appears four times under different cache salts. The copies in lanes zero through two differ from the original reference, while lane three agrees. A second discrepant request at index 23 agrees after retry in any lane. Thus the number of active rows alone does not determine observed compatibility.
+
+\textbf{Scheduling rule.} Keep the oldest eligible request per original lane, allow different lanes to share a call, and fill unused positions with copies of the first selected prompt under separate namespaces. A request in lane $j$ is always returned from lane $j$. Dispatch at the target time, when all four lanes are occupied, or when no draft remains. A blocked lane therefore need not block another lane. If $m_j$ jobs require position $j$, any schedule needs at least
+\[
+ C_{\rm lane}\ge\max_{0\le j<4}m_j\ge\left\lceil\sum_jm_j/4\right\rceil .
+\]
+Indeed each call provides one slot at each position. With all jobs present and unlimited waiting, taking the oldest remaining job from each nonempty lane attains the first bound. With online arrivals, expiration can force additional padding. This counting result says nothing about numerical invariance. In the first block four of five selected rows require lane three, making two calls insufficient even with complete advance knowledge.
+
+\textbf{Control.} We rerun the seven selected requests in a new process. We rotate each entire original batch by zero through three places, then compare against a batch of identical copies. The five conditions are run in shuffled order per request. Each test follows the selected prompt across lanes. Rotations change position while preserving the set of peers. Duplicate-only calls change the peers while retaining all four candidate positions. Selection depends on the earlier alarms. The subsequent lane policy is evaluated on those same client blocks and requires independent confirmation.
+
+\textbf{Paired results.} The same positions fail in both interventions. Moving request 11 to any of lanes zero to two changes its output. Request 39, initially compatible under reuse, changes only in lane two. Across the 28 within-position pairs we see no further effect from changing the peers. This finite intervention does not identify a particular kernel or prove peer independence. At 2500 ms, compact placement moves request 39 into precisely that lane. Its two errors comprise one unresolved and one newly introduced difference. Both position-preserving settings remove all observed errors. Early stopping the entire draft batch on alarm is slightly faster than either, and ordinary reuse is faster still.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Calls & P95 (s) & Late rows & Errors & New\\
+\midrule
+Cold & 0 & 20.827 & -- & 0 & 0\\
+Native & 0 & 13.320 & -- & 2 & 0\\
+Whole batch, early & 3.5 & 16.730 & -- & 0 & 0\\
+Compact 700 & 3 & 17.200 & 3 & 1 & 0\\
+Lane 700 & 3.5 & 17.799 & 3.5 & 0 & 0\\
+Compact 2500 & 2 & 15.409 & 1.5 & 2 & 1\\
+Lane 2500 & 3 & 16.876 & 2.5 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Calls, late rows and client P95 are averaged over two 80-client visits. Errors count distinct questions across both. The 2500 ms lane policy beats cold by 18.97\% but trails native by 26.70\%. This is a descriptive comparison. Only two arrival blocks are available and their queueing delays are correlated. All seven arms peak at 5936.39 MiB of framework allocation.
+
+\textbf{Capacity and backend.} In separate 134- and 78-page runs, peak allocation falls from 6132.39 to 5936.39 MiB, with the same maximum length. Native P95 changes from 13.265 to 13.335 s. Compact 700 leaves one discrepancy in both. This static capacity saving is also available to native reuse. On the first 80 questions the batch-invariant backend matches its own cold reference, but both cold and native differ from default cold on five questions. Their P95 values are 147.551 and 138.857 s. A single pass with first-use compilation cannot establish steady-state overhead.
+
+\textbf{Frozen policy on 160 further questions.} We use the next 40 eligible passages and exclude earlier question IDs. With the same threshold and position policy, client P95 is 20.751 s cold, 13.319 s native, 18.392 s compact at 700 ms, 18.395 s with lane preservation at 700 ms and 16.700 s with lanes at 2500 ms. Native differs once. Compact dispatch changes a previously compatible response at index 74 when it moves from position two to one. Lane dispatch avoids this induced change at both targets. However, all three schedules miss index 87, whose first difference is at step four with a gap of $1/32$. None of the eleven selected rows is the original error. The 2500 ms lane policy is 25.39\% slower than native at the same final discrepancy count. The new questions therefore support a distinction between detection and recovery, without a net gain over native reuse.
+
+\textbf{Post hoc sensitivity.} After seeing the miss, we raise the threshold to $1/32$ and repeat the same two blocks. The cold and native token sequences match their respective earlier executions. Values below are exploratory. No independent confirmation of this adjusted threshold is available.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Calls & P95 (s) & Errors & Induced\\
+\midrule
+Cold & 0 & 20.767 & 0 & 0\\
+Native & 0 & 13.232 & 1 & 0\\
+Early & 7 & 18.814 & 0 & 0\\
+Compact 2500 & 4 & 17.398 & 2 & 2\\
+Lane 2500 & 5.5 & 18.696 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 4320 client calls on 7B reuse just 320 question IDs. Deployment under continuous batching, long prompts and unmodified production arrivals remains untested in this experiment.
+
+Increasing the threshold selects 18 rows instead of 11. Compact retries correct the original error but introduce two others. Lane dispatch avoids both, at a P95 premium of 41.29\% over native. Its 0.119 s advantage over early whole-batch retry is too small to establish a reliable speed difference with only two visits.

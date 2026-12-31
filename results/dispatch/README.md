@@ -62,3 +62,33 @@ B 后半段按位置决策漏掉 math-5749。保留该失败记录，再从候�
 [新题输入元数据](trial-wide.json) · [C 组原始记录](trial.json)
 
 新增 C 组 184 道数学题。普通复用偏离 9 条，原始分差和全局方向规则均重算 33/42 批并全部恢复。按位置设阈值仍偏离 2 条，混合阈值仍偏离 1 条，发生在 8192 词元的 math-376。
+
+## 7B AWQ 扩展实验
+
+在同一张 RTX 3070 Laptop 上执行，沿用上面的 ROOT、R 和 run_queue 函数。先复现原始输入与 queue7，再进行位置干预。完整运行会覆盖同名输出，请使用独立副本。模型分片与输入校验值见 [environment.json](environment.json)。
+
+```bash
+M="$ROOT/Qwen2.5-7B-Instruct-AWQ"
+python examples/guard_qa.py "$ROOT" fresh hold
+python -c "from examples.guard_cohort import reduce_width;reduce_width()"
+run_queue "$M" next queue7 78 0 cold,native,p0,p700,a700 0
+run_queue "$M" next full7 134 0 cold,native,p700,a700 0
+DISPATCH_BLOCKS=1 run_queue "$M" next bi7 78 0 cold,native bi
+KV_ROWS=guardshort DISPATCH_POOL=78 DISPATCH_REVERSE=0 POSITION_TRACE="$R/queue7.json" python examples/lt_awq.py "$M" build/guard-next.gz "$R/geometry7.json" 0
+run_queue "$M" next lane7 78 0 cold,native,early,p700,l700,p2500,l2500 0
+KV_ROWS=guarddirection DIR_REDUCED=1 python examples/lt_awq.py "$M" build/guard-dir-reduced.gz "$R/dir7.json" 0
+run_queue "$M" hold hold7 78 0 cold,native,p700,l700,l2500 0
+DISPATCH_LIMIT=0.03125 run_queue "$M" hold post7 78 0 cold,native,early,p2500,l2500 0
+python -m examples.guard_scale
+python -m unittest discover -s tests
+```
+
+- [长序列子集](reduced.json) 与 [逐步诊断](dir7.json) 取已有数学题的前若干行。原全宽任务在显存余量约 30 MiB 时长时间无进展，主动中止，[残留记录](dir-7.json) 不进入统计。缩小批宽和单次调度预算同时改变了数值条件，不能与小模型作单因素比较。
+- [首轮](queue7.json) 与 [大池](full7.json) 的上下文上限同为 384。仅改变预留块数，峰值记录为框架分配量。两组均检出 2 条并留下 1 条。每个客户端回放使用 320 词元提示，固定生成 32 步。单个策略访问每块一次，报告两块各自 P95 的平均值。回环 HTTP 使用真实并发客户端，服务端按预定四行分组，时序来自压缩轨迹。没有生产流量、线上 SLA 或开放式连续拼批的验证。
+- [位置干预](geometry7.json) 对 7 条报警逐一做 4 种循环移位和 1 种重复填充，共 35 次独立调用。编号 11 移到 0、1、2 号槽位后偏离，39 移到 2 号后偏离。28 次配对比较未观察到同槽位更换同伴带来的额外变化。样本经过筛选，不能外推槽位敏感率或锁定具体 CUDA 算子。
+- [调度消融](lane7.json) 的 p 为紧凑放置后补足四行，l 为各槽位独立先进先出，数字是软等待目标（毫秒）。[留出集](hold.json) 来自随后 40 个合格段落，按问题 ID 排重。[新题结果](hold7.json) 与原组分开报告，禁止把访问次数当样本量。批次不变模式 [bi7](bi7.json) 仅首块 80 题，首访含编译影响。比较时区分模式内部冷路径和默认冷路径。
+- [复算结果](scale.json) 核对题号、到达时间、缓存命中、草稿、重算、响应位置和最终 ID。position 中记录零起始下标。针对相同题目的重复测量不独立。
+
+**事后探索**　看到第 87 号漏检后，将阈值提高到 1/32，再跑同一批新题。普通复用 P95 13.232 秒、偏离 1 条；整批早停 P95 18.814 秒、偏离 0 条；紧凑 2500 ms P95 17.398 秒、偏离 2 条；原位 2500 ms P95 18.696 秒、偏离 0 条。这组结果不能代替独立盲测。
+
+[事后复测](post7.json) · [第一篇逐步消融与界的推导](../../01_evidence/kernel/article.pdf)

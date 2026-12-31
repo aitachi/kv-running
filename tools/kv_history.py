@@ -254,7 +254,7 @@ section(
     "ledger",
     "历史成果与 SCI 投稿判断",
     "按问题归并历史证据，保留失败实验、重叠样本和可核验文件清单。",
-    doc("RESEARCH_LEDGER.md")+detail("Git 记录与 SHA-256 校验", doc("EVIDENCE_FILES.md")),
+    doc("RESEARCH_LEDGER.md")+detail("方向性投影与原位调度的复现实验", doc("results/dispatch/README.md"))+detail("Git 记录与 SHA-256 校验", doc("EVIDENCE_FILES.md")),
 )
 section(
     "kernel",
