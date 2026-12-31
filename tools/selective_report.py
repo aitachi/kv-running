@@ -777,4 +777,155 @@ def repack():
 
 repack()
 
+
+def queue_panels():
+    values = p.read("dispatch/summary")["service"]
+
+    def panel(key, title, subtitle, labels, rows, xs, formula, notes):
+        def draw():
+            p.header(title, subtitle)
+            table(labels, rows, xs, h=min(57, 370 // (len(rows) + 1)), fs=18)
+
+        chapter(
+            key,
+            draw,
+            title,
+            subtitle,
+            [formula],
+            notes,
+            "results/dispatch/summary.json",
+        )
+        lines.extend(
+            [
+                "",
+                "## " + title,
+                "",
+                subtitle,
+                "",
+                "|" + "|".join(labels) + "|",
+                "|" + "---|" * len(labels),
+            ]
+        )
+        lines.extend("|" + "|".join(map(str, r)) + "|" for r in rows)
+        for a, b in notes:
+            lines.extend(["", a + "。" + b])
+
+    panel(
+        "queue18",
+        "满宽拼批能否降低实际等待？",
+        "每轮 80 个 HTTP 客户端，四轮均值。重试调用按轮计，偏离按 160 个独立题号去重。",
+        ["方案", "重试调用", "选中行", "等待 P95 ms", "响应 P95 秒", "偏离"],
+        [
+            [
+                label,
+                a["calls"],
+                a["size"] if k.startswith("p") else "—",
+                round(a["wait95"], 1) if k.startswith("p") else "—",
+                round(a["p95"] / 1000, 3),
+                len(a["errors"]),
+            ]
+            for k, label in [
+                ("cold", "全冷"),
+                ("native", "普通复用"),
+                ("early", "整批早停"),
+                ("p0", "立即补齐"),
+                ("p5", "5 ms"),
+                ("p20", "20 ms"),
+                ("p50", "50 ms"),
+                ("p300", "300 ms"),
+                ("p700", "700 ms"),
+            ]
+            for a in [values["queue"][k]]
+        ],
+        [26, 193, 354, 486, 705, 899],
+        r"\lceil m/4\rceil\leq C\leq m",
+        [
+            (
+                "服务",
+                "新一组 SQuAD 文段。完成草稿后直接返回未报警行，其他请求进入先进先出队列。最多拼四行，未凑齐时复用第一条已到达的输入补位，使用不同缓存命名空间。",
+            ),
+            (
+                "限制",
+                "等待从草稿完成算到重试启动。GPU 调用不能中途抢占，正预算仍可能超时。回环并发采用固定的原始四人分组，不能替代生产环境连续批处理。",
+            ),
+        ],
+    )
+    panel(
+        "reserve18",
+        "预留下一次执行时间能否减少超时？",
+        "每轮 80 人，两轮均值。78 页，最大上下文 384。P95 为客户端耗时。",
+        ["策略", "重试调用", "超时行", "等待 P95 ms", "P95 秒", "偏离"],
+        [
+            [
+                label,
+                v["calls"],
+                v["over"],
+                round(v["wait95"], 2),
+                round(v["p95"] / 1000, 3),
+                len(v["errors"]),
+            ]
+            for k, label in [
+                ("native", "普通复用"),
+                ("p50", "50 ms"),
+                ("a50", "50 ms 预留"),
+                ("p700", "700 ms"),
+                ("a700", "700 ms 预留"),
+            ]
+            for v in [values["reserve"][k]]
+        ],
+        [22, 239, 404, 538, 759, 902],
+        r"L=1.15\max_{i\in\mathrm{last}\ 4}t_i",
+        [
+            (
+                "预留",
+                "预算余额小于最近四次草稿最大用时的 1.15 倍时提前补齐。系数未经跨日调优。减少等待可能增加调用，不能保证严格截止时间。",
+            ),
+            (
+                "口径",
+                "超时行按每次选中请求的实际等待与预算比较。未报警请求不参与重试等待分位数。相同题目重复执行不增加独立样本量。",
+            ),
+        ],
+    )
+    panel(
+        "samegpu18",
+        "在同一张 GPU 上拆分显存与参考路径",
+        "全部限制为 384 词元。峰值按 PyTorch 分配计量，偏离按题号去重。",
+        ["模型与模式", "策略", "页数", "峰值 MiB", "P95 秒", "自身冷", "默认冷"],
+        [
+            [
+                label,
+                policy,
+                78 if n == "short" else 134,
+                round(v["peak"], 2),
+                round(v["p95"] / 1000, 3),
+                len(v["errors"]),
+                len(v["vs_default"]),
+            ]
+            for n, label in [
+                ("queue", "Qwen"),
+                ("short", "Qwen 短池"),
+                ("bi", "Qwen BI"),
+                ("smol", "Smol"),
+            ]
+            for k, policy in [("native", "普通复用"), ("p700", "700 ms")]
+            if k in values[n]
+            for v in [values[n][k]]
+        ],
+        [24, 220, 365, 459, 628, 761, 887],
+        r"M_{\rm pool}\propto N_{\rm pages}",
+        [
+            (
+                "基线",
+                "BI 为实跑的 vLLM 批次不变模式。分别比较同一模式的冷输出和该模型默认冷输出。两个模型不互作数值参考。",
+            ),
+            (
+                "局限",
+                "标准池四轮，其余各两轮。不同配置分进程运行。没有测量整卡总显存，也没有热迁移或动态缩池。",
+            ),
+        ],
+    )
+
+
+queue_panels()
+
 finish("selective_zh.pdf", "研究二 · 批次形状感知的选择性重算", lines)

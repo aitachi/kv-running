@@ -35,6 +35,14 @@ def mixed(native, placed, attn, count, component):
 
 
 def diagnostics(study, data, call, compare, save, layers, head, report):
+    if study == "guarddirection":
+        from guard_direction import evaluate
+
+        return evaluate(data, call, save, head, report)
+    if study in ("guardqueue", "guardshort"):
+        from guard_queue import evaluate
+
+        return evaluate(data, call, save, report)
     if study == "guardpackrows":
         from guard_width import pack
 

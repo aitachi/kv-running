@@ -21,7 +21,7 @@
 \begin{document}
 {\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
 \input{authors.tex}
-\noindent\textbf{\color{sea}Abstract.} Reusing an exact prefix can change greedy generation. We ask when the output remains compatible with a fixed cold execution. At eight first divergences, refining the final candidate comparison preserves the hot decision. Matching projection geometry during cache creation and suffix processing recovers all eight and thirteen further cases. In a separate test with 240 prompts shared across three models, selecting matrix algorithms at the actual row count reduces discrepancies from 35 to zero across 720 model--prompt pairs. On Qwen2.5-7B the selection method saves 10.51\% of generation time relative to padding but remains 1.16\% slower than ordinary reuse. Transfer to 14B AWQ requires restoring row positions in one test and costs 3.06 times ordinary reuse. To explain why selective recovery remains difficult, we compare first divergences with other decisions at the same margin and input length. On Qwen2.5-0.5B the hidden error norm ranks divergences above controls in only 55.58\% of comparisons with equal case weights. Our results delimit empirical recovery and conditional risk control under a specified reference.
+\noindent\textbf{\color{sea}Abstract.} Reusing an exact prefix can change greedy generation. We ask when the output remains compatible with a fixed cold execution. At eight first divergences, refining the final candidate comparison preserves the hot decision. Matching projection geometry during cache creation and suffix processing recovers all eight and thirteen further cases. In a separate test with 240 prompts shared across three models, selecting matrix algorithms at the actual row count reduces discrepancies from 35 to zero across 720 model--prompt pairs. On Qwen2.5-7B the selection method saves 10.51\% of generation time relative to padding but remains 1.16\% slower than ordinary reuse. Transfer to 14B AWQ requires restoring row positions in one test and costs 3.06 times ordinary reuse. To explain why selective recovery remains difficult, we compare first divergences with other decisions at the same margin and input length. On Qwen2.5-0.5B the hidden error norm ranks divergences above controls in only 55.58\% of comparisons with equal case weights. A calibrated directional monitor removes four discrepancies in a held-out subset but increases generation time by 62.45\%. On 184 new targets, the directional and gap rules each recover nine discrepancies at 33 retries. A stratified variant misses an 8192-token case. We distinguish the resulting empirical tradeoff from a group-level risk bound requiring exchangeability.
 
 \medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
 
@@ -638,15 +638,100 @@ Qwen 14B AWQ & 8693 & 4/7 & .625 & .568 & .709\\
 \end{tabular}
 \end{center}
 
-Positive margins account for 0, 17 and 5 flips respectively. Restricting 0.5B to its 17 positive-margin cases gives .610, .468 and .626. Matching also on decoding step leaves only nine of 26 cases and gives .472, .463 and .384. The other models retain zero and one case under that restriction. Changing the subset also changes the estimand. Repeated steps, shared controls and sparse strata preclude interpreting a rank near one as validated prediction. We would next freeze a directional proxy on separate groups, measure its incremental discrimination against a gap-only rule and charge for the extra projections.
+Positive margins account for 0, 17 and 5 flips respectively. Restricting 0.5B to its 17 positive-margin cases gives .610, .468 and .626. Matching also on decoding step leaves only nine of 26 cases and gives .472, .463 and .384. The other models retain zero and one case under that restriction. Changing the subset also changes the estimand. Repeated steps, shared controls and sparse strata preclude interpreting a rank near one as validated prediction. We therefore evaluate a directional proxy with separate calibration and include the monitoring work in its timing.
 
 \textbf{Proposed prospective protocol.} Split unseen prefix groups by document, freeze thresholds on calibration groups, and cross attention architecture, precision and prompt length. Evaluate a gap-only gate, a trajectory gate and a directional proxy with and without separate key and value restoration. On the same GPU compare against native reuse and batch-invariant serving, scoring both each mode's own cold reference and default cold. Report triggered clean groups, missed positive-margin events and newly introduced changes separately. Retain time and memory for all probes. This protocol has not yet been run.
 
+\subsection{A directional test with a separate tail check}
+We turn the preceding retrospective analysis into a buffered hot-path test. At each common-history step let $a,b,c$ be the first three indices in descending hot score order, $g=z_a-z_b$, $u=z_a-z_c$, $d=\|W_a-W_b\|_2$, and $B\ge\max_j\|W_j\|_2$. Here $W_j$ is the deployed output row. Write $\delta h=h_{\rm cold}-h_{\rm hot}$ and $\delta z=z_{\rm cold}-z_{\rm hot}$. Define
+\[
+ r=\|\delta h\|_2,\quad
+ e=|(\delta z_a-\delta z_b)-(W_a-W_b)^\top\delta h|,\quad
+ t=2\|\delta z\|_\infty .
+\]
+The residual includes head rounding and any departure from this linear projection.
+
+\textbf{Conditional certificate.} Suppose every shared-history step satisfies $r\le R$, $e\le E$, $t\le T$. If at every hot step
+\[
+ g>dR+E,\qquad u>T,
+\]
+then the cold and hot greedy sequences coincide. Indeed the cold gap to $b$ is at least $g-dR-E$ by Cauchy--Schwarz. For every other competitor it is at least $u-T$. Both bounds are strict, hence the winner is unique. Applying this at the first hypothesized disagreement gives a contradiction. The two tests protect different competitors. A pair-only check cannot rule out a third token.
+
+\textbf{Implementation and limits.} The monitor gathers two head rows and the top three logits. It adds $O(H)$ work for the row difference at hidden width $H$, plus top-three selection over the vocabulary and host synchronization for buffered checks. It never requests cold states for the online decision. Offline we estimate $R,E,T$ by maxima over calibration prefixes up to and including each first flip. These maxima need not hold on new inputs. The implementation uses floating-point norms without directed rounding. Neither this calibration nor the numerical evaluation yields an unconditional machine certificate. In particular, an exceedance need not mean an erroneous token.
+
+We also evaluate an empirical score
+\[
+ s=\min\{g/\max(d,10^{-12}),\ u/(2B)\}.
+\]
+For an exact linear head the terms represent a pair radius and a lower bound for all remaining radii. They ignore the residual in finite precision. We set the threshold to the largest score at any calibration first flip (zero if none), retrying when any of the 32 steps in any row is at or below it. The raw gap control is calibrated identically. We precompute $B$ from the maximum double-precision row norm plus $10^{-6}$. A separate offline ablation drops the tail term and uses the corresponding pair threshold.
+
+\textbf{Controlled test.} Each model uses the first 14 four-turn groups of A for calibration and the first 14 of B for evaluation. These are disjoint question IDs but reuse earlier data. Both models see the same 184 targets per split, including 138 reuse targets in 42 batches. Inputs span 512, 2048, 4096 and 8192 tokens (8128 for SmolLM2). We freeze calibration before B. Each test group randomizes the four measured arms. Each starts with a fresh first request batch. A triggered full retry uses a fresh namespace that can serve the next turn. The independent diagnostic trace checks every hot draft and cold output. Generation times include first use, monitoring, host decision and retries, excluding model load, offline calibration and one-time weight scans. This is single-engine timing on an RTX 3070 Laptop GPU with vLLM 0.30.0, not client response time.
+
+\textbf{A separate marginal guarantee.} For group $i$ let $S_i$ be the maximum hot directional score at a first divergence over the group's reuse requests, or zero if none diverge. Set $\tau=\max_{1\le i\le n}S_i$. Assume that the $n+1$ group scores, including the next group, are exchangeable, the feature rule was fixed independently of these labels, and the scored drafts stay the same under the policy. If a diverging batch escapes retry, every monitored score in it exceeds $\tau$, including the first-flip score. Thus
+\[
+ \Pr(\text{any missed divergent batch in group } n+1)
+ \le \Pr(S_{n+1}>\tau)\le\frac{1}{n+1}.
+\]
+Only one index can be a strict maximum, proving the rank inequality even with ties. With 14 calibration groups the bound is $1/15$. Reaching a one-percent bound by this argument requires at least 99 exchangeable groups. This is a marginal statement, not a conditional bound on accepted batches. A wrong retry, an altered draft after a cache update, selection between rules using the same labels or distribution shift requires separate treatment. Fixed shape quotas and related backgrounds do not establish exchangeability. We make no coverage claim for the observed traffic.
+
+\begin{center}
+\begin{tabular}{llrrrrr}
+Model & Rule & Flagged rows & Retries & Redundant & Errors & Seconds\\ \hline
+Qwen & Native & 0 & 0 & 0 & 4 & 22.446\\
+ & Gap & 50 & 30 & 26 & 0 & 39.292\\
+ & Direction & 55 & 31 & 27 & 0 & 36.463\\
+ & Envelope & 138 & 42 & 38 & 0 & 48.476\\
+Smol & Native & 0 & 0 & 0 & 0 & 18.621\\
+ & Gap & 20 & 16 & 16 & 0 & 29.207\\
+ & Direction & 20 & 16 & 16 & 0 & 27.263\\
+ & Envelope & 138 & 42 & 42 & 0 & 39.302\\
+\end{tabular}
+\end{center}
+
+\textbf{Results.} The directional policy increases time over native by 62.45\% on Qwen and 46.41\% on Smol. Paired percentile ranges from 5000 resamples of 14 four-turn groups are [28.01,106.59] and [12.79,84.58] percent, conditional on this session. Maximum allocated tensor memory is unchanged across arms at 1368.30 and 575.78 MiB respectively. One-time head scans take 112 and 71 ms. Dropping the tail term offline flags 54 instead of 55 Qwen rows with the same 31 retries. All four Qwen first flips on this subset are ties. Smol has no positive test case. Neither result establishes positive-margin sensitivity.
+
+On Qwen the fitted $(R,E,T)$ is approximately $(1.3340,0.0292,0.1719)$. Three evaluation rows exceed the state limit and one exceeds the score limit. On Smol three exceed the residual limit. The conservative rule accepts no reuse batches. Observed agreement under that rule is entirely due to cold fallback. The score threshold is an empirical alternative, not a cheaper implementation of the same deterministic certificate.
+
+\textbf{Quantized check.} For the seven archived 14B AWQ divergences we retrieve only the actual hot and cold winner rows from the FP16 head on CPU. Their distances range from 0.460 to 1.576. For the five positive gaps the ratio of hot top-two gap to this distance ranges from 0.0050 to 0.0392. Under an ideal linear head this ratio lower-bounds the norm needed for the eventual cold winner to overtake the hot winner. The cold winner need not have been second on the hot path. This post hoc check uses a privileged identity and the original archived traces. It supplies no new 14B serving or latency result.
+
+\subsection{Freezing the rule for the remaining B groups}
+We replace the first half of B with its remaining 14 groups while keeping the original A calibration. To test heterogeneity, a second policy learns separate direction thresholds for each pair of hit length and row index, using zero for strata with no calibration divergence. This is an exploratory comparison. The global exchangeability argument cannot simply be applied to selected strata. All three policies run in separately primed namespaces with randomized order by group. We verify the new drafts against archived native IDs and use the archived default cold execution from the same software, model and GPU. We neither retune on B nor count these questions as new to the repository.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+Policy & Retries & Redundant & Changes & Seconds & Peak MiB\\ \hline
+Native & 0 & 0 & 7 & 17.148 & 1368.29\\
+Global direction & 30 & 23 & 0 & 31.726 & 1368.29\\
+Hit length and row & 16 & 10 & 1 & 26.761 & 1368.29\\
+\end{tabular}
+\end{center}
+Of 7 first disagreements, 3 have positive gaps. The global rule flags the exact first-flip step in 3 of these positive-gap cases. A retry may also be triggered by another step or row. Offline, the raw gap would trigger 28 batches and miss 0 divergent sequences. Its counterfactual trigger counts do not measure replay time. The directional monitor reads the full buffered trace. A streaming implementation would need separate tests of rollback and already released tokens.
+
+\subsection{New-target check after a positive-margin miss}
+The local threshold reduces unnecessary retries from 23 to 10 on the latter half of B, but misses question \texttt{math-5749} at step 11 with gap $1/64$. We retain that failure and define a third rule, $\tau_{\rm mix}=(\tau_{\rm local}+2\tau_{\rm global})/3$. The two-to-one weighting was chosen after seeing B and frozen before running C. It has no independent coverage guarantee.
+
+We exclude all A and B target IDs and reshuffle the eligible pool with seed 349155. The next 184 eligible targets form C. Prior context text may overlap. On Qwen2.5-0.5B we rerun six arms in random order per group, including a new full-width cold reference for each batch. Cold prefill is not counted as retry work.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+Arm & Retries & Redundant & Changes & Seconds & Peak MiB\\ \hline
+Cold & 0 & 0 & 0 & 26.016 & 1368.30\\
+Native & 0 & 0 & 9 & 16.528 & 1368.30\\
+Gap & 33 & 24 & 0 & 31.384 & 1368.30\\
+Global & 33 & 24 & 0 & 31.878 & 1368.30\\
+Local & 25 & 18 & 2 & 28.965 & 1368.30\\
+Mixture & 31 & 23 & 1 & 31.093 & 1368.30\\
+\end{tabular}
+\end{center}
+Of 9 native first divergences, 5 have a positive gap. The mixture leaves 1 discrepancies at 31 retries. This small expansion tests generalization within one corpus. It does not certify a new model or workload.
+
+Both the gap and global direction rules trigger on 33 of 42 batches and remove all nine discrepancies. Raw gap completes in 31.384 s, versus 31.878 s for direction, 26.016 s for full cold and 16.528 s for native. Local thresholds leave two positive-margin errors. Mixing restores the 512-token case but still misses \texttt{math-376} at step nine of an 8192-token request. Its score is approximately 0.0411, above the mixed cutoff of 0.0325 and below the global 0.0488. The gap is $1/64$. In this test the added complexity does not improve the time--compatibility tradeoff over a simple gap threshold.
+
 \section{Conclusion}
-The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The companion scheduling study shares earlier source batches and examines a different recovery policy.
+The paired counterexamples separate exact local ranking from preservation of an existing numerical reference. Matching projection geometry on both sides of the cache boundary restored observed outputs and hidden states across two target sets. Evidence for compatibility is stronger than evidence for speed. Coverage guarantees require assumptions on the numerical backend or exchangeability that remain unverified in deployment. The directional test requires separate assumptions for numerical safety and marginal risk. Neither yielded simultaneous gains in time, allocation and agreement. The companion scheduling study shares earlier source batches and examines a different recovery policy.
 
 \section*{Research transparency}
-\textbf{Availability.} The \href{https://github.com/aitachi/kv-running/tree/main/results/rowtest}{matched and width controls} include the full history index and the replication protocol. The \href{https://github.com/aitachi/kv-running/tree/main/results/guard}{early stopping archive} contains the two additional splits, capacity tests and per-arm diagnostics. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/kernel}{actual-row experiments} include the calibration and transfer records. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/state}{two-stage study} includes the new protocol, data and checks. Earlier calibration material is available at \href{https://github.com/aitachi/kv-running/tree/12bd1a1830}{kv-running, revision 12bd1a1830}. Model weights and source corpora remain subject to their upstream terms. The new traces and audit are linked from \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/operator}{the operator study} and \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/online}{the batch risk study}. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/local}{local verification study} includes public math questions, reading passages and repository source fragments. No private prompts were used. The timing trace contains offsets derived from a public service trace.
+\textbf{Availability.} The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{directional audit} includes calibrated bounds and group-level measurements. The \href{https://github.com/aitachi/kv-running/tree/main/results/rowtest}{matched and width controls} include the full history index and the replication protocol. The \href{https://github.com/aitachi/kv-running/tree/main/results/guard}{early stopping archive} contains the two additional splits, capacity tests and per-arm diagnostics. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/kernel}{actual-row experiments} include the calibration and transfer records. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/state}{two-stage study} includes the new protocol, data and checks. Earlier calibration material is available at \href{https://github.com/aitachi/kv-running/tree/12bd1a1830}{kv-running, revision 12bd1a1830}. Model weights and source corpora remain subject to their upstream terms. The new traces and audit are linked from \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/operator}{the operator study} and \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/online}{the batch risk study}. The \href{https://github.com/aitachi/kv-running/tree/main/01_evidence/local}{local verification study} includes public math questions, reading passages and repository source fragments. No private prompts were used. The timing trace contains offsets derived from a public service trace.
 
 \textbf{AI assistance.} OpenAI Codex assisted with designing and running experiments, implementing checks and plots, literature searches, analysis and drafting. The submitting authors must independently verify the results, references and interpretation before submission. Authorship, contributions, funding and competing interests await confirmation on the title page.
 

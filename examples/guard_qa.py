@@ -10,7 +10,7 @@ from pathlib import Path
 from tokenizers import Tokenizer
 
 
-def build(root, fresh=False):
+def build(root, fresh=False, next_set=False):
     tok = Tokenizer.from_file(str(root / "Qwen2.5-0.5B-Instruct/tokenizer.json"))
 
     def ids(s):
@@ -50,8 +50,8 @@ def build(root, fresh=False):
             seen.add(p["context"])
     random.Random(14433).shuffle(pool)
     if fresh:
-        pool = pool[40:80]
-    name = "rowqa" if fresh else "qa"
+        pool = pool[80:120] if next_set else pool[40:80]
+    name = "next" if next_set else "rowqa" if fresh else "qa"
     rows = []
     # Left pad context, left pad question for fixed width.
     blank = ids(" ")[0]
@@ -70,7 +70,11 @@ def build(root, fresh=False):
     blob = json.dumps(rows).encode()
     Path(f"build/guard-{name}.gz").write_bytes(gzip.compress(blob, mtime=0))
     Path(
-        "results/rowtest/rowqa.json" if fresh else "results/guard/qa.json"
+        "results/dispatch/next.json"
+        if next_set
+        else "results/rowtest/rowqa.json"
+        if fresh
+        else "results/guard/qa.json"
     ).write_bytes(
         (
             json.dumps(

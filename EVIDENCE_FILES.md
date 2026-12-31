@@ -7,13 +7,14 @@
 |目录|文件数|
 |---|---:|
 |.github|1|
-|01_evidence|129|
-|02_selective|25|
+|01_evidence|132|
+|02_selective|28|
 |docs|43|
-|examples|93|
+|examples|98|
 |results/ablation|10|
 |results/base|20|
 |results/decision|14|
+|results/dispatch|17|
 |results/engine|12|
 |results/frontier|4|
 |results/guard|35|
@@ -31,7 +32,7 @@
 |results/state|14|
 |results/turns|6|
 |root|9|
-|tests|20|
+|tests|21|
 |tools|15|
 
 ## .github
@@ -44,7 +45,7 @@
 
 |文件|字节|SHA-256|
 |---|---:|---|
-|[01_evidence/README.md](01_evidence/README.md)|23058|`1b0930aa56f1e695a529738420d3c6f5bd45d45490a6dbf0c055303dee58fbec`|
+|[01_evidence/README.md](01_evidence/README.md)|23980|`7766a5c0d742c607d5090c9b3fe9e32a67f180f588eda00f060add1fa533db66`|
 |[01_evidence/evidence_zh.pdf](01_evidence/evidence_zh.pdf)|303439|`337841ccd2804e436fab009f2a75492b0c47d266b631924691a9530dee5221c9`|
 |[01_evidence/figures/ablation.svg](01_evidence/figures/ablation.svg)|95394|`9211366aae3b43ded790af9cad944de069675db3fe91818f5499ad690b56b596`|
 |[01_evidence/figures/controls.svg](01_evidence/figures/controls.svg)|91534|`a6eb5aa81c4ea54f88bdb4515dca76e8c25b4bc7534236c26b8ca5780915cb14`|
@@ -53,9 +54,9 @@
 |[01_evidence/figures/flips.svg](01_evidence/figures/flips.svg)|91894|`ae15f68201bcf664e0035ca64510bc5d4836d44750ba6300e60cf994d197254c`|
 |[01_evidence/figures/references.svg](01_evidence/figures/references.svg)|78317|`60077e5ef22b33b5896360d04a564b7d3d0148a0e655d7880ce2e29d8e54cd2e`|
 |[01_evidence/figures/revisit.svg](01_evidence/figures/revisit.svg)|106125|`a225107c945f62b8b73742d0799e3d2640962381abbae645f19d4eabace25c36`|
-|[01_evidence/kernel/README.md](01_evidence/kernel/README.md)|31929|`9c1aa3b4e040b027743996ae47d2950cf3156d271991786e8accb7a791d6f2d9`|
-|[01_evidence/kernel/article.pdf](01_evidence/kernel/article.pdf)|384370|`29aa9eeacdaa777a3c762d49a8f170ccd79fef8406411d6060bb91cfebee0a9f`|
-|[01_evidence/kernel/article.tex](01_evidence/kernel/article.tex)|94098|`f139ab708e27e60389de30f85f23009d17fe7b2eaf3e8d22950adfba6c7f5572`|
+|[01_evidence/kernel/README.md](01_evidence/kernel/README.md)|32836|`b9e22e0054bce066b28234853161fd05dbefbb660048dc71410dd8dcebecb014`|
+|[01_evidence/kernel/article.pdf](01_evidence/kernel/article.pdf)|412897|`b916e142b176771b13e0aedf4ac5668156d997d84bdeac025f8d24fea37ff959`|
+|[01_evidence/kernel/article.tex](01_evidence/kernel/article.tex)|104741|`0614ecb6c8239cc42cb86bf7417aefa4d8ee4f072ab8b8936b8ca10d31a925cd`|
 |[01_evidence/kernel/authors.tex](01_evidence/kernel/authors.tex)|118|`1193440e776ef8d103a07e970048ec230ab86fbb3732539a281f12893466b027`|
 |[01_evidence/kernel/figure.pdf](01_evidence/kernel/figure.pdf)|20961|`e99956dce8a05b3bbe3d0dc8e010b664f1189d28a96d93508a4fc118ff9e14d0`|
 |[01_evidence/kernel/figures/awq.svg](01_evidence/kernel/figures/awq.svg)|77869|`b258e2dd9acd16a5151956f23a66cd106b8a56a762f11f836702f2d54b2f0048`|
@@ -64,6 +65,7 @@
 |[01_evidence/kernel/figures/capacitygrid.svg](01_evidence/kernel/figures/capacitygrid.svg)|63508|`9108d94a566a4d2fcf4f442d392bbdbf08bea26c09eee7ba370a2c81731421b7`|
 |[01_evidence/kernel/figures/cases.svg](01_evidence/kernel/figures/cases.svg)|84132|`ae300b24b3a117a44fb81f2d8b285291ec97d0ab9b7ec9bddfea2fa03a8b350e`|
 |[01_evidence/kernel/figures/clientturn.svg](01_evidence/kernel/figures/clientturn.svg)|84725|`7444947cf25a456279257ca74bec334fd449d314a4f9bcfa62e42d07607efe00`|
+|[01_evidence/kernel/figures/direction.svg](01_evidence/kernel/figures/direction.svg)|91498|`68e49a40f072866c51ba0ab3958d2477d32bc359ea64743aafdcec591a6450ec`|
 |[01_evidence/kernel/figures/gapfloor.svg](01_evidence/kernel/figures/gapfloor.svg)|81700|`b8a786e78e3ecd0dbafce40b0cc18b7d6f1734760e4254b722fceab58f33ea6a`|
 |[01_evidence/kernel/figures/heldout.svg](01_evidence/kernel/figures/heldout.svg)|79055|`b87e56f5a4813965f2ea639acd245039cc48ca12e8ee56fc298e7109fca05b08`|
 |[01_evidence/kernel/figures/lane.svg](01_evidence/kernel/figures/lane.svg)|77255|`0558b2a0478de0e7c253ab8ed4eff587fa877142498e441d8d331155fccaa25d`|
@@ -92,11 +94,13 @@
 |[01_evidence/kernel/figures/trace.svg](01_evidence/kernel/figures/trace.svg)|86616|`920a672dfee94eae9832f4809956795502685fcfa520048da7dc642ea0c21dd6`|
 |[01_evidence/kernel/figures/transfer.svg](01_evidence/kernel/figures/transfer.svg)|83938|`8e05afab5eb1b21f78d9b8f4caa21584249213ba2d0271084b77ef9f221ea4b5`|
 |[01_evidence/kernel/figures/transfer15.svg](01_evidence/kernel/figures/transfer15.svg)|81621|`fcbee194616b5d924faa304f2d019668597a157a06a17579809023ae2c5a00de`|
+|[01_evidence/kernel/figures/transfer18.svg](01_evidence/kernel/figures/transfer18.svg)|76742|`c44862695964513f17f04eb8cd6ef11db4635fdc87a814f4c146b6ce73ec0be1`|
+|[01_evidence/kernel/figures/trial18.svg](01_evidence/kernel/figures/trial18.svg)|79324|`5a05a53bb278ee2f4c69debb7d0a3d03bf0a803e3e38bfc08abff467b4dff48c`|
 |[01_evidence/kernel/figures/turns.svg](01_evidence/kernel/figures/turns.svg)|79753|`f4a433a666151a056053a44b79554363a3f8963018bfaa1b89b7d50f57412178`|
 |[01_evidence/kernel/figures/wide.svg](01_evidence/kernel/figures/wide.svg)|72667|`4f8580f2a363119b4c48470e54cfccced27001be5b92784b36d5330c2bf7f56b`|
 |[01_evidence/kernel/figures/writecross.svg](01_evidence/kernel/figures/writecross.svg)|78689|`1bb12b0e07ef5521a0ef753a211dd9ad4288a798cbc2f5fb0f1bccda0d83fea9`|
-|[01_evidence/kernel/kernel_zh.pdf](01_evidence/kernel/kernel_zh.pdf)|554612|`ae57943568060a02ab00218c290d8a4ed2149bd9cc78097ac67e0670933c7704`|
-|[01_evidence/kernel/measurements.md](01_evidence/kernel/measurements.md)|28858|`905ba9bb559c60e289fe9c2ed72ad5e3c42a58e911c44b7d66e5f32327b8b7e3`|
+|[01_evidence/kernel/kernel_zh.pdf](01_evidence/kernel/kernel_zh.pdf)|575225|`c57bcea25a9d4244c602ea65f21c57fe9d63f842e664d7d50a3e00bb539ce4a0`|
+|[01_evidence/kernel/measurements.md](01_evidence/kernel/measurements.md)|31429|`d205e563b03dc7cf51ff0d5ba7cdf326cfa332eb3643a96e648cd027b2cd4925`|
 |[01_evidence/kernel/theory.tex](01_evidence/kernel/theory.tex)|4197|`3c94fd646c05bb185e16245d3e9860706a56dbec9d4d493f78db7808419337d6`|
 |[01_evidence/kernel/verdict.txt](01_evidence/kernel/verdict.txt)|165|`28fc5d5f64bedd58f7bd7268b52cc09c699717cc2751977645cfa5f2f2b31441`|
 |[01_evidence/local/README.md](01_evidence/local/README.md)|7972|`633399c3746af4aa7fd1b928dae5bd52dba92eca19dabd46000b5e73896a0562`|
@@ -178,9 +182,9 @@
 
 |文件|字节|SHA-256|
 |---|---:|---|
-|[02_selective/README.md](02_selective/README.md)|24934|`bdc6ce66772459e3c95d4ec4b52064804eac66ce88cb565aa01d5e6c24c5146a`|
-|[02_selective/article.pdf](02_selective/article.pdf)|239065|`820231ffeb7788459da56e6f66747cfa91aae7651ca10dfe32f110a771f5ff18`|
-|[02_selective/article.tex](02_selective/article.tex)|22189|`eaf18377c3102c3157cf8323b46b968e5d925ad18263b30dc0bad418d70e1c79`|
+|[02_selective/README.md](02_selective/README.md)|25570|`059327c3a0cb28f31fd07a0e42eabf2e45981e629cedb8f8b9fda2aa98fba735`|
+|[02_selective/article.pdf](02_selective/article.pdf)|249180|`82610e4e9efabac19920b480226a688fb291160d73ddfb108f13d1145822ad57`|
+|[02_selective/article.tex](02_selective/article.tex)|22889|`6660c0a4d5a026f0fafc57dea992fb0edf540b4f5b664d64484ad82e32d26e63`|
 |[02_selective/authors.tex](02_selective/authors.tex)|118|`1193440e776ef8d103a07e970048ec230ab86fbb3732539a281f12893466b027`|
 |[02_selective/figure.pdf](02_selective/figure.pdf)|20811|`9780a9aea2e922689935e7385db92ab88593c3a7344cfd8c0fed0beed3e01aaa`|
 |[02_selective/figures/capacity.svg](02_selective/figures/capacity.svg)|86606|`3932ba7d611aa5a19683a103e6668e59cc17405f18c4db7908638aa144aeb899`|
@@ -193,16 +197,19 @@
 |[02_selective/figures/oracle.svg](02_selective/figures/oracle.svg)|82006|`9e4aeea3c25716bc267a683e689158efa25bcb7afa4e052491cda268f377893c`|
 |[02_selective/figures/packing.svg](02_selective/figures/packing.svg)|90530|`ee6708e8e7af2c8f9377a3f848f2e496ebe0652a246af6638c8a3485762794f3`|
 |[02_selective/figures/pool.svg](02_selective/figures/pool.svg)|102695|`b4c7e0991a5ad196d165e452c6b25df1146c2cc8e420cd1356c8a83d7e7afe64`|
+|[02_selective/figures/queue18.svg](02_selective/figures/queue18.svg)|88728|`4b61e941d83541d2584bf9c2cbb79a6eb81c5f54aa115cd8a7a7d0c1a986cf0b`|
 |[02_selective/figures/repack.svg](02_selective/figures/repack.svg)|71181|`56efb2c71ba976ad85c0088852c443e3a2317d45922b2eeaaf65dbbb072e9516`|
+|[02_selective/figures/reserve18.svg](02_selective/figures/reserve18.svg)|68411|`dc6f72da370a15771662e8ba7d0e3fda21ea660ad8a8761102f92462f005d6da`|
 |[02_selective/figures/retries.svg](02_selective/figures/retries.svg)|102712|`54d0bd2229be2f13b20d5b426f281448b57c1bb951170e72ec7cea57a1e3d9f5`|
 |[02_selective/figures/rowtest.svg](02_selective/figures/rowtest.svg)|81203|`c5176665466c6065e331a0f4b363cf03e20f966f57c5ee6fb67d6624c7c9394f`|
+|[02_selective/figures/samegpu18.svg](02_selective/figures/samegpu18.svg)|87992|`04bc7e0ef8e83e0c6ff6001d1bd0237db2527a347a1383ca225fa0fcc776a51a`|
 |[02_selective/figures/scaling.svg](02_selective/figures/scaling.svg)|84100|`e9262237c6f8b8f6dc3b197e48bd76ea9ca8bb27ec0f6e80c6620837bc2aa1d4`|
 |[02_selective/figures/sparse.svg](02_selective/figures/sparse.svg)|99089|`c4a749a8ef6f6547fc093588eec597199743e06d7ad734a27b694945ebde821b`|
 |[02_selective/figures/waiting.svg](02_selective/figures/waiting.svg)|83478|`b9b1040d939b330a3da44175670f8c730afbc25811573b093313001958ee6dc4`|
-|[02_selective/guard.tex](02_selective/guard.tex)|9078|`361c353bbcb5144054901ce51aa56429a60d7d0007f943536cebbd9bf55e951d`|
-|[02_selective/measurements.md](02_selective/measurements.md)|18913|`dade8a67e1801db1bc089a732443cb224308f5b84f1438206241550350ca9695`|
+|[02_selective/guard.tex](02_selective/guard.tex)|14909|`5c762c7bc5f17c285d977202c446ed9e5c43dcbf1114eefc293e7e324ed36b74`|
+|[02_selective/measurements.md](02_selective/measurements.md)|21423|`8552480230b02967b00e70f402a4d2e683f7e7764f3a76f946ff854d465eb7d6`|
 |[02_selective/observations.tex](02_selective/observations.tex)|2310|`8a5bdab5b0368c990a2217f4b01b39d5953e5df8098b2ce1722d48de512c13a6`|
-|[02_selective/selective_zh.pdf](02_selective/selective_zh.pdf)|443216|`686851bf6023742611f1fdbc472581082ce03cb8987cfcd9233d5e80f62deac9`|
+|[02_selective/selective_zh.pdf](02_selective/selective_zh.pdf)|464102|`3e408f2fbd1051ce338a89c8dd6e74e2d0c0bf9787de8ee0ffe463b24686a721`|
 
 ## docs
 
@@ -276,14 +283,19 @@
 |[examples/engine_retry.py](examples/engine_retry.py)|1470|`2ff49d8f041c46212e0386301534b145aca0596f84cd60878b68456e94d60fdb`|
 |[examples/guard_audit.py](examples/guard_audit.py)|17580|`88d856760581d6f5865c8e275b52cfb1d72ae13b31e657e9a6f7b89faa1538af`|
 |[examples/guard_bound.py](examples/guard_bound.py)|2906|`3f68ebdad295900f8b6cd0113327b33dacaddb5ee4d6d22ed8dbcb7ccef8c52e`|
-|[examples/guard_diag.py](examples/guard_diag.py)|6768|`83773e6499678821c9834e99d47215fbca9cac13fc9810938550f5c9fb79a16b`|
+|[examples/guard_cohort.py](examples/guard_cohort.py)|2163|`3aaa9b463133b34dcc8c35f66088ab4f7fd4b4c38228f40f2c0a982adcf887f3`|
+|[examples/guard_diag.py](examples/guard_diag.py)|7042|`df154baae4f0cc30cf768ac829532868c6ac37e1606e73674be97d828c44c3fc`|
+|[examples/guard_direction.py](examples/guard_direction.py)|8561|`5fb8b599b207a1bf84366d88bc77cd3d2b6913dc2a224a9e291e1997dc7ab061`|
+|[examples/guard_dispatch.py](examples/guard_dispatch.py)|22368|`7eb3528c84e8bfac627756980ddbb5577f6fc3e3affedc2fd30ba121134ad6b1`|
 |[examples/guard_frontier.py](examples/guard_frontier.py)|6922|`fc2c47bb8bd4168aaf8df169e11230eb769850fa8ec75f07080e4d1964e34e76`|
+|[examples/guard_head14.py](examples/guard_head14.py)|2409|`e3b94b4a45934827bf5bbfd504e16571d200877f552c8f146aba8bc5b38f92c8`|
 |[examples/guard_history.py](examples/guard_history.py)|3230|`c05909159348884684eede431c3f603e1b3455f09a2e35a13f0890da7da0a88d`|
-|[examples/guard_inputs.py](examples/guard_inputs.py)|3445|`c77fc733e2a3ec7c2fa74203fa371d21e12d1507e44d1017f18e88695ad3353a`|
+|[examples/guard_inputs.py](examples/guard_inputs.py)|3965|`4a75d9c33a7c538687c8029672e5b1cc83ab3a672d9623b7dc3116aba43a9f74`|
 |[examples/guard_match.py](examples/guard_match.py)|2823|`28d0ac103671cadec6db5fe3fddf9ba076d2c061b1ee0365553af4877645b593`|
 |[examples/guard_oracle.py](examples/guard_oracle.py)|2020|`87d68d7ba999ae866e90c4ee983c1a6880b60a05e42f4d42061bbdb88cf7b325`|
-|[examples/guard_qa.py](examples/guard_qa.py)|2661|`a1adc0a15f6390c235928b317c19cade24abc9ef090acb850b93c15534696d4e`|
+|[examples/guard_qa.py](examples/guard_qa.py)|2809|`662513c844d73523600ebc4a5895ebdb61606cf27879e46ba3f1178ab4eb55f1`|
 |[examples/guard_quality.py](examples/guard_quality.py)|1794|`93cfc0c5504896336f74c6425f4a7e4b2f1c4f27b1a4de28ef7eb62d7045d57d`|
+|[examples/guard_queue.py](examples/guard_queue.py)|5152|`e1abb15e25d7eed2f6d85316e7ede39c5121fc745ad462e035bead3ca3ecb18a`|
 |[examples/guard_rowaudit.py](examples/guard_rowaudit.py)|8680|`d3ac75b4810542c50f98a8383f4b2ba4ff049c43b671a91e38d0cba9ec8838bd`|
 |[examples/guard_rows.py](examples/guard_rows.py)|2631|`d4e0c270f559787c5229c984d6267f4c0cc6c17015f1a4d9669f45ef90c07307`|
 |[examples/guard_run.py](examples/guard_run.py)|3654|`ebc0b51b0b73afff4c67d04a909241a07e756c6c1171dbb5b9d6d06dab5c10b3`|
@@ -300,7 +312,7 @@
 |[examples/kv_probe.py](examples/kv_probe.py)|9195|`13042bd83b7fade90b8705ff62b026706856c216a0805c57be96872dd9543a03`|
 |[examples/kv_sweep.py](examples/kv_sweep.py)|4207|`5353dc5721a63652b0395699794fd498707a9003b81935dbed0ccb77832fb6ea`|
 |[examples/lt_audit.py](examples/lt_audit.py)|14533|`3f16a1db1f4eed29859fdd85587cb3fa759bee2f4b8df336f837c424268df5fe`|
-|[examples/lt_awq.py](examples/lt_awq.py)|16749|`5c92a929667a68a3fc0d61738f83d30dfb1083f338a2378a91544b3bb68bacd6`|
+|[examples/lt_awq.py](examples/lt_awq.py)|17790|`5ea4bf67daaf3a844db23ab0bbea237cd900e14e5900e88df7344fba841919f7`|
 |[examples/lt_inputs.py](examples/lt_inputs.py)|1932|`8501b6d61d4bfce7645adad20e4f52e8f4257f7cf1887a7bc3bf94bba4ffd7e4`|
 |[examples/lt_rows.py](examples/lt_rows.py)|6456|`84cfea973f4b9f0d661fb2dbb86e54969b201ef2095e37a2f04bbcab3131bb25`|
 |[examples/lt_run.py](examples/lt_run.py)|8771|`3b41a8382e33e3f9fa62c91e8540ba8985212588edc79e0bc0412a0ed5e3408c`|
@@ -315,7 +327,7 @@
 |[examples/risk_analysis.py](examples/risk_analysis.py)|12159|`8268d60fde3c5a93e7aed72c66c814cca542a1882d86556ee30ea044e666a49e`|
 |[examples/risk_data.py](examples/risk_data.py)|2018|`6af5f259d3fe0294078def0257b46d87586d7952c933ebcec7697f6b734f5e75`|
 |[examples/risk_gate.py](examples/risk_gate.py)|2295|`118da3e6bea28a6cec1c7eeeb29d35189596c1b038724daa07f93f4392050cd0`|
-|[examples/risk_live.py](examples/risk_live.py)|12620|`5c72e4c2e3b4639f383bcb9b96b935b16056c066cf8e83fffa05b59c16144eb2`|
+|[examples/risk_live.py](examples/risk_live.py)|13824|`7b59694cbf1ce73547a34d824bbd22d3e13a3422a1865d5658b96a05c401cc56`|
 |[examples/risk_revisit.py](examples/risk_revisit.py)|6543|`3203853e2e703d11ee2e378347ccc12770e9980cacff55dbdbef0590935de44e`|
 |[examples/row_audit.py](examples/row_audit.py)|4758|`74ffd9d3d6b9c95a482a227da12ccbbd4a1d0254bc6ac7554814af8b5807a603`|
 |[examples/row_pack.py](examples/row_pack.py)|6131|`206c5215a4fa58e69f8be931e344852582d67ee65020e3e88a1fe07cf2a5043e`|
@@ -408,6 +420,28 @@
 |[results/decision/smol-react.json](results/decision/smol-react.json)|103935|`e5d9ba7b05941ec27b149b172b2c0b36b31adb5e4d729b8d84badd830c53334a`|
 |[results/decision/smol-std.json](results/decision/smol-std.json)|321223|`7966e67970e76532b2a1f8893bc52e2e6533317b30e73d752820c058b033cff1`|
 |[results/decision/summary.json](results/decision/summary.json)|54584|`dbcf214f9bcaa6e02842bb659c2b9596b95028a49ac76c1766bb8634ed62d748`|
+
+## results/dispatch
+
+|文件|字节|SHA-256|
+|---|---:|---|
+|[results/dispatch/README.md](results/dispatch/README.md)|7514|`86ffc4895f165db9f070b717c9a6cb5157da84484a1d386c17dc553095e93503`|
+|[results/dispatch/bi.json](results/dispatch/bi.json)|145482|`0ef4d41c622f0897f79d0150dddac197171597aa79dea90fb1483eae5162e4c8`|
+|[results/dispatch/dir-q.json](results/dispatch/dir-q.json)|1179527|`a6bf1626db3ca7dfcc636832a61bfd3270184c56d45f2882f8eccaaa40fcc6af`|
+|[results/dispatch/dir-s.json](results/dispatch/dir-s.json)|1121787|`523b742d2bdcecf8c6517d9c2c22b3f966c6b60a1462cfb35257b11674bb139a`|
+|[results/dispatch/environment.json](results/dispatch/environment.json)|6783|`2a55f719a8ce0df4b47a32ac551d54fd00afae5b6d10469e0d3fe4c4b47a2902`|
+|[results/dispatch/head14.json](results/dispatch/head14.json)|2040|`35f7e594e267c78cc3620d1c162a4eb59b4625de75f2f02c737dd28ce3186cd7`|
+|[results/dispatch/next-smol.json](results/dispatch/next-smol.json)|110|`bc6724b07fc6fb0bc800a3d4df616e8236cede7802c21219cbacdcb11356e26e`|
+|[results/dispatch/next.json](results/dispatch/next.json)|9939|`a6af829cb1cd29e408fde7d6b23e88cddf581c22417ed86dfc5899ec39f5c006`|
+|[results/dispatch/queue.json](results/dispatch/queue.json)|1943962|`54c732fd3646c06a7d8231a4d463542312622959beadcf7c7a013bfae14dc5e0`|
+|[results/dispatch/reserve.json](results/dispatch/reserve.json)|638007|`1dcc0b00bef4246e8e6471558df4f92851454da2d9872c6cd81efc0fdff32ac4`|
+|[results/dispatch/short.json](results/dispatch/short.json)|479022|`01c4d5c09f0006196f6c6ceb016b819886c47c4e4c223429911ec5d945b265ca`|
+|[results/dispatch/smol.json](results/dispatch/smol.json)|442318|`40ad4714da662f07437ab00d5b528ecac7fb0cf5e7230d16800fbf42301bc0de`|
+|[results/dispatch/summary.json](results/dispatch/summary.json)|57769|`b45d1b97f273c09786b1a891916ec83d6b81872b61d51a2987f3ee04cbf35191`|
+|[results/dispatch/tail.json](results/dispatch/tail.json)|522396|`b46397289cea2dee7595be39ba4ab77cca3b12ada61f15dd2c07c138e2bd954b`|
+|[results/dispatch/trial-small.json](results/dispatch/trial-small.json)|9772|`bc99157f7f97073d8284056d6dfe796990d90855f02dae6bcc628727f7e091e1`|
+|[results/dispatch/trial-wide.json](results/dispatch/trial-wide.json)|9772|`1a59cd3637175e0c05f45779ed297a81d1606df1fc6d38532b473042c1518261`|
+|[results/dispatch/trial.json](results/dispatch/trial.json)|928634|`069d55404439a75b58d835474bde82127acf3276403dc8600dd98385f24b25a5`|
 
 ## results/engine
 
@@ -690,10 +724,10 @@
 |---|---:|---|
 |[.gitattributes](.gitattributes)|132|`f7e572893c88c116e0c23a4c816868eb179f84a6cf00afc9d953d2446946c78f`|
 |[.gitignore](.gitignore)|293|`0d45fc7c42212f537576c3f1a6e1ddd11645a7032f0e2ecdf86b9fc8bc303b5c`|
-|[README.md](README.md)|58882|`338a3963c69ab6162ea931e91ed7b3b2bf244ae52947b1b4869749a54df70352`|
+|[README.md](README.md)|60365|`fd9eb32ded7dbfc41b8d4c7144d3d6acb8170cb01f33f7e63e200918f6e81c2e`|
 |[REPRODUCE_RISK.md](REPRODUCE_RISK.md)|7005|`e354052bd49fdc78b921f966bd1b0365ed4c3e125f642e603f32a651f7fa401d`|
 |[REPRODUCE_SHAPE.md](REPRODUCE_SHAPE.md)|6676|`1338b06e45e5ce8a9e0a98c49c4e7db8dc109ac16cddab864a41337782268e55`|
-|[RESEARCH_LEDGER.md](RESEARCH_LEDGER.md)|16591|`0329a04a7a808145da43db45fe45361cf750618e7b656056d562ac16bbf4434c`|
+|[RESEARCH_LEDGER.md](RESEARCH_LEDGER.md)|18517|`978f071a8f15adad373438ee39cd22a27a037f0577b8ea4ca25689e6c90caa43`|
 |[RISK_TABLES.md](RISK_TABLES.md)|47274|`ddcbd3180b96735ab9a0ad70242f2b6c76cee275c9ab84335bf298b4de3162e0`|
 |[requirements-gpu.txt](requirements-gpu.txt)|159|`058eedf11e2f584c9f74cc5dfd8a6b6cc084b6abc252fe37f80e9ed72e4b12f0`|
 |[requirements.txt](requirements.txt)|132|`fe142b5ea7e605f0f7622138cae975cb78025f7cc7e6894f230a661d18a3bbc1`|
@@ -704,6 +738,7 @@
 |---|---:|---|
 |[tests/test_cache_ablation.py](tests/test_cache_ablation.py)|4814|`54d46053102c94c38d1b27c0a2a7d17e79f76b5b7f01e6e286bf18f866c9bdfd`|
 |[tests/test_decision.py](tests/test_decision.py)|1789|`6397d08f4ea4ec4ae1c52a4600b467387c90baab1fa28ef0d58fcf187b5c692a`|
+|[tests/test_dispatch.py](tests/test_dispatch.py)|3660|`dc3134d1e0aecfbe1fb1a3ab25fbe8c32fbf9fe5d2ab4398c1bc798adc3b00e1`|
 |[tests/test_engine.py](tests/test_engine.py)|2525|`87fd99eff3f9c5d33860ea946a042e803d1f59d0aeabfe251972beaf0da8970b`|
 |[tests/test_frontier.py](tests/test_frontier.py)|1639|`c313e2fe2962e97d16f5b7fd518b432451bde278c094e82b11f062e2d1712f2a`|
 |[tests/test_guard.py](tests/test_guard.py)|3117|`f0b05b026198869f0f5ce809cd7c20371e6d0b9687a662b84e154c7c7353c473`|
@@ -733,12 +768,12 @@
 |[tools/kv_history.py](tools/kv_history.py)|34295|`86c16c878beb88cc6cca6a9fd9385e47713beb5361688fd93656c5a43535785e`|
 |[tools/kv_operator_report.py](tools/kv_operator_report.py)|17909|`0995c9e64d13a532aa89c15a209db79fbf8789b2136dbcabc8d6a42228d47382`|
 |[tools/lt_inventory.py](tools/lt_inventory.py)|2601|`8aa847b5600376847ac20f17f30d61b673762e3bdd77da928108427bc292d1d4`|
-|[tools/lt_report.py](tools/lt_report.py)|44538|`2334182047a7d9163da74be2e7037706e357434042512ae7e347308fc1d7a9ea`|
+|[tools/lt_report.py](tools/lt_report.py)|48762|`12a4b93e314ce506ab99a154af343974180c5f11b1be2f033177fa2336a1d6a5`|
 |[tools/online_report.py](tools/online_report.py)|12032|`98aebf1b47c87185de674a77c475391149f8332b6dc2a99d730a95c57b642b9f`|
 |[tools/research_report.py](tools/research_report.py)|40756|`b8e354708694a67b5350c8d70c9f544c774f0a869726edab308e6b78f0a6bca1`|
 |[tools/risk_report.py](tools/risk_report.py)|13701|`0a91404c3c151babf8dd08df07f71a53d88bb74c0a132c2488b72ab8220aad03`|
 |[tools/risk_tables.py](tools/risk_tables.py)|5425|`15b017b60bfa1b57c45f58119f84e85d3afd14c97574b92b0699dca68c9c694d`|
-|[tools/selective_report.py](tools/selective_report.py)|27857|`93f21a0c3aef761d71240c7bf39ccec788418b4782e5933c3cd7ab1d297db2a9`|
+|[tools/selective_report.py](tools/selective_report.py)|33302|`ec9315955af47ba49b4b958874a413a4584636f35fcd8b6999cb61c6c5da0619`|
 |[tools/shape_common.py](tools/shape_common.py)|1248|`1e788f7e6acb6eabc8588522c8e9ed3c2070cce162de03646315ae5c51a8bf31`|
 |[tools/stability_report.py](tools/stability_report.py)|10669|`192f5aa61c0d3170612a1fd68ce0fb7f3b826129179d9ec6482e1c6c42ab1327`|
 |[tools/state_report.py](tools/state_report.py)|20494|`b24f07bdedbaabc0592d63bf86aa1e609aa8aeee2b01788658c0d9773044cc7c`|

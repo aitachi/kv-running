@@ -1,0 +1,64 @@
+# 方向性认证与在线满宽拼批
+
+[结果汇总](summary.json) · [版本与校验值](environment.json) · [论文一](../../01_evidence/kernel/article.pdf) · [论文二](../../02_selective/article.pdf)
+
+## 一、检测假设
+
+Qwen2.5-0.5B-Instruct 与 SmolLM2-135M-Instruct 共用既有 GSM8K 题号。各自取 A、B 前 14 组，用 A 校准，B 测试。每套 184 题，138 条复用。每个前缀组有四批，第一次建缓存，其余使用不同后缀。输入 512、2048、4096、8192 词元，Smol 最长 8128。长上下文由数学题拼接，不能代表自然长文。另在 Qwen 的 B 后 14 组上冻结 A 的参数，比较全局和逐位置阈值。B 后半组使用已核验的历史冷标签，重新运行普通热复用和两种策略。未新增独立数学题。每组各策略乱序，计时覆盖首次调用、分数读取、判断和冷重试。计时不含模型加载、校准和一次性的输出头扫描。配对区间按前缀组重抽 5000 次，仅描述单次会话。
+
+[Du 等](https://arxiv.org/abs/2609.26621) 讨论精度变化与候选方向。这里固定精度，考察前缀复用。令热路径前三名为 a、b、c。g 与 u 分别为第一名相对第二、第三名的分差。d 为前两名输出权重行之差的二范数。B 为最大权重行范数的数值估计。在线只读当前热分数与权重行，缓冲 32 步后决策。
+
+- **条件界**。R 限制同历史步的隐藏状态二范数差，E 限制实际候选分差变化相对线性投影的残差，T 限制两倍全词表最大分数误差。若各步前提成立且 g > dR + E、u > T，冷路径在每个共同历史步仍选择 a。证明见论文。浮点实现没有向外舍入，校准最大值也不能保证未来成立。该控制在两模型上均拒绝全部测试批次。
+- **经验规则**。取 min(g/max(d,1e-12), u/(2B))，阈值为校准首次分歧处的最大分数，没有分歧则为零。完整路径实跑，去掉尾部的双候选版本只在日志上消融。条件界与经验规则不要混用。对固定规则和可交换组，漏掉下一组任何偏离的边际概率至多为 1/(n+1)，还要求回退不会改变被检测草稿。分层固定采样并未证明可交换性，恢复引入的新错误也不在此界内。
+- **分位置消融**。按缓存命中长度和行号分别校准。新请求从未参与拟合，无分歧的层次保留并列触发。此次流程明确分开自适应检测和恢复正确性。
+- **14B 诊断**。[已记录的 14B AWQ 路径](../guard/diag.json) 与 CPU 读取的实际 FP16 输出头行对应。取冷赢家与热赢家方向。冷赢家未必是热路径第二名。此结果依赖冷标签，仅用于解释阈值迁移，未重新测量该模型服务性能。
+
+## 二、调度假设
+
+对比 [LLM-42](https://arxiv.org/abs/2601.17768) 的验证回退思路、[BlockLock](https://arxiv.org/abs/2611.06977) 的固定形状和 [Park 等](https://arxiv.org/abs/2612.31105) 对填充槽位的利用。本实现把已完成的不同请求的重试合并，不复刻上述系统。直接同卡强基线为 [vLLM 批次不变模式](https://docs.vllm.ai/en/stable/features/batch_invariance/)。它有自己的冷参考，另与默认冷输出比较。
+
+- 从相同 SQuAD 1.1 排列中取第 81 至 120 段合格文本，160 个题号排除前两套 320 题。两种分词器各自组装，Smol 无段落截断。256 词元前缀，64 后缀，贪心生成 32 步。每块 80 个真实回环 HTTP 客户端，按 Azure 轨迹前 80 项除以 10 发起。固定四人一组，按请求序号入场。非生产连续批处理。
+- p0 为立即补齐，p5、p20、p50、p300、p700 为毫秒等待目标。先返回所有未报警行，其他行按顺序排队。满四行、到期或无后续草稿时冷重试，不足四行时复制已到达的首个选中输入并用不同缓存命名空间。a50 和 a700 从剩余预算扣除最近四批最大草稿用时的 1.15 倍，避免启动可能超时的新草稿。不可抢占的执行和软件开销仍可引发超时。
+- 每轮 P95 为第 76 个有序请求延迟，P99 为第 80 个，先按轮计算再平均。等待从草稿就绪至重试启动。超时按实际等待严格大于预算计，零预算的非零时间仅表示调度开销。重试调用、超时行和选中行均按 80 人单轮平均。偏离按唯一题号计。峰值为每轮各次调用的 PyTorch 分配峰值之最大值再跨轮平均，未计整卡总占用。
+- 标准池 134 页，短池 78 页，同为最大 384 词元。配置独立启动，无法排除进程和负载波动。每块标准池主对照打乱顺序后反向重复，其余只有一次。Smol 使用与 Qwen 一致的 1/64 服务阈值，不使用其数学题阈值。原始输出、选择、每轮时间与峰值均归档。
+
+## 复现实验
+
+先按 [前轮说明](../guard/README.md) 准备数据、模型及环境。在仓库独立副本执行以下命令。GPU 过程会覆盖同名文件。CPU 汇总可直接从已归档记录生成。
+
+```bash
+export OMP_NUM_THREADS=2
+python examples/guard_cohort.py "$ROOT"
+python examples/guard_inputs.py "$ROOT" trial
+Q="$ROOT/Qwen2.5-0.5B-Instruct"
+S="$ROOT/SmolLM2-135M-Instruct"
+R=results/dispatch
+KV_ROWS=guarddirection python examples/lt_awq.py "$Q" build/guard-dir-wide.gz "$R/dir-q.json" 0
+KV_ROWS=guarddirection python examples/lt_awq.py "$S" build/guard-dir-small.gz "$R/dir-s.json" 0
+KV_ROWS=guarddirection DIR_FROZEN="$R/dir-q.json" python examples/lt_awq.py "$Q" build/guard-fresh-wide.gz "$R/tail.json" 0
+KV_ROWS=guarddirection DIR_FROZEN="$R/dir-q.json" python examples/lt_awq.py "$Q" build/guard-trial-wide.gz "$R/trial.json" 0
+python examples/guard_head14.py "$ROOT/Qwen2.5-14B-Instruct-AWQ" results/guard/diag.json > "$R/head14.json"
+run_queue(){
+  KV_ROWS=guardshort DISPATCH_POOL="$4" DISPATCH_REVERSE="$5" DISPATCH_ARMS="$6" python examples/lt_awq.py "$1" "build/guard-$2.gz" "$R/$3.json" "$7"
+}
+run_queue "$Q" next queue 134 1 cold,native,early,p0,p5,p20,p50,p300,p700 0
+run_queue "$Q" next bi 134 0 cold,native bi
+run_queue "$Q" next short 78 0 cold,native,early,p0,p700 0
+run_queue "$S" next-smol smol 134 0 cold,native,early,p0,p700 0
+run_queue "$Q" next reserve 78 0 cold,native,p50,a50,p700,a700 0
+python -m examples.guard_dispatch
+python -m unittest discover -s tests
+```
+
+## 原始文件
+
+[主队列](queue.json) · [批次不变基线](bi.json) · [短池](short.json) · [时间预留](reserve.json) · [Smol](smol.json) · [Qwen 方向记录](dir-q.json) · [Smol 方向记录](dir-s.json) · [分位置复验](tail.json) · [14B 输出头诊断](head14.json)
+
+
+## 追加检验
+
+B 后半段按位置决策漏掉 math-5749。保留该失败记录，再从候选题中排除 A 和 B，以种子 349155 重排，选前 184 个合格目标，组成 C 组。允许背景内容重叠。固定混合阈值为位置阈值与两倍全局阈值之和除以三，系数在查看 B 之后确定。C 组整批执行全冷、普通复用、原始分差、全局方向、位置方向和混合方向。题号与 A、B 不交叉，未验证与模型预训练语料互斥。仅 Qwen 0.5B 执行 C 组，Smol 的并行输入仅归档。
+
+[新题输入元数据](trial-wide.json) · [C 组原始记录](trial.json)
+
+新增 C 组 184 道数学题。普通复用偏离 9 条，原始分差和全局方向规则均重算 33/42 批并全部恢复。按位置设阈值仍偏离 2 条，混合阈值仍偏离 1 条，发生在 8192 词元的 math-376。

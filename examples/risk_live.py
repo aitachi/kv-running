@@ -32,7 +32,7 @@ from vllm.v1.sample.sampler import Sampler
 now = time.perf_counter
 
 
-def serve(prompts, arrivals, b, execute):
+def serve(prompts, arrivals, b, execute, schedule=None):
     inbox = queue.Queue()
 
     class Handler(BaseHTTPRequestHandler):
@@ -73,21 +73,50 @@ def serve(prompts, arrivals, b, execute):
         with ThreadPoolExecutor(max_workers=len(prompts)) as pool:
             start = now() + 0.1
             futures = [pool.submit(send, i) for i in range(len(prompts))]
-            for j in range(0, len(prompts), b):
-                keys = range(j, j + b)
-                while not all(k in pending for k in keys):
-                    i, p, q = inbox.get(timeout=45)
-                    pending[i] = (p, q)
-                group = [pending.pop(k) for k in keys]
-                t = now()
-                row = execute([p for p, _ in group])
-                row.update(ms=1000 * (now() - t), start=1000 * (t - start))
-                rows.append(row)
-                for (_, q), ids in zip(group, row["final"]):
-                    q.put(ids)
+            if schedule is not None:
+
+                def clock():
+                    return 1000 * (now() - start)
+
+                def receive(first, wait):
+                    end = clock() + wait if wait is not None else None
+                    keys = range(first, first + b)
+                    while not all(k in pending for k in keys):
+                        try:
+                            i, p, q = inbox.get(
+                                timeout=45
+                                if end is None
+                                else max(0, (end - clock()) / 1000)
+                            )
+                        except queue.Empty:
+                            if end is None:
+                                raise
+                            return None
+                        pending[i] = (p, q)
+                    return [pending[i][0] for i in keys]
+
+                def reply(idx, ids):
+                    pending.pop(idx)[1].put(ids)
+
+                rows = schedule((receive, reply, clock))
+            else:
+                for j in range(0, len(prompts), b):
+                    keys = range(j, j + b)
+                    while not all(k in pending for k in keys):
+                        i, p, q = inbox.get(timeout=45)
+                        pending[i] = (p, q)
+                    group = [pending.pop(k) for k in keys]
+                    t = now()
+                    row = execute([p for p, _ in group])
+                    row.update(ms=1000 * (now() - t), start=1000 * (t - start))
+                    rows.append(row)
+                    for (_, q), ids in zip(group, row["final"]):
+                        q.put(ids)
             clients = [f.result() for f in futures]
         srv.shutdown()
         thread.join()
+    if schedule is not None:
+        return rows, [x[:2] for x in clients], [x[2] for x in clients]
     assert [c[2] for c in clients] == [x for r in rows for x in r["final"]]
     return rows, [x[:2] for x in clients]
 

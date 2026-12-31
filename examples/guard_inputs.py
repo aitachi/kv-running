@@ -10,7 +10,7 @@ from pathlib import Path
 from slot_inputs import Tokenizer, prior_pool
 
 
-def make(root, blind=False):
+def make(root, blind=False, trial=False):
     tok, pool, _ = prior_pool(root)
     second = Tokenizer.from_file(
         str(Path(root) / "SmolLM2-135M-Instruct/tokenizer.json")
@@ -24,6 +24,17 @@ def make(root, blind=False):
     pool = pool[2400:] if blind else pool[1600:]
     if blind:
         random.Random(9058).shuffle(pool)
+    if trial:
+        skip = {
+            k
+            for name in ("wide", "fresh-wide")
+            for row in json.loads(Path(f"results/guard/{name}.json").read_bytes())[
+                "rows"
+            ]
+            for k in row["keys"]
+        }
+        pool = [x for x in pool if f"math-{x[0]}" not in skip]
+        random.Random(349155).shuffle(pool)
     targets = [
         i
         for i, _ in pool
@@ -83,11 +94,14 @@ def make(root, blind=False):
                         "group": group,
                     }
                 )
-        if blind:
+        if trial:
+            rows = rows[:56]
+            name = "trial-" + name
+        elif blind:
             name = "fresh-" + name
         blob = json.dumps(rows).encode()
         Path(f"build/guard-{name}.gz").write_bytes(gzip.compress(blob, mtime=0))
-        d = Path("results/guard")
+        d = Path("results/dispatch" if trial else "results/guard")
         d.mkdir(exist_ok=True)
         (d / f"{name}.json").write_bytes(
             (
@@ -107,4 +121,4 @@ def make(root, blind=False):
 
 
 if __name__ == "__main__":
-    make(Path(sys.argv[1]), sys.argv[2:] == ["blind"])
+    make(Path(sys.argv[1]), sys.argv[2:] == ["blind"], sys.argv[2:] == ["trial"])

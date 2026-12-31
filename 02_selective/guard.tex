@@ -62,3 +62,48 @@ We also compute the maximum normalized word-overlap F1 over annotated answers, a
 \textbf{Follow-up intervention.} In a separate process we cold-replay the 26 flagged batches in randomized treatment order within each batch. Restoring the original four rows, cyclically rotating them, or replacing only unselected peers with the group's first-turn prompts yields zero differences among the 37 selected outputs in each condition. Compaction reproduces all eight differences exactly. Two occur even though the selected request retains its row index. The result implicates the compact execution geometry in this configuration. It does not identify a unique kernel. Selection was conditioned on the earlier alerts.
 
 \textbf{Repacking across batches.} In a third process we place the same 37 selected requests into ten calls of width four, adding three filler rows at the end. We test arrival-index order, its reverse and two seeded shuffles. All 37 outputs agree with the four-row cold reference in each ordering. The four replay totals are 2.803, 2.665, 2.499 and 2.368 s. The number of calls falls from 26 to $\lceil37/4\rceil=10$. Each order uses the same requests. This is an offline test with advance access to the selected queue. No client latency can be inferred from these totals. A deployable test must wait for compatible requests or pad at a deadline, charge that delay to the first waiting client and include cold-only routing as a baseline. The \href{https://github.com/aitachi/kv-running/tree/main/results/rowtest}{artifact} provides all selections, per-visit timings and counterexamples.
+
+\subsection{Online width preservation with delayed replies}
+Fixed geometry is central to BlockLock~\cite{lock18}. Park et al.~\cite{pad18} repurpose unused positions for verification, and LLM-42~\cite{verify} uses speculative execution with verification. We study a narrower question: can unrelated pending repairs share a four-row cold call while preserving the default four-row outputs? Our implementation buffers complete drafts and repairs selected requests. It does not reproduce the cited scheduling systems.
+
+We take the next 40 eligible SQuAD passages after both prior cohorts. The 160 question IDs are disjoint from the previous 320. Two groups of 80 concurrent loopback clients follow the same compressed arrival trace, using real HTTP connections and a single worker. Original admissions are fixed groups of four in request-index order, each served only after all four have arrived. We do not simulate production continuous batching. Each model sees the same questions tokenized separately. Context and suffix occupy 256 and 64 positions, with 32 greedy output steps.
+
+\textbf{Policy.} After the first cold batch, we select rows whose minimum gap is at most $1/64$. Return unflagged drafts immediately and place flagged rows in a first-in, first-out queue. Only arrived, completed drafts are eligible. At dispatch boundaries, launch a retry when four rows are ready, the oldest pending row has waited $D$ ms, or no draft remains. Fill any empty slots by copying the first selected prompt with independent cache namespaces. Return each repaired output to its original HTTP client. With $m$ flagged rows and $C$ retry calls, $4C-m$ slots do no useful work and $\lceil m/4\rceil\le C\le m$. Zero budget also permits concurrent selection of several rows from the same draft batch. Unlike offline repacking, a client may now wait for other drafts.
+
+The worker cannot preempt a running GPU call. A positive budget is a dispatch target, not a hard bound on queueing delay. For a second experiment we reserve $1.15$ times the maximum observed duration of the latest four draft calls before admitting more work. This factor is a heuristic. When the remaining slack is nonpositive, we pad immediately. We time from draft readiness to retry launch separately from the full client interval. An immediate dispatch still has positive software overhead.
+
+\textbf{Controls.} The main Qwen2.5-0.5B comparison shuffles the arms independently within each block and then reverses each order. P95 averages the 76th ordered client interval across the four visits. Each visit has 80 clients, so nearest-rank P99 is its maximum. Other processes use one visit per block, limiting inference about timing differences. We compare a 134-page pool and a 78-page pool under the same 384-token maximum. Allocations are maxima across calls within a visit averaged over visits. The batch-invariant comparison records disagreement both against its own cold run and against default cold. We do not equate logit identity with matching 32 greedy token IDs.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+Policy & Calls & Late rows & Wait P95 & Client P95 & Changes\\ \hline
+Cold & 0.00 & -- & -- & 1.764 & 0\\
+Native & 0.00 & -- & -- & 1.253 & 7\\
+Early & 11.50 & -- & -- & 3.354 & 0\\
+Immediate & 11.50 & -- & 0.2 & 3.936 & 0\\
+5 ms & 8.00 & 8.50 & 281.8 & 3.141 & 0\\
+20 ms & 8.00 & 8.50 & 235.3 & 2.942 & 0\\
+50 ms & 8.00 & 8.50 & 275.0 & 3.447 & 0\\
+300 ms & 5.75 & 5.75 & 520.7 & 3.023 & 0\\
+700 ms & 5.00 & 3.75 & 824.3 & 2.831 & 0\\
+\end{tabular}
+\end{center}
+Wait is in milliseconds and client time in seconds. Counts of retry calls and late rows are means per 80-client visit. Changes count unique questions against default cold. The pooled policies select 16 rows per visit on average. The immediate control uses 11.5 calls on average. At 700 ms the mean drops to five, reducing client P95 by 28.06\% versus immediate padding and 15.59\% versus early whole-batch retry. It remains 60.50\% above cold and 126.01\% above native. All four arms have the same mean peak tensor allocation. We selected the lowest observed pooled P95 among several budgets retrospectively, without a claim of optimality. All tested pooled settings eliminate the seven native discrepancies on these questions. Correctness does not imply that deadlines were met. At 50 ms, 8.5 of 16 selected rows per visit miss their target.
+
+\begin{center}
+\begin{tabular}{llrrrr}
+Process & Policy & Calls & P95 (s) & MiB & Own/default\\ \hline
+78 pages & native & 0.0 & 1.285 & 1087.10 & 7/7\\
+78 pages & Immediate & 11.5 & 4.084 & 1087.10 & 0/0\\
+78 pages & 700 ms & 5.0 & 2.639 & 1087.10 & 0/0\\
+Invariant & cold & 0.0 & 7.430 & 1113.29 & 0/9\\
+Invariant & native & 0.0 & 7.060 & 1113.29 & 0/9\\
+Smol & native & 0.0 & 0.513 & 492.56 & 8/8\\
+Smol & 700 ms & 4.5 & 1.084 & 492.56 & 0/0\\
+Reserve run & 50 ms & 8.0 & 3.104 & 1087.10 & 0/0\\
+Reserve run & 50 ms guarded & 11.5 & 3.697 & 1087.10 & 0/0\\
+Reserve run & 700 ms & 5.0 & 2.325 & 1087.10 & 0/0\\
+Reserve run & 700 ms guarded & 5.0 & 2.425 & 1087.10 & 0/0\\
+\end{tabular}
+\end{center}
+The last column gives unique differences against the same mode's cold output and against that model's default cold output. The reserve experiment runs in a separate process with 78 pages. At 50 ms the reserved-time rule changes the mean number of late rows from 8.5 to 0 per visit, while P95 changes from 3.104 to 3.697 s. At 700 ms the reserved-time rule changes the mean number of late rows from 2.5 to 0 per visit, while P95 changes from 2.325 to 2.425 s. These conditions share only two arrival blocks. Different process launches confound capacity with runtime variation. Pool size is static. The \href{https://github.com/aitachi/kv-running/tree/main/results/dispatch}{dispatch archive} includes visit-level values and checks every returned token.

@@ -63,14 +63,18 @@ def run(model, src, dest, mode):
         model=model,
         dtype="float16",
         max_model_len=384
-        if study == "guardfit"
+        if study in ("guardfit", "guardshort")
         else 8192
         if "SmolLM2" in model and guarded
         else long + 64,
         max_num_seqs=4,
         max_num_batched_tokens=8192,
         block_size=64,
-        num_gpu_blocks_override=26 if study == "guardfit" else 134,
+        num_gpu_blocks_override=26
+        if study == "guardfit"
+        else int(os.getenv("DISPATCH_POOL", "134"))
+        if study in ("guardshort", "guardqueue")
+        else 134,
         cpu_offload_gb=offload,
         gpu_memory_utilization=0.85 if "32B" in model else 0.70,
         enable_prefix_caching=True,
@@ -228,6 +232,7 @@ def run(model, src, dest, mode):
                         else:
                             mod.forward = padded(mod.forward, count, target)
         gaps = []
+        features = []
         early = isinstance(watch, (tuple, dict))
         marker = engine.lm_head.org_vocab_size - 1 if early else None
         if early:
@@ -244,7 +249,26 @@ def run(model, src, dest, mode):
 
         def monitor(z):
             y = native(z)
-            top = z.topk(2, dim=1).values
+            if watch == "dir":
+                if record:
+                    scores.append(z.clone())
+                top, indices = z.topk(3, dim=1)
+                diff = (
+                    head.weight[indices[:, 0]].float()
+                    - head.weight[indices[:, 1]].float()
+                )
+                features.append(
+                    torch.stack(
+                        (
+                            top[:, 0] - top[:, 1],
+                            top[:, 0] - top[:, 2],
+                            diff.norm(dim=1),
+                        ),
+                        1,
+                    )
+                )
+            else:
+                top = z.topk(2, dim=1).values
             gaps.append(top[:, 0] - top[:, 1])
             if early:
                 signal = ((gaps[-1] <= limit) & mask).any()
@@ -288,6 +312,8 @@ def run(model, src, dest, mode):
                 assert all(marker not in q for q in ids)
 
             gap = float(torch.stack(gaps).min()) if watch else None
+            if features:
+                vec = torch.stack(features).transpose(0, 1).tolist()
         finally:
             for mod, f in undo:
                 mod.forward = f
@@ -305,6 +331,8 @@ def run(model, src, dest, mode):
             "patches": len(undo),
             "gap": gap,
         }
+        if features:
+            out["features"] = vec
         if watch == "rows":
             out["row_gaps"] = torch.stack(gaps).T.tolist()
         if early:
@@ -341,7 +369,9 @@ def run(model, src, dest, mode):
     for b in (1, 2, 4):
         call([[17] * 128] * b, f"warm{b}", 3, 0, 0)
     t = time.perf_counter()
-    if guarded and "AWQ" not in model:
+    if guarded and (
+        "AWQ" not in model or study in ("guarddirection", "guardqueue", "guardshort")
+    ):
         plans, maps = {}, {}
     elif study:
         with torch.inference_mode():

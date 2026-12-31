@@ -1124,6 +1124,118 @@ page(
     ),
 )
 src = "results/kernel/summary.json"
+src = "results/dispatch/summary.json"
+dispatch = p.read("dispatch/summary")
+direction = dispatch["direction"]
+page(
+    "direction",
+    "方向性检测能否减少冷重算？",
+    "每个模型有 42 个复用批次、138 个复用请求。校准组与测试组按前缀拆分。",
+    ["模型", "决策规则", "报警行", "重算批", "冗余批", "偏离", "生成秒"],
+    [
+        [
+            model,
+            label,
+            v["rejected_rows"],
+            v["triggers"],
+            v["false"],
+            len(v["errors"]),
+            v["total_s"],
+        ]
+        for m, model in [("q", "Qwen"), ("s", "Smol")]
+        for k, label in [
+            ("native", "普通复用"),
+            ("gap", "原始分差"),
+            ("direction", "方向与尾部"),
+            ("envelope", "条件误差界"),
+        ]
+        for v in [direction[m]["arms"][k]]
+    ],
+    [27, 165, 360, 485, 620, 744, 847],
+    r"g>\|W_a-W_b\|_2 R+E,\qquad z_a-z_c>T",
+    (
+        "条件",
+        "R 为隐藏状态差的二范数上限，E 限制候选对的投影残差，T 限制其余竞争项的分差扰动。每个共同历史步均满足前提和两个严格不等式时，贪心输出相同。",
+    ),
+    (
+        "实测",
+        "历史最大值不能保证覆盖未来。两个模型的条件界都触发了全部 42 批。方向策略在 Qwen 上恢复 4 条偏离，全部是并列案例。Smol 没有偏离，无法估算检出率。",
+    ),
+)
+transfer = dispatch["transfer"]
+page(
+    "transfer18",
+    "冻结校准后，分位置设限能否减少重试？",
+    "Qwen 0.5B 的另一组 184 题。14 组前缀，每组首批建缓存，其余 3 批复用。",
+    ["策略", "重试批", "误报批", "最终偏离", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            transfer["stats"].get(k, {}).get("triggers", 0),
+            transfer["stats"].get(k, {}).get("false", 0),
+            len(v["errors"]),
+            v["total_s"],
+            round(v["peak"], 2),
+        ]
+        for k, label in [
+            ("native", "普通复用"),
+            ("direction", "全局方向阈值"),
+            ("local", "按前缀长度和行号"),
+        ]
+        for v in [transfer["perf"][k]]
+    ],
+    [27, 278, 406, 544, 699, 840],
+    r"s=\min\{g/\max(d,10^{-12}),\,u/(2B)\}",
+    (
+        "方法",
+        "分别在首套校准组按前缀命中长度、批内行号学习首次偏离的最大方向分数。没有偏离的组合仍检测并列。该规则需要实测，不能沿用全局阈值的交换性结论。",
+    ),
+    (
+        "边界",
+        "复用旧题号，逐项核对存档的热草稿与冷输出。14B 只读取了 7 个旧反例的模型权重，赢家间距离为 0.460 至 1.576。没有用冷赢家作为在线特征。",
+    ),
+)
+src = "results/kernel/summary.json"
+
+
+src = "results/dispatch/summary.json"
+trial = dispatch["trial"]["arms"]
+page(
+    "trial18",
+    "在新数学题上复查分位置阈值",
+    "184 道题与 A、B 目标题号不重叠。Qwen 0.5B，138 个复用请求，42 个复用批次。",
+    ["决策", "重算批", "冗余批", "偏离", "生成秒", "峰值 MiB"],
+    [
+        [
+            label,
+            v["triggers"],
+            v["redundant"],
+            len(v["errors"]),
+            v["total_s"],
+            round(v["peak"], 2),
+        ]
+        for k, label in [
+            ("cold", "全部冷算"),
+            ("native", "普通复用"),
+            ("gap", "原始分差"),
+            ("direction", "全局方向"),
+            ("local", "位置方向"),
+            ("pooled", "混合方向"),
+        ]
+        for v in [trial[k]]
+    ],
+    [27, 240, 382, 529, 663, 823],
+    r"\tau_{\rm mix}=(\tau_{\rm local}+2\tau_{\rm global})/3",
+    (
+        "缘由",
+        "B 的后半组中，位置阈值漏掉第 11 步分差为 1/64 的 math-5749。保留该失败后才设计混合阈值，系数在 C 组执行前固定。",
+    ),
+    (
+        "口径",
+        "每组首次建缓存及后续重试均计入生成时间。冷算没有额外重试。每种方法每组仅一次执行。没有将 C 组当作连续服务负载。",
+    ),
+)
+src = "results/kernel/summary.json"
 page(
     "ledger",
     "哪些成果值得合并为论文？",
