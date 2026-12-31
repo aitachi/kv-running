@@ -21,7 +21,7 @@
 \begin{document}
 {\raggedright\noindent\color{ink}\Large\bfseries\articleTitle\par}
 \input{authors.tex}
-\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse. We reproduce the recovery on 104 further targets and establish a response-capacity bound for a short-input layout.
+\noindent\textbf{\color{sea}Abstract.} Prefix reuse can change greedy generation even when the cache returns the intended tokens. We distinguish reproducibility under a new execution policy from compatibility with an existing cold reference. In eight first divergences, a more accurate final pair comparison preserves the hot decision. Intervening on the geometry of both cache creation and suffix execution recovers these cases and thirteen more on a second set. We then search for GPU matrix algorithms that match the reference on probes at the actual row count. On Qwen2.5-7B, this reduces generation time by 10.51\% relative to padding while remaining 1.16\% slower than ordinary reuse. On 240 further targets shared across three models, discrepancies change from 35 to 0 over 720 model--target pairs. A batch calibration result requires exchangeability. In 14B AWQ, restoring per-request row positions removes four discrepancies at 3.06 times the warm cost. On a second GPU, row assignment reduces this intervention time by 44.86\% but remains slower than ordinary reuse. We reproduce the recovery on 104 further targets and establish a response-capacity bound for a short-input layout. With four requests per prefix, using the first real request to populate the cache reduces client P95 by 30.56\% versus cold execution but remains slower than native reuse.
 
 \medskip\noindent\textbf{Keywords.} numerical reproducibility, inference serving, regression testing, prefix caching, batching
 
@@ -495,6 +495,46 @@ An optimum includes a call covering any chosen outstanding class. Since the coun
 
 \paragraph{One-use client test.}
 We reuse the 84 four-request targets with actual loopback HTTP clients, fixed groups, and the same compressed arrival trace as before. Peak overlap is 80. Each policy runs twice in mirrored order. A fresh prefix is written and used once per group for the reuse arms. Token IDs agree with the corresponding instrumented arms. A first block yields mean within-run P95 values of 46.281, 83.168 and 65.199 s for ordinary reuse, original placement and packing. Ordinary reuse changes four outputs per run. A second block bypasses the write and runs cold when all four suffix projections require full height. This sends all 512-token groups to the cold path and packs the 2048-token groups. Routing reduces P95 from 65.212 to 58.988 s, but direct cold execution reaches 46.003 s. All three policies in this block reproduce all 84 reference sequences per run. These 1,008 client calls repeat 84 targets. The two runs per policy describe this queue and establish neither a production latency distribution nor the cost of multiple uses per write.
+
+
+\subsection{Four distinct suffixes per prefix}
+The one-use experiment charges a prefix construction to every request group. We next test whether the first real request can populate that cache. The same 14B system runs 184 additional GSM8K training targets, excluding the prior study targets and background pool used for the previous 104-target check. Four distinct questions per prefix share context but differ in the first uncached 64-token block. We isolate cache namespaces by batch position and policy. Each of 14 groups contains four sequential batches with the same geometry. Across 512, 2048, 4096 and 8192 tokens, batch sizes are 4, 4, 2 and 1. This gives 46 distinct prefix positions, 46 initial requests and 138 actual reuses. We assert the expected hit count returned by the engine for each row. A static shared prefix followed by independent questions does not simulate a progressively growing conversation.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Cumulative time (s) & First & Through 2 & Through 3 & Through 4\\
+\midrule
+Always cold &45.161&90.336&135.523&180.724\\
+Cold then native &45.175&57.399&69.633&81.864\\
+Cold then packed &45.158&66.902&88.648&110.392\\
+\bottomrule
+\end{tabular}
+\par Four actual generations per prefix, with tensor monitoring. Setup takes a separate 4.67 s.
+\end{center}
+The first request executes at full shape and writes the cache. Subsequent packed execution changes no IDs and matches all 4,416 reused hidden and score vectors. Native reuse changes four sequences. Compared to always cold, packing cuts cumulative time by 38.92\% (30.56--45.93\% in a 4,000-draw paired resampling of the 14 groups), but costs 34.85\% more than cold then native. The allocated peak of 12,302.51 MiB is identical for the three policies including their cold calls. In the 512-token groups, total time changes only from 20.009 to 19.765 s. In the 8192-token groups it changes from 34.571 to 14.024 s. Only two groups cover the longest length.
+
+\paragraph{Queue-inclusive replication.}
+We replay the 160 shorter targets in two disjoint blocks of 80 HTTP clients. Each block runs six policies in shuffled and then reverse order, with the same public arrival offsets divided by ten. Fixed groups wait for all four clients. Separate prewrites prime each prefix once with a placeholder. First-call policies instead use the initial full request. The routing control sends 512-token groups entirely through cold execution and uses cold then packed for 2048. We exclude startup and search (4.70 s). We include explicit cache writes, waiting, generation and transport without tensor monitoring. Each policy has four runs. The 1,920 client calls do not add independent targets.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Errors / 160 & P50 (s) & P95 (s) & End (s) & Peak MiB\\
+\midrule
+Always cold &0&28.578&51.589&57.571&12302.5\\
+Prewrite, native &7&14.453&24.946&29.281&12151.7\\
+Prewrite, packed &0&23.713&41.335&46.389&12437.5\\
+Cold then native &3&14.374&24.821&29.156&12302.5\\
+Cold then packed &0&20.223&35.821&40.873&12302.5\\
+Routing control &0&20.317&35.977&41.040&12302.5\\
+\bottomrule
+\end{tabular}
+\par Means of within-run summaries. End measures completion since replay start.
+\end{center}
+Cold then packed reduces mean P95 by 30.56\% against always cold and by 13.34\% against packed prewriting. It increases P95 by 44.32\% against cold then native. Four paired runs agree on all three directions, but share inputs and queue conditions. This does not establish a general production advantage. Cold then packed has the lowest observed mean P95 among the tested zero-discrepancy policies, with little separation from routing.
+
+\paragraph{Changing the write path moves failures.}
+Of seven native prewrite discrepancies, three occur on first requests that the first-call policy processes cold. On the 120 remaining targets with actual reuse in both arms, two discrepancies persist, two disappear and one emerges. The new case, math-277, diverges at the first token of its second request. A net error count alone hides this regression. Both packed policies reproduce the cold IDs. These results belong to the numerical compatibility study. A separate evaluation of scheduling needs independent traffic and targets.
 
 
 \section{Conclusion}

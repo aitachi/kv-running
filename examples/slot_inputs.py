@@ -14,7 +14,7 @@ def read_gzip(name):
     return json.loads(gzip.decompress(Path("build/" + name + ".gz").read_bytes()))
 
 
-def create(root):
+def prior_pool(root):
     tok = Tokenizer.from_file(str(Path(root) / "Qwen2.5-0.5B-Instruct/tokenizer.json"))
     excluded = {int(t[0]) for t in read_gzip("online-q05")["tails"]}
     excluded.update(
@@ -57,6 +57,11 @@ def create(root):
             pool.append((i, ids))
     rng = random.Random(312614)
     rng.shuffle(pool)
+    return tok, pool, rng
+
+
+def create(root):
+    _, pool, rng = prior_pool(root)
     bg = [j for _, ids in pool[320:540] for j in ids]
     assert len(bg) > 8192
     grid = (

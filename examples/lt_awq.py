@@ -30,8 +30,9 @@ def run(model, src, dest, mode):
     lanes = wide or os.getenv("KV_LANES") == "1"
     with gzip.open(src, "rt") as f:
         data = json.load(f)
-    fresh = study in ("fresh", "clients")
-    assert len(data) == (35 if fresh else 30)
+    repeat = study in ("turns", "service")
+    fresh = repeat or study in ("fresh", "clients")
+    assert len(data) == (56 if repeat else 35 if fresh else 30)
     if study:
         from row_pack import indexed, layout, prepare
 
@@ -298,6 +299,11 @@ def run(model, src, dest, mode):
         import hashlib
 
         report["input_sha256"] = hashlib.sha256(json.dumps(data).encode()).hexdigest()
+        if repeat:
+            from turn_run import execute
+
+            execute(study, data, call, compare, report, dest)
+            return
         if study == "clients":
             from slot_clients import replay
 

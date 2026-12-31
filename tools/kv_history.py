@@ -258,7 +258,7 @@ section(
 )
 section(
     "kernel",
-    "新题验证、响应容量与并发分流",
+    "多次真实复用、响应容量与并发分流",
     "分别核对三域复测、独立校准、并发到达及大模型反例。",
     doc("01_evidence/kernel/README.md")+detail("分组统计与误差证据",doc("01_evidence/kernel/measurements.md")),
 )

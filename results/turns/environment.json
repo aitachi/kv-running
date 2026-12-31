@@ -1,0 +1,18 @@
+{
+  "reference": "c76dc37",
+  "date": "2026-12-31",
+  "gpu": "RTX 3090",
+  "driver": "580.196.07",
+  "pytorch": "2.13.0+cu130",
+  "python": "3.12.16",
+  "vllm": "0.28.0",
+  "omp_threads": 2,
+  "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "weight_manifest": "weights09.json",
+  "mining_before": "active",
+  "mining_after": "active",
+  "hashes": {
+    "turns": "b01cf11a0f8aa3c230bfac035b1ffdb306bbe41f6aa41925267c9c104c601520",
+    "service": "c3b6dbb5e54990dd966d1cdf2ed5002791e2ff0260e28ac7f63390b6c1cbbcec"
+  }
+}
